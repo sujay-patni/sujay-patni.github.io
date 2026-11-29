@@ -1,41 +1,11 @@
 {
   "login": "sujay-patni",
-  "generatedAt": "2026-11-28T15:17:56.693Z",
+  "generatedAt": "2026-11-29T15:19:35.465Z",
   "totalContributions": 3336,
   "totalContributionsAllTime": 5647,
-  "currentStreak": 5,
+  "currentStreak": 0,
   "longestStreak": 18,
   "weeks": [
-    [
-      {
-        "date": "2025-11-23",
-        "count": 0
-      },
-      {
-        "date": "2025-11-24",
-        "count": 12
-      },
-      {
-        "date": "2025-11-25",
-        "count": 11
-      },
-      {
-        "date": "2025-11-26",
-        "count": 9
-      },
-      {
-        "date": "2025-11-27",
-        "count": 1
-      },
-      {
-        "date": "2025-11-28",
-        "count": 0
-      },
-      {
-        "date": "2025-11-29",
-        "count": 0
-      }
-    ],
     [
       {
         "date": "2025-11-30",
@@ -1593,6 +1563,12 @@
       },
       {
         "date": "2026-11-28",
+        "count": 0
+      }
+    ],
+    [
+      {
+        "date": "2026-11-29",
         "count": 0
       }
     ]
