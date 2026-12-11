@@ -319,8 +319,8 @@
         "Export an encrypted backup"
       ],
       "androidApk": {
-        "file": "orbit-0.7.2-11.apk",
-        "version": "0.7.2"
+        "file": "orbit-0.7.3-12.apk",
+        "version": "0.7.3"
       },
       "logo": "/images/projects/orbit-logo.png",
       "cardSummary": "Track accounts, budgets, and investments with an offline Android ledger.",

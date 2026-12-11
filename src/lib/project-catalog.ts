@@ -55,7 +55,7 @@ const catalog: CatalogEntry[] = [
     name: "Orbit — Local-First Finance System",
     logo: "/images/projects/orbit-logo.png",
     cardSummary: "Track accounts, budgets, and investments with an offline Android ledger.",
-    androidApk: { file: "orbit-0.7.2-11.apk", version: "0.7.2" },
+    androidApk: { file: "orbit-0.7.3-12.apk", version: "0.7.3" },
     images: [
       screenshot("orbit-sample-accounts", "Account selection with sample balances.", 360, 640),
       screenshot("orbit-amount-entry", "The keypad for entering a transaction amount.", 360, 640),
