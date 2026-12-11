@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "synced_at": "2026-12-10T22:22:15.381Z",
+    "synced_at": "2026-12-11T23:13:12.391Z",
     "source": "notion"
   },
   "config": {
@@ -188,6 +188,7 @@
   "projects": [
     {
       "name": "Quill — Offline Reader",
+      "slug": "quill",
       "period": "November 2026 – Present",
       "summary": "Built an offline Android reader for EPUB, PDF and comics with its own Dart EPUB engine, rolled page curl, highlights, dictionary, backup and Goodreads export, and no account or server.",
       "description": "Quill is an offline Android reader built in Flutter and Dart. It reads EPUB, PDF and CBR/CBZ comics in place from a folder the reader chooses, and keeps the library, positions, notes and statistics on the device. EPUBs open in Quill's own engine, written in Dart, which paginates in well under a second and turns pages with a rolled curl that follows the finger. PDFs and comics use a patched Readium that opens multi-gigabyte PDFs from the file instead of memory. The library adds series, universes and custom reading orders, backup and restore, Goodreads export and a Moon Reader import.",
@@ -229,19 +230,12 @@
           "height": 1000
         }
       ],
-      "slug": "quill",
-      "flow": [
-        "Choose a folder",
-        "Open a book",
-        "Read and annotate",
-        "Back up reading data"
-      ],
+      "logo": "/images/projects/quill-logo.png",
+      "cardSummary": "An Android reader for the EPUBs, PDFs, and comics you keep on your phone.",
       "androidApk": {
         "file": "Quill-0.2.2.apk",
         "version": "0.2.2"
       },
-      "logo": "/images/projects/quill-logo.png",
-      "cardSummary": "An Android reader for the EPUBs, PDFs, and comics you keep on your phone.",
       "features": [
         {
           "name": "Bring your own books",
@@ -259,10 +253,17 @@
           "name": "Move your library",
           "detail": "Back up your reading data, import Moon Reader highlights, or export for Goodreads."
         }
+      ],
+      "flow": [
+        "Choose a folder",
+        "Open a book",
+        "Read and annotate",
+        "Back up reading data"
       ]
     },
     {
       "name": "Orbit — Local-First Finance System",
+      "slug": "orbit",
       "period": "October 2026 – Present",
       "summary": "Engineered an offline-first financial system with zero telemetry, accounts, budgets, trade journals with FIFO accounting, shared bill splits, and encrypted backups.",
       "description": "Orbit is a private, offline-first personal financial operating system built in Flutter and Dart, backed by a local SQLite database (13 schema migrations) and validated by 1,374 automated tests. It delivers complete cash-flow and net-worth tracking across bank accounts, per-month budgets with rollups, investment trade journaling with FIFO profit/loss tracking, sinking funds with automated shortfall alerts, multi-party bill splitting with repayment tracking, biometric app locking, and encrypted passphrase backups (.orbk) — keeping 100% of financial data on-device with zero cloud servers.",
@@ -311,19 +312,12 @@
           "height": 640
         }
       ],
-      "slug": "orbit",
-      "flow": [
-        "Record a transaction",
-        "Update account balances",
-        "Review the budget",
-        "Export an encrypted backup"
-      ],
+      "logo": "/images/projects/orbit-logo.png",
+      "cardSummary": "Track accounts, budgets, and investments with an offline Android ledger.",
       "androidApk": {
         "file": "orbit-0.7.3-12.apk",
         "version": "0.7.3"
       },
-      "logo": "/images/projects/orbit-logo.png",
-      "cardSummary": "Track accounts, budgets, and investments with an offline Android ledger.",
       "features": [
         {
           "name": "Accounts and transactions",
@@ -341,10 +335,17 @@
           "name": "Investing and backups",
           "detail": "Journal trades with FIFO cost tracking and export an encrypted backup."
         }
+      ],
+      "flow": [
+        "Record a transaction",
+        "Update account balances",
+        "Review the budget",
+        "Export an encrypted backup"
       ]
     },
     {
       "name": "Vault Offline Secrets Manager",
+      "slug": "vault",
       "period": "April 2026",
       "summary": "Built an Android-first offline encrypted vault for passwords, notes, recovery codes, API keys, cards, IDs, Wi-Fi secrets, and finance records.",
       "description": "Vault is a Flutter-based secrets manager built around a strict offline privacy model: no account server, no analytics, no cloud sync, and no Internet permission in release builds. It stores multiple secret types in one encrypted local vault file, derives unlock keys with Argon2id, supports search, tags, favorites, encrypted backup export, and encrypted restore, and keeps decrypted data only within the unlocked app session.",
@@ -370,19 +371,12 @@
       "outcome": "A small local-first password and secrets manager with encrypted backup support",
       "illustration": "secure",
       "content": [],
-      "slug": "vault",
-      "flow": [
-        "Enter the master password",
-        "Derive the unlock key",
-        "Decrypt records in memory",
-        "Lock the vault"
-      ],
+      "logo": "/images/projects/vault-logo.png",
+      "cardSummary": "An encrypted Android vault for passwords, recovery codes, and other secrets.",
       "androidApk": {
         "file": "pwm-v0.4.0.apk",
         "version": "0.4.0"
       },
-      "logo": "/images/projects/vault-logo.png",
-      "cardSummary": "An encrypted Android vault for passwords, recovery codes, and other secrets.",
       "features": [
         {
           "name": "Typed records",
@@ -400,10 +394,17 @@
           "name": "Encrypted export and restore",
           "detail": "A backup copies the encrypted vault file, which you can restore without an account."
         }
+      ],
+      "flow": [
+        "Enter the master password",
+        "Derive the unlock key",
+        "Decrypt records in memory",
+        "Lock the vault"
       ]
     },
     {
       "name": "Rise (Routine Manager)",
+      "slug": "routine-manager",
       "period": "April 2026 – Present",
       "summary": "Built a private daily system for habits, events, tasks, and progress, shipped as a Postgres-backed PWA and Rise, an offline native Android app with Health Connect sync.",
       "description": "Routine Manager is a personal daily operating system that consolidates habits, timed events, all-day tasks, deadlines, progress metrics, actual-time tracking, skips, and day logs into one unified view. It runs as a mobile PWA backed by Postgres and Drizzle ORM, and as Rise, a native offline Android app built with Expo and React Native that stores all data locally in SQLite and syncs steps, sleep, distance, and calories directly via Android Health Connect without any external server or account.",
@@ -448,19 +449,12 @@
           "height": 800
         }
       ],
-      "slug": "routine-manager",
-      "flow": [
-        "Plan a routine",
-        "See it on Today",
-        "Log progress",
-        "Review a past day"
-      ],
+      "logo": "/images/projects/rise-logo.png",
+      "cardSummary": "A daily planner for habits, tasks, and events, with Health Connect on Android.",
       "androidApk": {
         "file": "rise-1.1.0-2.apk",
         "version": "1.1.0"
       },
-      "logo": "/images/projects/rise-logo.png",
-      "cardSummary": "A daily planner for habits, tasks, and events, with Health Connect on Android.",
       "features": [
         {
           "name": "Today view",
@@ -478,10 +472,17 @@
           "name": "Android and web",
           "detail": "Rise runs offline on the phone with SQLite. The web planner is a separate PWA."
         }
+      ],
+      "flow": [
+        "Plan a routine",
+        "See it on Today",
+        "Log progress",
+        "Review a past day"
       ]
     },
     {
       "name": "Notion-to-GitHub Sync CLI",
+      "slug": "notion-sync",
       "period": "April 2026",
       "summary": "Built a CLI tool that syncs recursive Notion page trees into GitHub repos as Markdown with local assets and rewritten internal links.",
       "description": "Notion-to-GitHub Sync CLI turns Notion knowledge bases into durable GitHub repositories by recursively fetching page trees, mirroring the hierarchy as folders, converting pages to Markdown, downloading expiring Notion image URLs into local assets, and rewriting internal Notion links as relative Markdown paths. It can sync one repo, one page subtree, or all 6 configured repos, with dry-run support before committing and pushing.",
@@ -507,7 +508,6 @@
       "outcome": "Automated sync for 6 configured knowledge repos with Markdown output and GitHub commits",
       "illustration": "sync",
       "content": [],
-      "slug": "notion-sync",
       "cardSummary": "Export a Notion page tree as Markdown with local images and working internal links.",
       "features": [
         {
@@ -532,6 +532,7 @@
     },
     {
       "name": "Claude Multi-Account Switcher",
+      "slug": "claude-multi-account",
       "period": "April 2026",
       "summary": "Built a macOS shell utility that runs multiple Claude Code accounts side by side with separate OAuth state per account.",
       "description": "Claude Multi-Account Switcher solves a macOS-specific Claude Code workflow issue where separate config directories still share the same Keychain-backed OAuth credential. The tool creates per-account overlays, symlinks shared configuration, isolates runtime state, and launches Claude through a scoped security shim so each account keeps its own credentials. It adds account add/list/remove commands and a claude-as launcher for parallel personal and work sessions.",
@@ -557,7 +558,6 @@
       "outcome": "Side-by-side Claude Code sessions with isolated OAuth state",
       "illustration": "tool",
       "content": [],
-      "slug": "claude-multi-account",
       "cardSummary": "Keep separate Claude Code sessions for different accounts on one Mac.",
       "features": [
         {
@@ -601,30 +601,12 @@
         "When the agent calls a tool, the gateway forwards the request over a connection the phone opened. The app can refuse the request or return an answer. If the phone is offline, a push can ask it to reconnect.",
         "The gateway forwards request and response data in memory. It stores the tool descriptions and connection records. I made the gateway self-hostable so people can choose where that traffic goes."
       ],
-      "slug": "doorbell",
-      "flow": [
-        "Agent calls a tool",
-        "Gateway forwards the request",
-        "Phone checks access",
-        "App returns a result"
-      ],
-      "content": [
-        {
-          "type": "image",
-          "src": "/images/projects/doorbell-quill-tools.png",
-          "alt": "Tools exposed by a connected Quill installation.",
-          "width": 447,
-          "height": 1000
-        },
-        {
-          "type": "image",
-          "src": "/images/projects/doorbell-lock.png",
-          "alt": "The Android lock screen protects access to Doorbell.",
-          "width": 358,
-          "height": 800
-        }
-      ],
       "logo": "/images/projects/doorbell-logo.png",
+      "androidApk": {
+        "file": "doorbell-0.7.1-2.apk",
+        "version": "0.7.1",
+        "note": "Needs a Doorbell gateway to pair with."
+      },
       "features": [
         {
           "name": "Connect a phone app",
@@ -643,11 +625,29 @@
           "detail": "A push notification can ask an offline phone to reopen its tunnel."
         }
       ],
-      "androidApk": {
-        "file": "doorbell-0.7.1-2.apk",
-        "version": "0.7.1",
-        "note": "Needs a Doorbell gateway to pair with."
-      }
+      "flow": [
+        "Agent calls a tool",
+        "Gateway forwards the request",
+        "Phone checks access",
+        "App returns a result"
+      ],
+      "slug": "doorbell",
+      "content": [
+        {
+          "type": "image",
+          "src": "/images/projects/doorbell-quill-tools.png",
+          "alt": "Tools exposed by a connected Quill installation.",
+          "width": 447,
+          "height": 1000
+        },
+        {
+          "type": "image",
+          "src": "/images/projects/doorbell-lock.png",
+          "alt": "The Android lock screen protects access to Doorbell.",
+          "width": 358,
+          "height": 800
+        }
+      ]
     }
   ],
   "skills": [
