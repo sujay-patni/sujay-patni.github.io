@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Home from "../page";
+import PortfolioShell from "@/components/PortfolioShell";
 import { getAllRoutes, getCanonicalRoute } from "@/lib/routes";
 import data from "../../../public/notion-data.json";
 
@@ -54,5 +54,6 @@ export async function generateMetadata({
 
 export default async function RoutePage({ params }: { params: Promise<RouteParams> }) {
   const [section, entry] = getCanonicalRoute((await params).route);
-  return <Home initialProjectSlug={section === "projects" ? entry : undefined} />;
+  const initialPage = section === "home" || section === "projects" ? section : undefined;
+  return <PortfolioShell initialPage={initialPage} initialProjectSlug={section === "projects" ? entry : undefined} />;
 }

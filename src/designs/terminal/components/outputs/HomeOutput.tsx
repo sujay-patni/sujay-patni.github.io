@@ -2,6 +2,7 @@
 
 import { useRef, useEffect, useCallback } from "react";
 import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import TypewriterIntro from "../TypewriterIntro";
 import Reveal from "../Reveal";
 import HeroHeader from "./home/HeroHeader";
@@ -82,9 +83,13 @@ export default function HomeOutput() {
       <div className="home-grid">
         {/* LEFT — identity hero + typed intro */}
         <div>
-          <Reveal>
-            <HeroHeader />
-          </Reveal>
+          <HeroHeader />
+          <Link
+            href="/projects/"
+            className="terminal-code mt-4 inline-flex w-fit items-center gap-2 rounded-lg border border-[var(--t-border)] bg-[var(--t-surface)] px-3 py-2 text-sm text-[var(--t-accent-2)] hover:border-[var(--t-accent)]"
+          >
+            Browse projects <ArrowRight size={15} aria-hidden="true" />
+          </Link>
           <Reveal delay={60}>
             <TypewriterIntro />
           </Reveal>

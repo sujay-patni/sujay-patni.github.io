@@ -4,6 +4,7 @@ import React, { useReducer, useRef, useEffect, useLayoutEffect, useState } from 
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { getCanonicalRoute, getProjectRoute, getProjectSlug } from "@/lib/routes";
+import type { PortfolioView } from "@/components/PortfolioShell";
 import type { TerminalState, TerminalAction, PageName } from "../types/terminal";
 import { applyTheme, getStoredTheme } from "../lib/theme";
 import { registry, initCommands, getCommandNames } from "../lib/commands";
@@ -78,21 +79,20 @@ function terminalReducer(state: TerminalState, action: TerminalAction): Terminal
 
 const initialState: TerminalState = { phase: "booting", history: [], currentPage: "home" };
 
-// Most routes are prerendered in the pre-welcome "booting" state —
-// the server can't read sessionStorage, so it can't know the welcome was already
-// seen this session. Every client render must therefore start from this same
-// booting state or hydration mismatches. The mount effects below promote it to
-// interactive and replay the current route once we're on the client.
-function getInitialState(projectSlug?: string): TerminalState {
-  if (!projectSlug) return initialState;
+// The home page and project catalog are visible in the static export, before any commands run.
+function getInitialState({ initialPage, initialProjectSlug }: PortfolioView): TerminalState {
+  if (!initialPage) return initialState;
 
+  const command = initialProjectSlug ? `projects ${initialProjectSlug}` : initialPage;
   return {
     phase: "interactive",
-    currentPage: "projects",
+    currentPage: initialPage,
     history: [{
-      id: projectSlug,
-      command: `projects ${projectSlug}`,
-      output: <ProjectDetailOutput slug={projectSlug} />,
+      id: command,
+      command,
+      output: initialProjectSlug
+        ? <ProjectDetailOutput slug={initialProjectSlug} />
+        : getPageOutput(initialPage),
     }],
   };
 }
@@ -164,9 +164,9 @@ function markWelcomeSeen() {
   }
 }
 
-export default function TerminalPage({ initialProjectSlug }: { initialProjectSlug?: string }) {
+export default function TerminalPage({ initialPage, initialProjectSlug }: PortfolioView) {
   const pathname = usePathname();
-  const [state, dispatch] = useReducer(terminalReducer, initialProjectSlug, getInitialState);
+  const [state, dispatch] = useReducer(terminalReducer, { initialPage, initialProjectSlug }, getInitialState);
   const [inputValue, setInputValue] = useState("");
   const [commandsReady, setCommandsReady] = useState(false);
   const [showWelcome, setShowWelcome] = useState(false);
@@ -174,7 +174,7 @@ export default function TerminalPage({ initialProjectSlug }: { initialProjectSlu
   const navigatedRef = useRef(false);
   const shouldScrollToBottomRef = useRef(false);
   const lastAppliedRouteRef = useRef<string | null>(
-    initialProjectSlug ? `projects ${initialProjectSlug}` : null,
+    initialProjectSlug ? `projects ${initialProjectSlug}` : initialPage ?? null,
   );
 
   // Apply stored theme on mount
@@ -184,14 +184,14 @@ export default function TerminalPage({ initialProjectSlug }: { initialProjectSlu
 
   // Show the welcome overlay only once per tab session.
   useEffect(() => {
-    if (initialProjectSlug) return;
+    if (initialPage === "projects") return;
     if (hasSeenWelcome()) {
       dispatch({ type: "BOOT_COMPLETE" });
       setShowWelcome(false);
     } else {
       setShowWelcome(true);
     }
-  }, [initialProjectSlug]);
+  }, [initialPage]);
 
   // Load command registry
   useEffect(() => {

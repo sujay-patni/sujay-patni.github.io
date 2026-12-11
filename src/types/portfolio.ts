@@ -1,6 +1,6 @@
 export type ContentBlock =
   | { type: "paragraph"; text: string }
-  | { type: "image"; src: string; alt?: string };
+  | { type: "image"; src: string; alt?: string; width?: number; height?: number };
 
 export interface PersonalData {
   name: string;
@@ -65,6 +65,9 @@ export type ExperienceIllustration = "systems" | "search" | "research" | "qualit
 
 export interface ProjectItem {
   slug?: string;
+  cardSummary?: string;
+  logo?: string;
+  features?: { name: string; detail: string }[];
   flow?: string[];
   androidApk?: { file: string; version: string };
   name: string;

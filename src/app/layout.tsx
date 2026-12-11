@@ -61,6 +61,7 @@ export const metadata: Metadata = {
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
+  "@id": `${SITE_URL}/#person`,
   name: metadataName,
   jobTitle: metadataTitle,
   url: SITE_URL,
