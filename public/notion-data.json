@@ -649,7 +649,53 @@
       ]
     }
   ],
-  "skills": [],
+  "skills": [
+    {
+      "category": "Backend & architecture",
+      "items": [
+        "Spring Boot",
+        "REST APIs",
+        "System design",
+        "Microservices",
+        "JPA"
+      ]
+    },
+    {
+      "category": "Languages",
+      "items": [
+        "Java",
+        "C",
+        "C++"
+      ]
+    },
+    {
+      "category": "Databases & performance",
+      "items": [
+        "MySQL",
+        "Redis",
+        "Elasticsearch",
+        "RediSearch",
+        "Caffeine"
+      ]
+    },
+    {
+      "category": "AI engineering",
+      "items": [
+        "MCP",
+        "LLM tool calling",
+        "Spring AI",
+        "Claude Code",
+        "Codex"
+      ]
+    },
+    {
+      "category": "Developer tools",
+      "items": [
+        "Git",
+        "Linux"
+      ]
+    }
+  ],
   "education": [
     {
       "institution": "Birla Institute of Technology and Science, Pilani",
