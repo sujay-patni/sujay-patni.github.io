@@ -50,7 +50,7 @@ function Metrics({ metrics }: { metrics: HomeMetric[] }) {
 export default function HomeOutput() {
   const { homeMetrics, homeCards } = usePortfolioData();
   const nav = useTerminalNav();
-  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const itemRefs = useRef<(HTMLElement | null)[]>([]);
   const hasMounted = useRef(false);
 
   const handleSelect = useCallback(
@@ -71,7 +71,7 @@ export default function HomeOutput() {
     itemRefs.current[selected]?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [selected]);
 
-  const onCardMove = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
+  const onCardMove = useCallback((e: React.MouseEvent<HTMLElement>) => {
     const el = e.currentTarget;
     const r = el.getBoundingClientRect();
     el.style.setProperty("--mx", `${e.clientX - r.left}px`);
@@ -84,12 +84,6 @@ export default function HomeOutput() {
         {/* LEFT — identity hero + typed intro */}
         <div>
           <HeroHeader />
-          <Link
-            href="/projects/"
-            className="terminal-code mt-4 inline-flex w-fit items-center gap-2 rounded-lg border border-[var(--t-border)] bg-[var(--t-surface)] px-3 py-2 text-sm text-[var(--t-accent-2)] hover:border-[var(--t-accent)]"
-          >
-            Browse projects <ArrowRight size={15} aria-hidden="true" />
-          </Link>
           <Reveal delay={60}>
             <TypewriterIntro />
           </Reveal>
@@ -120,47 +114,66 @@ export default function HomeOutput() {
             const active = selected === i;
             const { cmd, label, path, eyebrow, title, summary, meta } = card;
 
+            const cardProps = {
+              ref: (el: HTMLElement | null) => { itemRefs.current[i] = el; },
+              tabIndex: -1,
+              onMouseEnter: () => setSelected(i),
+              onMouseMove: onCardMove,
+              className: `home-card min-h-[220px] min-[460px]:min-h-[188px] h-full min-w-0 w-full text-left rounded-lg border p-4 sm:p-5 transition-all duration-150 cursor-pointer group flex flex-col ${
+                active
+                  ? "bg-[var(--t-accent-dim)] border-[var(--t-accent)] shadow-[0_0_0_1px_var(--t-accent-dim)]"
+                  : "bg-[var(--t-surface)]/45 border-[var(--t-border)] hover:bg-[var(--t-accent-dim)] hover:border-[var(--t-accent)]"
+              }`,
+            };
+            const content = (
+              <>
+                <div className="flex min-w-0 items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="terminal-code text-xs uppercase tracking-[0.16em] text-[var(--t-muted-3)]">
+                      {eyebrow}
+                    </div>
+                    <div className={`mt-2 text-xl leading-snug font-semibold ${active ? "text-[var(--t-accent)]" : "text-[var(--t-text)] group-hover:text-[var(--t-accent)]"}`}>
+                      {label}
+                    </div>
+                  </div>
+                  <span className={`text-xs ${active ? "text-[var(--t-accent)]" : "text-[var(--t-muted-3)] group-hover:text-[var(--t-accent)]"}`}>
+                    {active ? ">" : "/"}
+                  </span>
+                </div>
+
+                <div className="mt-4 text-[var(--t-text-2)] leading-relaxed">{title}</div>
+                <p className="mt-2 text-sm sm:text-base leading-relaxed text-[var(--t-muted-1)] line-clamp-5 min-[460px]:line-clamp-4 sm:line-clamp-3">
+                  {summary}
+                </p>
+
+                <div className="terminal-code mt-auto flex min-w-0 items-center justify-between gap-3 border-t border-[var(--t-border)]/70 pt-3 text-[0.875rem] leading-[1.2]">
+                  <span className="min-w-0 truncate text-[var(--t-muted-3)]">{path}</span>
+                  <span className={`${active ? "text-[var(--t-accent)]" : "text-[var(--t-accent-2)] group-hover:text-[var(--t-accent)]"} inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap`}>
+                    <span>{meta}</span>
+                    <ArrowRight className="h-3.5 w-3.5 flex-shrink-0" strokeWidth={2} aria-hidden="true" />
+                  </span>
+                </div>
+              </>
+            );
+
             return (
               <Reveal key={cmd} delay={i * 90} className="h-full min-w-0">
-                <button
-                  ref={(el) => { itemRefs.current[i] = el; }}
-                  tabIndex={-1}
-                  onMouseEnter={() => setSelected(i)}
-                  onMouseMove={onCardMove}
-                  onClick={() => nav(cmd)}
-                  className={`home-card min-h-[220px] min-[460px]:min-h-[188px] h-full min-w-0 w-full text-left rounded-lg border p-4 sm:p-5 transition-all duration-150 cursor-pointer group flex flex-col ${
-                    active
-                      ? "bg-[var(--t-accent-dim)] border-[var(--t-accent)] shadow-[0_0_0_1px_var(--t-accent-dim)]"
-                      : "bg-[var(--t-surface)]/45 border-[var(--t-border)] hover:bg-[var(--t-accent-dim)] hover:border-[var(--t-accent)]"
-                  }`}
-                >
-                  <div className="flex min-w-0 items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="terminal-code text-xs uppercase tracking-[0.16em] text-[var(--t-muted-3)]">
-                        {eyebrow}
-                      </div>
-                      <div className={`mt-2 text-xl leading-snug font-semibold ${active ? "text-[var(--t-accent)]" : "text-[var(--t-text)] group-hover:text-[var(--t-accent)]"}`}>
-                        {label}
-                      </div>
-                    </div>
-                    <span className={`text-xs ${active ? "text-[var(--t-accent)]" : "text-[var(--t-muted-3)] group-hover:text-[var(--t-accent)]"}`}>
-                      {active ? ">" : "/"}
-                    </span>
-                  </div>
-
-                  <div className="mt-4 text-[var(--t-text-2)] leading-relaxed">{title}</div>
-                  <p className="mt-2 text-sm sm:text-base leading-relaxed text-[var(--t-muted-1)] line-clamp-5 min-[460px]:line-clamp-4 sm:line-clamp-3">
-                    {summary}
-                  </p>
-
-                  <div className="terminal-code mt-auto flex min-w-0 items-center justify-between gap-3 border-t border-[var(--t-border)]/70 pt-3 text-[0.875rem] leading-[1.2]">
-                    <span className="min-w-0 truncate text-[var(--t-muted-3)]">{path}</span>
-                    <span className={`${active ? "text-[var(--t-accent)]" : "text-[var(--t-accent-2)] group-hover:text-[var(--t-accent)]"} inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap`}>
-                      <span>{meta}</span>
-                      <ArrowRight className="h-3.5 w-3.5 flex-shrink-0" strokeWidth={2} aria-hidden="true" />
-                    </span>
-                  </div>
-                </button>
+                {cmd === "projects" ? (
+                  <Link
+                    {...cardProps}
+                    href="/projects/"
+                    onNavigate={(event) => {
+                      event.preventDefault();
+                      nav(cmd);
+                    }}
+                  >
+                    {content}
+                  </Link>
+                ) : (
+                  <button {...cardProps} type="button" onClick={() => nav(cmd)}>
+                    {content}
+                  </button>
+                )}
               </Reveal>
             );
           })}
