@@ -118,6 +118,9 @@ export default function ProjectDetailOutput({ slug }: { slug?: string }) {
             <Download size={16} aria-hidden="true" /> Download APK · v{project.androidApk.version}
           </a>
         )}
+        {project.androidApk?.note && apkBaseUrl && (
+          <p className="-mt-1 text-xs leading-relaxed text-[var(--t-muted-1)]">{project.androidApk.note}</p>
+        )}
         {project.period && (
           <div className="hidden space-y-1 lg:block">
             <h2 className="terminal-code text-sm text-[var(--t-muted-1)]">Period</h2>

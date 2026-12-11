@@ -69,7 +69,7 @@ export interface ProjectItem {
   logo?: string;
   features?: { name: string; detail: string }[];
   flow?: string[];
-  androidApk?: { file: string; version: string };
+  androidApk?: { file: string; version: string; note?: string };
   name: string;
   period: string;
   /** One-line, outcome-first summary — leads the case-study card. */

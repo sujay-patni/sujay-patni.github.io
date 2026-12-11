@@ -132,6 +132,7 @@ const catalog: CatalogEntry[] = [
     rank: 1,
     name: "Doorbell",
     logo: "/images/projects/doorbell-logo.png",
+    androidApk: { file: "doorbell-0.7.1-2.apk", version: "0.7.1", note: "Needs a Doorbell gateway to pair with." },
     images: [
       screenshot("doorbell-quill-tools", "Tools exposed by a connected Quill installation.", 447, 1000),
       screenshot("doorbell-lock", "The Android lock screen protects access to Doorbell.", 358, 800),

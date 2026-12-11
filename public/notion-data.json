@@ -642,7 +642,12 @@
           "name": "Reconnect on demand",
           "detail": "A push notification can ask an offline phone to reopen its tunnel."
         }
-      ]
+      ],
+      "androidApk": {
+        "file": "doorbell-0.7.1-2.apk",
+        "version": "0.7.1",
+        "note": "Needs a Doorbell gateway to pair with."
+      }
     }
   ],
   "skills": [
