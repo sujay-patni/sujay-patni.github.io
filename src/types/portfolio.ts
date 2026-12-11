@@ -64,6 +64,9 @@ export interface ExperienceItem {
 export type ExperienceIllustration = "systems" | "search" | "research" | "quality";
 
 export interface ProjectItem {
+  slug?: string;
+  flow?: string[];
+  androidApk?: { file: string; version: string };
   name: string;
   period: string;
   /** One-line, outcome-first summary — leads the case-study card. */
@@ -73,6 +76,8 @@ export interface ProjectItem {
   publication: string | null;
   /** External URL for the publication, making the label clickable. */
   publicationUrl?: string;
+  /** Included in the public export only when enabled in Notion. */
+  repoUrl?: string;
   content?: ContentBlock[];
   /** Subsection bucket. Defaults applied in the component when absent. */
   category?: ProjectCategory;

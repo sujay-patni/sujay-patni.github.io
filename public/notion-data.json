@@ -204,8 +204,7 @@
         "Android",
         "Local-First"
       ],
-      "publication": "GitHub Repository",
-      "publicationUrl": "https://github.com/sujay-patni/quill",
+      "publication": null,
       "category": "product",
       "rank": 3,
       "lead": "Built an offline Android reader with its own EPUB engine, for people who keep their own book collection on their phone.",
@@ -218,7 +217,24 @@
       "approach": "Flutter with its own Dart EPUB engine (parser, paginator, page curl) and a patched Readium for PDF and comics, all local",
       "outcome": "An open-source offline reader with sub-second opening, stable positions, and v0.2.1 released on GitHub",
       "illustration": "app",
-      "content": []
+      "content": [
+        {
+          "type": "image",
+          "src": "/images/projects/quill-demo-shelf.png",
+          "alt": "Quill’s bookshelf showing six original demo books."
+        }
+      ],
+      "slug": "quill",
+      "flow": [
+        "Open a book",
+        "Read offline",
+        "Highlight",
+        "Export notes"
+      ],
+      "androidApk": {
+        "file": "Quill-0.2.2.apk",
+        "version": "0.2.2"
+      }
     },
     {
       "name": "Orbit — Local-First Finance System",
@@ -247,7 +263,18 @@
       "approach": "Flutter and Dart with a local SQLite database, 1,374 automated tests, FIFO trade accounting, and encrypted offline backups",
       "outcome": "A zero-cloud financial operating system with accounts, budgets, trade journals, shared splits, and 0.4.2 production releases",
       "illustration": "secure",
-      "content": []
+      "content": [],
+      "slug": "orbit",
+      "flow": [
+        "Record activity",
+        "Update balances",
+        "Review budgets",
+        "Back up data"
+      ],
+      "androidApk": {
+        "file": "orbit-0.7.2-11.apk",
+        "version": "0.7.2"
+      }
     },
     {
       "name": "Vault Offline Secrets Manager",
@@ -262,8 +289,7 @@
         "Encryption",
         "GitHub Actions"
       ],
-      "publication": "GitHub Repository",
-      "publicationUrl": "https://github.com/sujay-patni/vault",
+      "publication": null,
       "category": "product",
       "rank": 4,
       "lead": "Built an Android-first offline encrypted vault for passwords, notes, recovery codes, API keys, cards, IDs, Wi-Fi secrets, and finance records.",
@@ -276,7 +302,17 @@
       "approach": "Flutter Android app, offline-first design, encrypted vault payloads, and Argon2id key derivation",
       "outcome": "A small local-first password and secrets manager with encrypted backup support",
       "illustration": "secure",
-      "content": []
+      "content": [],
+      "slug": "vault",
+      "flow": [
+        "Unlock on the device",
+        "Open a record",
+        "Back up the encrypted vault"
+      ],
+      "androidApk": {
+        "file": "pwm-v0.4.0.apk",
+        "version": "0.4.0"
+      }
     },
     {
       "name": "Rise (Routine Manager)",
@@ -295,8 +331,7 @@
         "TypeScript",
         "Drizzle ORM"
       ],
-      "publication": "GitHub Repository",
-      "publicationUrl": "https://github.com/sujay-patni/routine-manager",
+      "publication": null,
       "category": "product",
       "rank": 1,
       "lead": "Built a private daily productivity system for habits, events, tasks, and health metrics, shipped as a Postgres PWA and Rise, a native offline Android app with direct Health Connect sync.",
@@ -309,7 +344,23 @@
       "approach": "Offline-first React Native Android app with SQLite and Health Connect, plus a companion Postgres PWA",
       "outcome": "A serverless Android app (Rise) and web PWA running identical daily scheduling and habit logic",
       "illustration": "app",
-      "content": []
+      "content": [
+        {
+          "type": "image",
+          "src": "/images/projects/rise-settings.png",
+          "alt": "Rise settings for appearance, week start, and progress units."
+        }
+      ],
+      "slug": "routine-manager",
+      "flow": [
+        "Plan a routine",
+        "Log progress",
+        "Review patterns"
+      ],
+      "androidApk": {
+        "file": "rise-1.1.0-2.apk",
+        "version": "1.1.0"
+      }
     },
     {
       "name": "Notion-to-GitHub Sync CLI",
@@ -324,8 +375,7 @@
         "GitHub",
         "CLI Tooling"
       ],
-      "publication": "GitHub Repository",
-      "publicationUrl": "https://github.com/sujay-patni/notion-sync",
+      "publication": null,
       "category": "tool",
       "rank": 5,
       "lead": "Built a CLI tool that syncs recursive Notion page trees into GitHub repos as Markdown with local assets and rewritten internal links.",
@@ -338,7 +388,8 @@
       "approach": "Node.js CLI, Notion API, notion-to-md conversion, local asset downloads, and relative link rewriting",
       "outcome": "Automated sync for 6 configured knowledge repos with Markdown output and GitHub commits",
       "illustration": "sync",
-      "content": []
+      "content": [],
+      "slug": "notion-sync"
     },
     {
       "name": "Claude Multi-Account Switcher",
@@ -353,8 +404,7 @@
         "Keychain",
         "CLI Tooling"
       ],
-      "publication": "GitHub Repository",
-      "publicationUrl": "https://github.com/sujay-patni/claude-multi-account",
+      "publication": null,
       "category": "tool",
       "rank": 6,
       "lead": "Built a macOS shell utility that runs multiple Claude Code accounts side by side with separate OAuth state per account.",
@@ -367,62 +417,45 @@
       "approach": "Shell wrappers, per-account config overlays, symlinked shared settings, and a scoped macOS security shim",
       "outcome": "Side-by-side Claude Code sessions with isolated OAuth state",
       "illustration": "tool",
-      "content": []
+      "content": [],
+      "slug": "claude-multi-account"
     },
     {
-      "name": "Query System for High-Speed IP Flow Analysis",
-      "period": "January 2023 – May 2023",
-      "summary": "Built a 3-tier query framework for high-speed network flow storage, cutting query latency by 5%.",
-      "description": "Designed a 3-tier query-processing framework for CAIR Lab to make high-speed network flow records easier to inspect at scale. The system used nProbe for flow export, ClickHouse for analytical storage, and a structured query layer to reduce friction between collection and analysis, improving query latency by 5%.",
+      "name": "Doorbell",
+      "period": "December 2026",
+      "category": "product",
+      "rank": 0,
+      "summary": "A self-hosted gateway that lets an AI agent ask an Android app for data.",
+      "description": "I built Doorbell to let agents query apps on my phone without keeping a second copy of the app data on a server.",
       "tech": [
-        "ClickHouse",
-        "nProbe",
-        "Network Analysis",
-        "C++",
-        "SQL"
+        "MCP",
+        "Dart",
+        "Flutter",
+        "TypeScript"
       ],
       "publication": null,
-      "category": "research",
-      "rank": 8,
-      "lead": "This project explored how to query high-speed network flow data more efficiently, using a 3-tier processing framework with nProbe exports and ClickHouse-backed analysis.",
+      "problem": "Hosted agents need a public endpoint. The apps I wanted to connect run on a phone that can go offline.",
+      "approach": "The phone opens the connection to the gateway. Pairing happens on the phone, and the phone checks each call before letting the app answer.",
+      "outcome": "A hosted gateway served a Claude connector in December 2026. A push notification woke the phone app so it could answer.",
       "expanded": [
-        "Network flow data becomes difficult to inspect when packet-derived records arrive quickly and analysts need specific answers rather than raw dumps. I worked on a query-processing framework that made the path from flow export to analysis more structured and repeatable.",
-        "The system separated collection, storage, and query execution into a 3-tier flow. nProbe handled flow export, ClickHouse handled analytical storage, and the query layer focused on making high-volume inspection easier to reason about.",
-        "The result was a 5% reduction in query latency and a stronger understanding of how observability systems depend on storage design, query shape, and clean data movement between layers."
+        "An app describes the tools it offers to the Doorbell SDK. The gateway caches those descriptions so the agent can discover tools while the phone is offline.",
+        "When the agent calls a tool, the gateway forwards the request over a connection the phone opened. The app can refuse the request or return an answer. If the phone is offline, a push can ask it to reconnect.",
+        "The gateway forwards request and response data in memory. It stores the tool descriptions and connection records. I made the gateway self-hostable so people can choose where that traffic goes."
       ],
-      "problem": "Fast inspection of high-speed network flow records",
-      "approach": "nProbe exports, ClickHouse analysis, 3-tier query flow",
-      "outcome": "5% faster query performance",
-      "illustration": "flow",
-      "content": []
-    },
-    {
-      "name": "Continuous Authentication via PPG Sensors",
-      "period": "August 2022 – July 2023",
-      "summary": "Built an LSTM-based continuous authentication model on wearable PPG biosignals, reaching 82% accuracy.",
-      "description": "Built a continuous authentication model that uses wearable PPG biosignals as an ongoing identity signal rather than a one-time unlock event. Using data collected from 15 volunteers, I trained an LSTM model to learn temporal biometric characteristics from noisy physiological signals and reached 82% accuracy at a 0.75 confidence threshold.",
-      "tech": [
-        "Python",
-        "LSTM",
-        "Machine Learning",
-        "Biosensors",
-        "Deep Learning"
+      "slug": "doorbell",
+      "flow": [
+        "Agent calls a tool",
+        "Gateway forwards it",
+        "Phone checks access",
+        "App answers"
       ],
-      "publication": "Published in Elsevier: Internet of Things (Dec 2024)",
-      "publicationUrl": "https://www.sciencedirect.com/science/article/abs/pii/S2542660524003159",
-      "category": "research",
-      "rank": 7,
-      "lead": "This research project used wearable PPG biosignals for continuous authentication, building an LSTM model that learned biometric patterns from sensor data collected across volunteers.",
-      "expanded": [
-        "The project explored authentication as a continuous signal instead of a one-time unlock. PPG data from wearable sensors carries physiological patterns over time, and the goal was to test whether those patterns could support identity verification.",
-        "I worked with data from 15 volunteers and built an LSTM model to learn temporal biometric features from noisy biosignals. The modeling work had to balance signal quality, confidence thresholds, and the risk of false identity decisions.",
-        "The system reached 82% accuracy at a 0.75 confidence threshold and later became part of an Elsevier Internet of Things publication, giving the work both experimental depth and a clear security use case."
-      ],
-      "problem": "Continuous identity verification from wearable sensor data",
-      "approach": "PPG biosignals, LSTM modeling, confidence-threshold evaluation",
-      "outcome": "82% accuracy at 0.75 confidence threshold",
-      "illustration": "biometric",
-      "content": []
+      "content": [
+        {
+          "type": "image",
+          "src": "/images/projects/doorbell-quill-tools.png",
+          "alt": "Doorbell shows the Quill tools available to a connected agent."
+        }
+      ]
     }
   ],
   "skills": [

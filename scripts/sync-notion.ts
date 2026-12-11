@@ -23,6 +23,8 @@ import type {
 } from "@notionhq/client/build/src/api-endpoints";
 import { writeFileSync, mkdirSync } from "fs";
 import { join } from "path";
+import { selectPortfolioProjects } from "../src/lib/project-catalog";
+import type { ProjectCategory } from "../src/types/portfolio";
 
 const notion = new Client({ auth: process.env.NOTION_TOKEN });
 
@@ -79,7 +81,7 @@ function splitParagraphs(value: string): string[] {
 
 function normalizeProjectCategory(
   raw: string
-): "product" | "tool" | "research" | undefined {
+): ProjectCategory | undefined {
   const value = raw.trim().toLowerCase();
   if (!value) return undefined;
   if (/product|system|featured/.test(value)) return "product";
@@ -432,12 +434,21 @@ async function main() {
     projectPages.map(async (page) => {
       const blocks = await fetchPageBlocks(page.id);
       const content = await extractContent(blocks);
+      const publication = getText(page, "publication");
+      const publicationUrl = getText(page, "Publication URL");
+      // The old publication field doubled as the repository link for several projects.
+      const legacyRepoLink = /^github repository$/i.test(publication.trim()) ||
+        /^https:\/\/github\.com\/[^/]+\/[^/?#]+\/?(?:[?#].*)?$/i.test(publicationUrl);
+      const repoUrl = getText(page, "Repository URL") || (legacyRepoLink ? publicationUrl : "");
+      const visibleRepoUrl = getBool(page, "Show Repository") &&
+        /^https:\/\/github\.com\/[^/]+\/[^/?#]+\/?$/i.test(repoUrl) ? repoUrl : undefined;
       const paragraphText = content
         .filter((b): b is { type: "paragraph"; text: string } => b.type === "paragraph")
         .map((b) => b.text)
         .join(" ");
       return {
         name: getText(page, "Name"),
+        slug: getText(page, "Slug") || undefined,
         period: projectPeriod(page),
         summary: getText(page, "Summary") || undefined,
         description: paragraphText || getText(page, "Description"),
@@ -445,8 +456,9 @@ async function main() {
           .split(",")
           .map((t) => t.trim())
           .filter(Boolean),
-        publication: getText(page, "publication") || null,
-        publicationUrl: getText(page, "Publication URL") || undefined,
+        publication: legacyRepoLink ? null : publication || null,
+        publicationUrl: legacyRepoLink ? undefined : publicationUrl || undefined,
+        repoUrl: visibleRepoUrl,
         category: normalizeProjectCategory(getText(page, "Category")),
         rank: getNumber(page, "Rank"),
         lead: getText(page, "Lead") || undefined,
@@ -537,7 +549,7 @@ async function main() {
     homeMetrics,
     homeCards,
     experience,
-    projects,
+    projects: selectPortfolioProjects(projects),
     skills,
     education,
     publications,

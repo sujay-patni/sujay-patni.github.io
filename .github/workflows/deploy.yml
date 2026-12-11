@@ -41,6 +41,8 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Build
+        env:
+          NEXT_PUBLIC_PORTFOLIO_APK_BASE_URL: https://github.com/sujay-patni/sujay-patni.github.io/releases/download/android-downloads
         run: npm run build
 
       - name: Upload artifact

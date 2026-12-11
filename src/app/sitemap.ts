@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL, getAllRoutes } from "@/lib/routes";
+import { SITE_URL, getAllRoutes, getCanonicalRoute } from "@/lib/routes";
 
 export const dynamic = "force-static";
 
@@ -9,7 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${SITE_URL}/`, lastModified, priority: 1 },
     ...getAllRoutes()
-      .filter((segments) => segments[0] !== "home")
+      .filter((segments) => segments[0] !== "home" && getCanonicalRoute(segments) === segments)
       .map((segments) => ({
         url: `${SITE_URL}/${segments.join("/")}/`,
         lastModified,

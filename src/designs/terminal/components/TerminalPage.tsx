@@ -3,6 +3,7 @@
 import React, { useReducer, useRef, useEffect, useLayoutEffect, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { usePathname } from "next/navigation";
+import { getCanonicalRoute, getProjectRoute, getProjectSlug } from "@/lib/routes";
 import type { TerminalState, TerminalAction, PageName } from "../types/terminal";
 import { applyTheme, getStoredTheme } from "../lib/theme";
 import { registry, initCommands, getCommandNames } from "../lib/commands";
@@ -29,10 +30,10 @@ function getPageOutput(page: PageName): React.ReactNode {
 
 function getDetailOutput(
   page: "experience" | "projects",
-  n: number
+  entry: string
 ): React.ReactNode {
-  if (page === "experience") return <ExperienceDetailOutput index={n} />;
-  if (page === "projects") return <ProjectDetailOutput index={n} />;
+  if (page === "experience") return <ExperienceDetailOutput index={parseInt(entry, 10)} />;
+  if (page === "projects") return <ProjectDetailOutput slug={getProjectSlug(entry)} />;
   return null;
 }
 
@@ -77,13 +78,23 @@ function terminalReducer(state: TerminalState, action: TerminalAction): Terminal
 
 const initialState: TerminalState = { phase: "booting", history: [], currentPage: "home" };
 
-// The static export is always prerendered in the pre-welcome "booting" state —
+// Most routes are prerendered in the pre-welcome "booting" state —
 // the server can't read sessionStorage, so it can't know the welcome was already
 // seen this session. Every client render must therefore start from this same
 // booting state or hydration mismatches. The mount effects below promote it to
 // interactive and replay the current route once we're on the client.
-function getInitialState(): TerminalState {
-  return initialState;
+function getInitialState(projectSlug?: string): TerminalState {
+  if (!projectSlug) return initialState;
+
+  return {
+    phase: "interactive",
+    currentPage: "projects",
+    history: [{
+      id: projectSlug,
+      command: `projects ${projectSlug}`,
+      output: <ProjectDetailOutput slug={projectSlug} />,
+    }],
+  };
 }
 
 function tabComplete(current: string): string {
@@ -112,8 +123,12 @@ function commandToPath(raw: string): string | null {
   const firstArg = parts[1];
 
   if (name === "home") return "/";
-  if (["experience", "projects"].includes(name)) {
-    return firstArg && /^\d+$/.test(firstArg) ? `/${name}/${firstArg}/` : `/${name}/`;
+  if (name === "projects") {
+    const slug = firstArg ? getProjectSlug(firstArg) : undefined;
+    return firstArg && !slug ? null : getProjectRoute(slug);
+  }
+  if (name === "experience") {
+    return firstArg && /^\d+$/.test(firstArg) ? `/experience/${firstArg}/` : "/experience/";
   }
   if (ROUTED_COMMANDS.has(name)) return `/${name}/`;
 
@@ -122,11 +137,11 @@ function commandToPath(raw: string): string | null {
 
 function pathnameToCommand(pathname: string): string {
   const segments = pathname.split("/").filter(Boolean).map(decodeURIComponent);
-  const [page, detail] = segments;
+  const [page, detail] = getCanonicalRoute(segments);
 
   if (!page || page === "home") return "home";
-  if (["experience", "projects"].includes(page)) {
-    return detail && /^\d+$/.test(detail) ? `${page} ${detail}` : page;
+  if (page === "projects" || page === "experience") {
+    return detail ? `${page} ${detail}` : page;
   }
   if (ROUTED_COMMANDS.has(page)) return page;
 
@@ -149,18 +164,18 @@ function markWelcomeSeen() {
   }
 }
 
-export default function TerminalPage() {
+export default function TerminalPage({ initialProjectSlug }: { initialProjectSlug?: string }) {
   const pathname = usePathname();
-  const [state, dispatch] = useReducer(terminalReducer, getInitialState());
+  const [state, dispatch] = useReducer(terminalReducer, initialProjectSlug, getInitialState);
   const [inputValue, setInputValue] = useState("");
   const [commandsReady, setCommandsReady] = useState(false);
   const [showWelcome, setShowWelcome] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
   const navigatedRef = useRef(false);
   const shouldScrollToBottomRef = useRef(false);
-  // The current route is applied by the deep-link effect after mount; history
-  // always starts empty, so nothing has been applied yet.
-  const lastAppliedRouteRef = useRef<string | null>(null);
+  const lastAppliedRouteRef = useRef<string | null>(
+    initialProjectSlug ? `projects ${initialProjectSlug}` : null,
+  );
 
   // Apply stored theme on mount
   useEffect(() => {
@@ -169,13 +184,14 @@ export default function TerminalPage() {
 
   // Show the welcome overlay only once per tab session.
   useEffect(() => {
+    if (initialProjectSlug) return;
     if (hasSeenWelcome()) {
       dispatch({ type: "BOOT_COMPLETE" });
       setShowWelcome(false);
     } else {
       setShowWelcome(true);
     }
-  }, []);
+  }, [initialProjectSlug]);
 
   // Load command registry
   useEffect(() => {
@@ -279,7 +295,7 @@ export default function TerminalPage() {
     const routedPath = shouldUpdateUrl ? commandToPath(raw) : null;
 
     if (routedPath && routedPath !== window.location.pathname) {
-      lastAppliedRouteRef.current = raw.trim().toLowerCase();
+      lastAppliedRouteRef.current = pathnameToCommand(routedPath);
       window.history.pushState({ command: raw }, "", routedPath);
     }
 
@@ -288,10 +304,9 @@ export default function TerminalPage() {
       if (noSubPages || args.length === 0) {
         navigate(resolvedName as PageName, getPageOutput(resolvedName as PageName));
       } else {
-        const n = parseInt(args[0], 10);
         navigate(
           resolvedName as "experience" | "projects",
-          getDetailOutput(resolvedName as "experience" | "projects", n)
+          getDetailOutput(resolvedName as "experience" | "projects", args[0].toLowerCase())
         );
       }
       return;

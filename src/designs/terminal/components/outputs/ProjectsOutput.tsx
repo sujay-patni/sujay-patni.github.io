@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { usePortfolioData } from "@/lib/portfolio-data";
+import { getProjectRoute } from "@/lib/routes";
 import { useInView } from "../../lib/use-animations";
 import PublicationLink from "../PublicationLink";
 import type { ProjectItem, ProjectCategory, ProjectIllustration } from "@/types/portfolio";
@@ -243,13 +245,11 @@ function ProjectMetaPanel({
 
 function ProjectStoryCard({
   project,
-  index,
   animIndex,
   expanded,
   onToggle,
 }: {
   project: ProjectItem;
-  index: number;
   animIndex: number;
   expanded: boolean;
   onToggle: () => void;
@@ -257,36 +257,23 @@ function ProjectStoryCard({
   const [ref, seen] = useInView<HTMLElement>();
   const story = useMemo(() => getProjectStory(project), [project]);
   const sectionId = `project-story-${animIndex}`;
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    event.preventDefault();
-    onToggle();
-  };
-
   return (
     <article
       ref={ref}
-      role="button"
-      tabIndex={0}
-      aria-expanded={expanded}
-      aria-controls={sectionId}
-      onClick={onToggle}
-      onKeyDown={handleKeyDown}
-      className={`reveal ${seen ? "in" : ""} cursor-pointer overflow-hidden rounded-lg border border-[var(--t-border)] transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--t-accent)_50%,var(--t-border))] focus:outline-none focus-visible:border-[var(--t-accent)] focus-visible:ring-2 focus-visible:ring-[var(--t-accent-dim)] ${expanded ? "xl:min-h-[42dvh]" : ""}`}
+      className={`reveal ${seen ? "in" : ""} overflow-hidden rounded-lg border border-[var(--t-border)] transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--t-accent)_50%,var(--t-border))] focus:outline-none focus-visible:border-[var(--t-accent)] focus-visible:ring-2 focus-visible:ring-[var(--t-accent-dim)] ${expanded ? "xl:min-h-[42dvh]" : ""}`}
       style={{ ["--d" as string]: `${animIndex * 70}ms`, backgroundColor: SOFT_SURFACE }}
     >
       <div className="grid h-full gap-6 p-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,28vw)] lg:p-6 xl:gap-8 xl:p-8 2xl:grid-cols-[minmax(0,1fr)_430px]">
         <div className="min-w-0">
           <div className="flex items-start gap-4">
-            <span className="terminal-code mt-1 hidden text-xs text-[var(--t-muted-3)] sm:inline">
-              {String(index + 1).padStart(2, "0")}
-            </span>
             <div className="min-w-0">
               <p className="terminal-code text-xs uppercase text-[var(--t-muted-3)]">
                 {project.period}
               </p>
               <h3 className="mt-1 text-xl font-semibold leading-tight text-[var(--t-accent)] sm:text-2xl">
-                {project.name}
+                <Link href={getProjectRoute(project.slug)} className="underline-offset-4 hover:underline">
+                  {project.name}
+                </Link>
               </h3>
             </div>
           </div>
@@ -339,10 +326,7 @@ function ProjectStoryCard({
 
           <button
             type="button"
-            onClick={(event) => {
-              event.stopPropagation();
-              onToggle();
-            }}
+            onClick={onToggle}
             aria-expanded={expanded}
             aria-controls={sectionId}
             className="terminal-code mt-5 inline-flex items-center gap-2 rounded-md border border-[var(--t-border)] px-3 py-2 text-sm text-[var(--t-text-2)] transition-colors hover:border-[var(--t-accent)] hover:bg-[var(--t-accent-dim)] hover:text-[var(--t-accent)]"
@@ -454,13 +438,12 @@ export default function ProjectsOutput() {
             </span>
           </div>
 
-          {section.items.map((project, sectionIndex) => {
+          {section.items.map((project) => {
             const animIndex = cardIndex++;
             return (
               <ProjectStoryCard
                 key={project.name}
                 project={project}
-                index={sectionIndex}
                 animIndex={animIndex}
                 expanded={expanded === project.name}
                 onToggle={() =>

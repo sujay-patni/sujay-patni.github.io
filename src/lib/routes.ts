@@ -16,12 +16,43 @@ export const STATIC_COMMAND_ROUTES = [
   "publications",
 ];
 
+const LEGACY_PROJECT_ROUTES = [
+  ["projects", "quill"],
+  ["projects", "orbit"],
+  ["projects", "vault"],
+  ["projects", "routine-manager"],
+  ["projects", "notion-sync"],
+  ["projects", "claude-multi-account"],
+  ["projects"],
+  ["publications"],
+];
+
+export function getCanonicalRoute(route: string[]): string[] {
+  const [section, detail] = route;
+  if (section === "projects" && /^[1-8]$/.test(detail)) {
+    return LEGACY_PROJECT_ROUTES[Number(detail) - 1];
+  }
+  return route;
+}
+
+export function getProjectRoute(slug?: string): string {
+  return slug ? `/projects/${slug}/` : "/projects/";
+}
+
+export function getProjectSlug(entry: string): string | undefined {
+  const slug = /^\d+$/.test(entry)
+    ? portfolioData.projects[Number(entry) - 1]?.slug
+    : entry;
+  return portfolioData.projects.find((project) => project.slug === slug)?.slug;
+}
+
 /** Every route segment list the site exports, shared by the catch-all page
  *  and the sitemap so they can never drift apart. */
 export function getAllRoutes(): string[][] {
   return [
     ...STATIC_COMMAND_ROUTES.map((route) => [route]),
     ...portfolioData.experience.map((_, index) => ["experience", String(index + 1)]),
-    ...portfolioData.projects.map((_, index) => ["projects", String(index + 1)]),
+    ...portfolioData.projects.map(({ slug }) => ["projects", slug]),
+    ...LEGACY_PROJECT_ROUTES.map((_, index) => ["projects", String(index + 1)]),
   ];
 }
