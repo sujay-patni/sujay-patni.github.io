@@ -4,7 +4,7 @@
  * Requires only: NOTION_TOKEN
  *
  * Databases are auto-discovered by title — no IDs needed.
- * Expected database titles: Config, Personal, Experience, Projects, Skills, Education, Publications
+ * Expected database titles: Config, Personal, Experience, Projects, Education, Publications
  * Config keys also drive homepage dashboard content:
  * - home_metrics: JSON array of metric cards
  * - home_cards: JSON array of homepage summary panels
@@ -23,6 +23,7 @@ import type {
 } from "@notionhq/client/build/src/api-endpoints";
 import { writeFileSync, mkdirSync } from "fs";
 import { join } from "path";
+import { confirmedSkills } from "../src/lib/skill-profile";
 import { selectPortfolioProjects } from "../src/lib/project-catalog";
 import type { ProjectCategory } from "../src/types/portfolio";
 
@@ -332,7 +333,6 @@ async function main() {
     personalDbId,
     experienceDbId,
     projectsDbId,
-    skillsDbId,
     educationDbId,
     publicationsDbId,
   ] = await Promise.all([
@@ -340,7 +340,6 @@ async function main() {
     findDatabaseId("Personal"),
     findDatabaseId("Experience"),
     findDatabaseId("Projects"),
-    findDatabaseId("Skills"),
     findDatabaseId("Education"),
     findDatabaseId("Publications"),
   ]);
@@ -472,22 +471,6 @@ async function main() {
     })
   );
 
-  // Skills — one row per skill, grouped by Category
-  const skillPages = await queryAll(skillsDbId);
-  const skillMap: Record<string, string[]> = {};
-  const categoryOrder: string[] = [];
-  for (const page of skillPages) {
-    const category = getText(page, "Category");
-    const skill = getText(page, "Skill");
-    if (!category || !skill) continue;
-    if (!skillMap[category]) {
-      skillMap[category] = [];
-      categoryOrder.push(category);
-    }
-    skillMap[category].push(skill);
-  }
-  const skills = categoryOrder.map((cat) => ({ category: cat, items: skillMap[cat] }));
-
   // Education — sorted by start date descending
   const educationPages = (await queryAll(educationDbId))
     .sort((a, b) => {
@@ -550,7 +533,7 @@ async function main() {
     homeCards,
     experience,
     projects: selectPortfolioProjects(projects),
-    skills,
+    skills: confirmedSkills,
     education,
     publications,
   };

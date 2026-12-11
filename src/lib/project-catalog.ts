@@ -20,7 +20,7 @@ const doorbell: ProjectItem = {
 };
 
 type ProjectImage = Extract<ContentBlock, { type: "image" }>;
-type CatalogEntry = Pick<ProjectItem, "name" | "cardSummary" | "logo" | "features" | "flow" | "androidApk"> & {
+type CatalogEntry = Pick<ProjectItem, "name" | "cardSummary" | "logo" | "features" | "flow" | "androidApk" | "rank"> & {
   slug: string;
   images?: ProjectImage[];
 };
@@ -32,6 +32,7 @@ function screenshot(file: string, alt: string, width: number, height: number, ex
 const catalog: CatalogEntry[] = [
   {
     slug: "quill",
+    rank: 3,
     name: "Quill — Offline Reader",
     logo: "/images/projects/quill-logo.png",
     cardSummary: "An Android reader for the EPUBs, PDFs, and comics you keep on your phone.",
@@ -50,6 +51,7 @@ const catalog: CatalogEntry[] = [
   },
   {
     slug: "orbit",
+    rank: 2,
     name: "Orbit — Local-First Finance System",
     logo: "/images/projects/orbit-logo.png",
     cardSummary: "Track accounts, budgets, and investments with an offline Android ledger.",
@@ -69,6 +71,7 @@ const catalog: CatalogEntry[] = [
   },
   {
     slug: "vault",
+    rank: 5,
     name: "Vault Offline Secrets Manager",
     logo: "/images/projects/vault-logo.png",
     cardSummary: "An encrypted Android vault for passwords, recovery codes, and other secrets.",
@@ -83,6 +86,7 @@ const catalog: CatalogEntry[] = [
   },
   {
     slug: "routine-manager",
+    rank: 4,
     name: "Rise (Routine Manager)",
     logo: "/images/projects/rise-logo.png",
     cardSummary: "A daily planner for habits, tasks, and events, with Health Connect on Android.",
@@ -101,6 +105,7 @@ const catalog: CatalogEntry[] = [
   },
   {
     slug: "notion-sync",
+    rank: 6,
     name: "Notion-to-GitHub Sync CLI",
     cardSummary: "Export a Notion page tree as Markdown with local images and working internal links.",
     features: [
@@ -112,6 +117,7 @@ const catalog: CatalogEntry[] = [
   },
   {
     slug: "claude-multi-account",
+    rank: 7,
     name: "Claude Multi-Account Switcher",
     cardSummary: "Keep separate Claude Code sessions for different accounts on one Mac.",
     features: [
@@ -123,6 +129,7 @@ const catalog: CatalogEntry[] = [
   },
   {
     slug: "doorbell",
+    rank: 1,
     name: "Doorbell",
     logo: "/images/projects/doorbell-logo.png",
     images: [

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { workFocus } from "@/lib/skill-profile";
 import { usePortfolioData } from "@/lib/portfolio-data";
 import { useInView, useCountUp } from "../../../lib/use-animations";
 import Reveal from "../../Reveal";
@@ -119,17 +120,18 @@ function Heatmap({ data }: { data: GitHubData }) {
   );
 }
 
-function TechStack() {
+function SkillsPanel() {
   const { skills } = usePortfolioData();
+  const groups = skills.length ? skills : workFocus;
   let n = 0;
   return (
     <div className="panel">
       <div className="panel-bar">
         <span className="pdot bg-emerald-500" />
-        <span className="ttl">~/skills · stack</span>
+        <span className="ttl">{skills.length ? "~/skills · core skills" : "~/skills · work focus"}</span>
       </div>
       <div className="panel-body">
-        {skills.map((group) => (
+        {groups.map((group) => (
           <div className="stack-group" key={group.category}>
             <div className="stack-cat">{group.category}</div>
             <div className="chips">
@@ -148,9 +150,9 @@ function TechStack() {
 
 /**
  * Fills the empty space beside the home intro: the GitHub contribution heatmap
- * stacked above the tech-stack chips. The heatmap only renders once real data
+ * stacked above the skills panel. The heatmap only renders once real data
  * loads from /github-data.json — if it is missing (e.g. local dev before the
- * first sync) we cleanly show the tech stack alone rather than fabricated stats.
+ * first sync) we cleanly show the skills panel alone rather than fabricated stats.
  */
 export default function HeatmapPlusStack() {
   const [data, setData] = useState<GitHubData | null>(null);
@@ -173,7 +175,7 @@ export default function HeatmapPlusStack() {
   return (
     <div className="panel-stack">
       {data ? <Heatmap data={data} /> : null}
-      <TechStack />
+      <SkillsPanel />
     </div>
   );
 }

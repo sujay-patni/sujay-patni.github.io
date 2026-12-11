@@ -151,9 +151,14 @@ export default function ProjectDetailOutput({ slug }: { slug?: string }) {
             ))}
           </dl>
         )}
-        <div className="chips">
-          {project.tech.map((tech) => <span key={tech} className="chip">{tech}</span>)}
-        </div>
+        {project.tech.length > 0 && (
+          <div className="space-y-2">
+            <h3 className="terminal-code text-sm text-[var(--t-muted-1)]">Built with</h3>
+            <ul className="chips">
+              {project.tech.map((tech) => <li key={tech} className="chip">{tech}</li>)}
+            </ul>
+          </div>
+        )}
         {project.publication && <PublicationLink label={project.publication} url={project.publicationUrl} />}
         {project.repoUrl && <PublicationLink label="GitHub repository" url={project.repoUrl} />}
       </section>

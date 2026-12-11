@@ -1,5 +1,6 @@
 "use client";
 
+import { workFocus } from "@/lib/skill-profile";
 import { usePortfolioData } from "@/lib/portfolio-data";
 
 export default function HiddenA11yContent() {
@@ -36,8 +37,8 @@ export default function HiddenA11yContent() {
       </section>
 
       <section aria-labelledby="a11y-skills">
-        <h2 id="a11y-skills">Skills</h2>
-        {skills.map((cat) => (
+        <h2 id="a11y-skills">{skills.length ? "Core skills" : "Work focus"}</h2>
+        {(skills.length ? skills : workFocus).map((cat) => (
           <div key={cat.category}>
             <h3>{cat.category}</h3>
             <ul>{cat.items.map((item) => <li key={item}>{item}</li>)}</ul>

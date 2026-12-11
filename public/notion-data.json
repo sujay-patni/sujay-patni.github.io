@@ -362,7 +362,7 @@
       ],
       "publication": null,
       "category": "product",
-      "rank": 4,
+      "rank": 5,
       "lead": "Built an Android-first offline encrypted vault for passwords, notes, recovery codes, API keys, cards, IDs, Wi-Fi secrets, and finance records.",
       "expanded": [
         "Vault is built around a strict privacy constraint: secrets should stay on the device, encrypted, and independent of account servers, analytics, cloud sync, or network access. That constraint shaped both the product scope and the implementation.",
@@ -425,7 +425,7 @@
       ],
       "publication": null,
       "category": "product",
-      "rank": 1,
+      "rank": 4,
       "lead": "Built a private daily productivity system for habits, events, tasks, and health metrics, shipped as a Postgres PWA and Rise, a native offline Android app with direct Health Connect sync.",
       "expanded": [
         "Personal daily planning often breaks down when habits, calendars, deadlines, and fitness metrics are split across fragmented apps. I built Routine Manager to unify them into a cohesive, dependable Today view.",
@@ -499,7 +499,7 @@
       ],
       "publication": null,
       "category": "tool",
-      "rank": 5,
+      "rank": 6,
       "lead": "Built a CLI tool that syncs recursive Notion page trees into GitHub repos as Markdown with local assets and rewritten internal links.",
       "expanded": [
         "notion-sync solves the gap between writing notes in Notion and preserving them as GitHub-friendly Markdown. The tool walks recursive page trees, mirrors the hierarchy as folders, and converts each page into a durable repository structure.",
@@ -549,7 +549,7 @@
       ],
       "publication": null,
       "category": "tool",
-      "rank": 6,
+      "rank": 7,
       "lead": "Built a macOS shell utility that runs multiple Claude Code accounts side by side with separate OAuth state per account.",
       "expanded": [
         "Claude Code's macOS credential storage creates a practical workflow problem: different accounts still collide through the same Keychain-backed credential entry. Separate config directories alone do not fully isolate sessions.",
@@ -587,7 +587,7 @@
       "name": "Doorbell",
       "period": "December 2026",
       "category": "product",
-      "rank": 0,
+      "rank": 1,
       "summary": "A self-hosted gateway that lets an AI agent ask an Android app for data.",
       "description": "I built Doorbell to let agents query apps on my phone without keeping a second copy of the app data on a server.",
       "tech": [
@@ -649,56 +649,7 @@
       ]
     }
   ],
-  "skills": [
-    {
-      "category": "Databases & Performance",
-      "items": [
-        "JVM Profiling",
-        "SQLite",
-        "Caffeine",
-        "MySQL",
-        "RediSearch",
-        "Elasticsearch",
-        "Redis"
-      ]
-    },
-    {
-      "category": "AI & Developer Tools",
-      "items": [
-        "Hybrid RAG",
-        "Model Context Protocol (MCP)",
-        "LLM Tool Calling",
-        "Codex",
-        "Linux",
-        "Spring AI",
-        "Git",
-        "Claude Code"
-      ]
-    },
-    {
-      "category": "Languages",
-      "items": [
-        "Dart",
-        "TypeScript",
-        "Java 21",
-        "C",
-        "Python",
-        "C++"
-      ]
-    },
-    {
-      "category": "Backend & Architecture",
-      "items": [
-        "Microservices",
-        "System Design",
-        "REST APIs",
-        "JUnit",
-        "Hibernate / JPA",
-        "Distributed Systems",
-        "Spring Boot 3"
-      ]
-    }
-  ],
+  "skills": [],
   "education": [
     {
       "institution": "Birla Institute of Technology and Science, Pilani",

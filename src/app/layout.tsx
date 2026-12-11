@@ -72,7 +72,7 @@ const personJsonLd = {
     "@type": "EducationalOrganization",
     name: edu.institution,
   })),
-  knowsAbout: portfolioData.skills.flatMap((group) => group.items),
+  knowsAbout: metadataSkills.length ? portfolioData.skills.flatMap((group) => group.items) : undefined,
 };
 
 // Theme CSS injected inline so it's guaranteed to be in the HTML regardless of

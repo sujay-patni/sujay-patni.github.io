@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { Database, Code2, Server, Wrench, Cpu } from "lucide-react";
+import { workFocus } from "@/lib/skill-profile";
 import { usePortfolioData } from "@/lib/portfolio-data";
 import Reveal from "../Reveal";
 
@@ -17,7 +19,7 @@ function categoryIcon(category: string) {
 
 export default function SkillsOutput() {
   const { skills } = usePortfolioData();
-  const total = skills.reduce((sum, group) => sum + group.items.length, 0);
+  const groups = skills.length ? skills : workFocus;
 
   return (
     <div className="text-base space-y-5">
@@ -27,8 +29,9 @@ export default function SkillsOutput() {
         <span className="h-px flex-1 bg-[var(--t-border)]" />
       </div>
 
+      <h1 className="text-2xl font-semibold text-[var(--t-text)]">{skills.length ? "Core skills" : "Work focus"}</h1>
       <div className="grid gap-4 sm:grid-cols-2 max-w-4xl">
-        {skills.map((group, i) => (
+        {groups.map((group, i) => (
           <Reveal key={group.category} delay={i * 70}>
             <div className="home-card h-full rounded-xl border border-[var(--t-border)] bg-[var(--t-surface)]/45 p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--t-accent)] hover:bg-[var(--t-accent-dim)] hover:shadow-[0_8px_30px_rgba(var(--t-accent-rgb),0.12)]">
               <div className="mb-3 flex items-center gap-2.5">
@@ -37,9 +40,6 @@ export default function SkillsOutput() {
                 </span>
                 <span className="font-semibold text-[var(--t-accent)]">
                   {group.category}
-                </span>
-                <span className="terminal-code ml-auto text-xs text-[var(--t-muted-3)]">
-                  [{group.items.length}]
                 </span>
               </div>
               <div className="chips">
@@ -54,8 +54,8 @@ export default function SkillsOutput() {
         ))}
       </div>
 
-      <p className="terminal-code text-xs text-[var(--t-muted-3)]">
-        {"// "}{total} skills across {skills.length} categories
+      <p className="text-sm text-[var(--t-muted-1)]">
+        Each <Link className="text-[var(--t-accent-2)] underline underline-offset-4" href="/projects/">project page</Link> lists the tools used in that build.
       </p>
     </div>
   );
