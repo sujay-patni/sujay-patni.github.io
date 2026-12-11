@@ -57,7 +57,7 @@
       "cmd": "projects",
       "label": "Projects",
       "path": "~/projects",
-      "eyebrow": "8 projects",
+      "eyebrow": "7 projects",
       "title": "Products, tools, and research systems",
       "summary": "Local-first apps (Doorbell, Orbit, Quill, Rise, Vault), developer tools, and two research papers.",
       "meta": "open projects"
