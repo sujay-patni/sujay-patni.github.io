@@ -51,7 +51,7 @@ function getStory(job: ExperienceItem): Story {
 
 function StoryIllustration({ type }: { type: Story["illustration"] }) {
   const nodesByType: Record<Story["illustration"], string[]> = {
-    systems: ["AI", "Ops", "Portal", "Invoices"],
+    systems: ["AI", "Stock", "Portal", "Ledger"],
     search: ["Query", "Map", "Rank", "Click"],
     research: ["Workload", "Core", "Energy", "Paper"],
     quality: ["Scan", "Test", "Migrate", "Ship"],
