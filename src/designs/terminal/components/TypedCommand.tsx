@@ -1,18 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const CHAR_DELAY = 18;
 // Long commands (deep links, pasted text) jump straight to full text.
 const MAX_ANIMATED_LENGTH = 40;
 
+const subscribeNever = () => () => {};
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 /** Echoes a submitted command as if it were being typed. */
 export default function TypedCommand({ text }: { text: string }) {
-  const skipAnimation =
-    text.length > MAX_ANIMATED_LENGTH ||
-    (typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const [visibleChars, setVisibleChars] = useState(skipAnimation ? text.length : 0);
+  const reduced = useSyncExternalStore(subscribeNever, reducedMotion, () => false);
+  const skipAnimation = text.length > MAX_ANIMATED_LENGTH || reduced;
+  const [typedChars, setTypedChars] = useState(0);
+  const visibleChars = skipAnimation ? text.length : typedChars;
   const cancelled = useRef(false);
 
   useEffect(() => {
@@ -22,7 +24,7 @@ export default function TypedCommand({ text }: { text: string }) {
     for (let i = 1; i <= text.length; i++) {
       timers.push(
         setTimeout(() => {
-          if (!cancelled.current) setVisibleChars(i);
+          if (!cancelled.current) setTypedChars(i);
         }, i * CHAR_DELAY)
       );
     }

@@ -144,7 +144,7 @@ export default function Personal() {
   const { personal, config } = usePortfolioData();
   const home = page === "home";
   return (
-    <main className="folio" key={pathname}>
+    <main data-layout="personal" className="folio" key={pathname}>
       <header className={home ? "city-cover" : "folio-header"}>
         {home && <Skyline />}
         <div className="folio-top">

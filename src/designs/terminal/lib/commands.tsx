@@ -17,10 +17,13 @@ function register(def: CommandDef) {
 }
 
 // Commands are registered lazily so output components can be imported
-// without circular deps. Call initCommands() once on the client.
+// without circular deps. Page navigation never waits for these.
 let pending: Promise<void> | undefined;
 export function initCommands() {
-  return pending ??= loadCommands();
+  return pending ??= loadCommands().catch((error) => {
+    pending = undefined; // Let the next command retry a failed download.
+    throw error;
+  });
 }
 
 async function loadCommands() {

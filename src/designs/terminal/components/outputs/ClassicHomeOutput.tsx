@@ -162,6 +162,7 @@ export default function ClassicHomeOutput() {
                   <Link
                     {...cardProps}
                     href="/projects/"
+                    prefetch={false}
                     onNavigate={(event) => {
                       event.preventDefault();
                       nav(cmd);

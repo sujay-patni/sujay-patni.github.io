@@ -54,6 +54,6 @@ export async function generateMetadata({
 
 export default async function RoutePage({ params }: { params: Promise<RouteParams> }) {
   const [section, entry] = getCanonicalRoute((await params).route);
-  const initialPage = section === "home" || section === "projects" ? section : undefined;
-  return <PortfolioShell initialPage={initialPage} initialProjectSlug={section === "projects" ? entry : undefined} />;
+  const initialPage = section === "home" || section === "experience" || section === "projects" ? section : undefined;
+  return <PortfolioShell initialPage={initialPage} initialDetail={entry} />;
 }

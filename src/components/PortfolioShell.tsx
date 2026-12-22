@@ -1,33 +1,22 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PortfolioDataProvider } from "@/lib/portfolio-data";
 import HiddenA11yContent from "@/components/HiddenA11yContent";
 import TerminalDesign from "@/designs/terminal/index";
+import { builtDesign, designs, isDesign as valid, key, siteKey, themeUrl, type Design } from "@/lib/design";
 
 const PersonalDesign = dynamic(() => import("@/designs/personal"));
-const designs = {
-  terminal: "Terminal",
-  classic: "Classic Terminal",
-  personal: "Personal",
-} as const;
-type Design = keyof typeof designs;
-const key = "portfolio-design";
-const siteKey = "portfolio-site-default";
-const themeUrl =
-  "https://raw.githubusercontent.com/sujay-patni/sujay-patni.github.io/portfolio-settings/theme.txt";
 const manageUrl =
   "https://github.com/sujay-patni/sujay-patni.github.io/actions/workflows/theme.yml";
 
-export type PortfolioView = {
-  initialPage?: "home" | "projects";
-  initialProjectSlug?: string;
-};
+type Saved = { choice: Design | null; fallback: Design };
 
-function valid(value: unknown): value is Design {
-  return typeof value === "string" && Object.hasOwn(designs, value);
-}
+export type PortfolioView = {
+  initialPage?: "home" | "experience" | "projects";
+  initialDetail?: string;
+};
 
 function preference(storageKey: string) {
   try {
@@ -38,18 +27,43 @@ function preference(storageKey: string) {
   }
 }
 
-export default function PortfolioShell(props: PortfolioView) {
-  const [choice, setChoice] = useState<Design | null>(null);
-  const [fallback, setFallback] = useState<Design>("terminal");
-  const dialog = useRef<HTMLDialogElement>(null);
-  const design = choice ?? fallback;
+// Start downloading the visitor's own layout before React hydrates the page.
+if (typeof window !== "undefined") {
+  const wanted = preference(key) ?? preference(siteKey) ?? builtDesign;
+  if (wanted === "personal") void import("@/designs/personal").catch(() => {});
+  if (wanted === "classic") {
+    void import("@/designs/terminal/components/ClassicFrame").catch(() => {});
+    void import("@/designs/terminal/components/outputs/ClassicHomeOutput").catch(() => {});
+  }
+}
 
-  useEffect(() => {
+export default function PortfolioShell(props: PortfolioView) {
+  // Null until the browser's saved values are read, to match the static HTML.
+  const [saved, setSaved] = useState<Saved | null>(null);
+  const choice = saved?.choice ?? null;
+  // Read by the fetch below, which can finish before React applies the saved choice.
+  const picked = useRef<Design | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const design = choice ?? saved?.fallback ?? builtDesign;
+
+  // The boot script hides any layout that does not match this attribute.
+  // Leave the script's value alone until the saved layout has rendered.
+  useLayoutEffect(() => {
+    if (saved) document.documentElement.dataset.design = design;
+  }, [saved, design]);
+
+  // Switch to the saved layout before the browser paints the hydrated page.
+  useLayoutEffect(() => {
     function sync() {
-      setChoice(preference(key));
-      setFallback(preference(siteKey) ?? "terminal");
+      picked.current = preference(key);
+      setSaved({ choice: picked.current, fallback: preference(siteKey) ?? builtDesign });
     }
     sync();
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
+
+  useEffect(() => {
     const controller = new AbortController();
     // Share one CDN URL per minute. Keep the static page usable during the read.
     const minute = Math.floor(Date.now() / 60000);
@@ -63,7 +77,7 @@ export default function PortfolioShell(props: PortfolioView) {
       .then((text) => {
         const value = text?.trim();
         if (controller.signal.aborted || !valid(value)) return;
-        setFallback(value);
+        setSaved({ choice: picked.current, fallback: value });
         try {
           localStorage.setItem(siteKey, value);
         } catch {
@@ -71,7 +85,7 @@ export default function PortfolioShell(props: PortfolioView) {
         }
       })
       .catch(() => {
-        // Retain the last valid default, or Terminal on a first visit.
+        // Retain the last valid default, or the built default on a first visit.
       })
       .finally(() => window.clearTimeout(timeout));
 
@@ -84,13 +98,11 @@ export default function PortfolioShell(props: PortfolioView) {
         open();
       }
     }
-    window.addEventListener("storage", sync);
     window.addEventListener("portfolio:design", open);
     window.addEventListener("keydown", shortcut);
     return () => {
       window.clearTimeout(timeout);
       controller.abort();
-      window.removeEventListener("storage", sync);
       window.removeEventListener("portfolio:design", open);
       window.removeEventListener("keydown", shortcut);
     };
@@ -104,7 +116,8 @@ export default function PortfolioShell(props: PortfolioView) {
       /* Keep the in-memory preference when storage is blocked. */
     }
     dialog.current?.close();
-    setChoice(next);
+    picked.current = next;
+    setSaved((current) => ({ choice: next, fallback: current?.fallback ?? builtDesign }));
   }
 
   return (

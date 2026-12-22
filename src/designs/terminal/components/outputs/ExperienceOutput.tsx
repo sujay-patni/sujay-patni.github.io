@@ -197,7 +197,7 @@ function ExperienceStoryCard({
       aria-controls={sectionId}
       onClick={onToggle}
       onKeyDown={handleKeyDown}
-      className={`reveal ${seen ? "in" : ""} cursor-pointer overflow-hidden rounded-lg border border-[var(--t-border)] transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--t-accent)_50%,var(--t-border))] focus:outline-none focus-visible:border-[var(--t-accent)] focus-visible:ring-2 focus-visible:ring-[var(--t-accent-dim)] ${expanded ? "xl:min-h-[42dvh]" : ""}`}
+      className={`${index === 0 ? "" : `reveal ${seen ? "in" : ""}`} cursor-pointer overflow-hidden rounded-lg border border-[var(--t-border)] transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--t-accent)_50%,var(--t-border))] focus:outline-none focus-visible:border-[var(--t-accent)] focus-visible:ring-2 focus-visible:ring-[var(--t-accent-dim)] ${expanded ? "xl:min-h-[42dvh]" : ""}`}
       style={{ ["--d" as string]: `${index * 70}ms`, backgroundColor: SOFT_SURFACE }}
     >
       <div className="grid h-full gap-6 p-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,28vw)] lg:p-6 xl:gap-8 xl:p-8 2xl:grid-cols-[minmax(0,1fr)_430px]">
@@ -284,9 +284,9 @@ export default function ExperienceOutput() {
         <p className="terminal-code text-sm text-[var(--t-muted-3)]">
           {experience.length} {experience.length === 1 ? "role" : "roles"} · backend, AI, systems
         </p>
-        <h2 className="mt-2 text-2xl font-semibold leading-tight text-[var(--t-text)] sm:text-3xl">
+        <h1 className="mt-2 text-2xl font-semibold leading-tight text-[var(--t-text)] sm:text-3xl">
           Where I&apos;ve worked
-        </h2>
+        </h1>
         <p className="mt-3 max-w-[78ch] text-[var(--t-muted-1)] leading-relaxed">
           Backend systems at OfBusiness, a stint on search and performance, and energy-aware
           scheduling research at IISc &mdash; plus the early internships that taught me to care

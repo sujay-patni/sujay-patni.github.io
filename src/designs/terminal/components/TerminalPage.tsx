@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useReducer, useRef, useEffect, useLayoutEffect, useState } from "react";
+import React, { useReducer, useRef, useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { THEMES } from "../lib/theme";
 import ThemesOutput from "./outputs/ThemesOutput";
@@ -77,18 +77,18 @@ function terminalReducer(state: TerminalState, action: TerminalAction): Terminal
 
 const initialState: TerminalState = { history: [], currentPage: "home" };
 
-// The home page and project catalog are visible in the static export, before any commands run.
-function getInitialState({ initialPage, initialProjectSlug, classic = false }: TerminalView): TerminalState {
+// Home, experience and projects are visible in the static export, before any commands run.
+function getInitialState({ initialPage, initialDetail, classic = false }: TerminalView): TerminalState {
   if (!initialPage) return initialState;
 
-  const command = initialProjectSlug ? `projects ${initialProjectSlug}` : initialPage;
+  const command = initialDetail ? `${initialPage} ${initialDetail}` : initialPage;
   return {
     currentPage: initialPage,
     history: [{
       id: command,
       command,
-      output: initialProjectSlug
-        ? <ProjectDetailOutput slug={initialProjectSlug} />
+      output: initialDetail && initialPage !== "home"
+        ? getDetailOutput(initialPage, initialDetail)
         : getPageOutput(initialPage, classic),
     }],
   };
@@ -145,21 +145,32 @@ function pathnameToCommand(pathname: string): string {
   return "home";
 }
 
-export default function TerminalPage({ initialPage, initialProjectSlug, classic = false }: TerminalView) {
+const subscribeNever = () => () => {};
+
+export default function TerminalPage({ initialPage, initialDetail, classic = false }: TerminalView) {
   const pathname = usePathname();
-  const [state, dispatch] = useReducer(terminalReducer, { initialPage, initialProjectSlug, classic }, getInitialState);
+  const [state, dispatch] = useReducer(terminalReducer, { initialPage, initialDetail, classic }, getInitialState);
   const [inputValue, setInputValue] = useState("");
-  const [commandsReady, setCommandsReady] = useState(false);
+  const hydrated = useSyncExternalStore(subscribeNever, () => true, () => false);
   const bodyRef = useRef<HTMLDivElement>(null);
   const navigatedRef = useRef(false);
+  // Bumped whenever the screen is replaced, so late command output is dropped.
+  const screenRef = useRef(0);
   const shouldScrollToBottomRef = useRef(false);
   const lastAppliedRouteRef = useRef<string | null>(
-    initialProjectSlug ? `projects ${initialProjectSlug}` : initialPage ?? null,
+    initialPage && initialDetail ? `${initialPage} ${initialDetail}` : initialPage ?? null,
   );
 
-  // Load command registry
+  // Warm the less common commands once the page is idle. Running one sooner
+  // loads them on demand.
   useEffect(() => {
-    initCommands().then(() => setCommandsReady(true));
+    const load = () => void initCommands().catch(() => {});
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(load, { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(load, 1500);
+    return () => window.clearTimeout(id);
   }, []);
 
   // Ctrl+L clears the terminal, like a real shell. (Not Cmd+L — that's the
@@ -169,6 +180,7 @@ export default function TerminalPage({ initialPage, initialProjectSlug, classic 
       if (document.querySelector("dialog[open]")) return;
       if (e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "l") {
         e.preventDefault();
+        screenRef.current++;
         navigatedRef.current = true;
         dispatch({ type: "CLEAR" });
       }
@@ -203,18 +215,15 @@ export default function TerminalPage({ initialPage, initialProjectSlug, classic 
 
   // URL deep-link on boot and browser back/forward.
   useEffect(() => {
-    if (!commandsReady) return;
     const searchParams = new URLSearchParams(window.location.search);
     const routeCommand = searchParams.get("run") ?? pathnameToCommand(pathname);
     if (lastAppliedRouteRef.current === routeCommand) return;
     lastAppliedRouteRef.current = routeCommand;
     handleCommand(routeCommand, { updateUrl: false });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [commandsReady, pathname]);
+  }, [pathname]);
 
   useEffect(() => {
-    if (!commandsReady) return;
-
     function handlePopState() {
       const searchParams = new URLSearchParams(window.location.search);
       const routeCommand = searchParams.get("run") ?? pathnameToCommand(window.location.pathname);
@@ -225,9 +234,10 @@ export default function TerminalPage({ initialPage, initialProjectSlug, classic 
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [commandsReady]);
+  }, []);
 
   function navigate(page: PageName, output: React.ReactNode) {
+    screenRef.current++;
     navigatedRef.current = true;
     dispatch({
       type: "NAVIGATE",
@@ -237,7 +247,6 @@ export default function TerminalPage({ initialPage, initialProjectSlug, classic 
   }
 
   function handleCommand(raw: string, options: { updateUrl?: boolean } = {}) {
-    if (!commandsReady) return;
     const parts = raw.trim().split(/\s+/).filter(Boolean);
     if (parts.length === 0) return;
     const name = parts[0].toLowerCase();
@@ -249,6 +258,7 @@ export default function TerminalPage({ initialPage, initialProjectSlug, classic 
       return;
     }
     if (name === "clear") {
+      screenRef.current++;
       navigatedRef.current = true;
       dispatch({ type: "CLEAR" });
       return;
@@ -275,17 +285,26 @@ export default function TerminalPage({ initialPage, initialProjectSlug, classic 
       return;
     }
 
-    const def = registry.get(name);
-    let output: React.ReactNode;
     if (classic && name === "themes") {
-      output = <ThemesOutput applyNow={THEMES.find((t) => t.id === args[0])?.id} />;
-    } else if (def) {
-      output = def.run(args);
-    } else {
-      const notFound = registry.get("__notfound__");
-      output = notFound ? notFound.run([name]) : null;
+      append(raw, <ThemesOutput applyNow={THEMES.find((t) => t.id === args[0])?.id} />);
+      return;
     }
 
+    const screen = screenRef.current;
+    initCommands().then(
+      () => {
+        if (screenRef.current !== screen) return;
+        const def = registry.get(name);
+        append(raw, def ? def.run(args) : registry.get("__notfound__")?.run([name]));
+      },
+      () => {
+        if (screenRef.current !== screen) return;
+        append(raw, <p className="terminal-code text-[var(--t-error,var(--t-danger))]">Could not load this command. Check your connection and try again.</p>);
+      },
+    );
+  }
+
+  function append(raw: string, output: React.ReactNode) {
     shouldScrollToBottomRef.current = true;
     dispatch({
       type: "RUN_COMMAND",
@@ -300,7 +319,7 @@ export default function TerminalPage({ initialPage, initialProjectSlug, classic 
   const content = (
     <TerminalWindow
         onCommand={handleCommand}
-        disabled={!commandsReady}
+        disabled={!hydrated}
         activePage={state.currentPage}
     >
       <TerminalBody bodyRef={bodyRef}>
@@ -314,7 +333,7 @@ export default function TerminalPage({ initialPage, initialProjectSlug, classic 
         onSubmit={handleCommand}
         onTabComplete={tabComplete}
         commandHistory={commandHistory}
-        disabled={!commandsReady}
+        disabled={!hydrated}
       />
       <StatusBar />
     </TerminalWindow>
@@ -325,7 +344,7 @@ export default function TerminalPage({ initialPage, initialProjectSlug, classic 
       {classic ? (
         <ClassicFrame>{content}</ClassicFrame>
       ) : (
-        <div className="terminal-modern terminal-readable flex-1 flex h-dvh w-screen flex-col bg-[var(--t-bg)] text-[var(--t-text)] overflow-hidden">
+        <div data-layout="terminal" className="terminal-modern terminal-readable flex-1 flex h-dvh w-screen flex-col bg-[var(--t-bg)] text-[var(--t-text)] overflow-hidden">
           {content}
         </div>
       )}

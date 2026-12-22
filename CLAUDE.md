@@ -10,6 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 npm run dev          # start dev server (requires Node 20+)
 npm run build        # production build → ./out (static export)
 npm run lint         # ESLint
+npm run images       # resize project screenshots (also runs before dev and build)
 npm run sync:notion  # fetch Notion CMS data → public/notion-data.json (requires NOTION_TOKEN)
 ```
 

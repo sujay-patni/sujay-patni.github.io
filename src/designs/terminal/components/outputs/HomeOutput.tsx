@@ -69,7 +69,16 @@ export default function HomeOutput() {
           </p>
         </div>
         <nav className="profile-links" aria-label="Professional background">
-          <Link href="/experience/">Experience</Link>
+          <Link
+            href="/experience/"
+            prefetch={false}
+            onNavigate={(event) => {
+              event.preventDefault();
+              nav("experience");
+            }}
+          >
+            Experience
+          </Link>
           <Link href="/education/">Education</Link>
           <Link href="/publications/">Publications</Link>
         </nav>
@@ -79,6 +88,7 @@ export default function HomeOutput() {
           <span>$</span> ls projects/
           <Link
             href={getProjectRoute()}
+            prefetch={false}
             onNavigate={(event) => {
               event.preventDefault();
               nav("projects");
@@ -92,6 +102,7 @@ export default function HomeOutput() {
             key={project.slug}
             className="work-link"
             href={getProjectRoute(project.slug)}
+            prefetch={false}
             onNavigate={(event) => {
               event.preventDefault();
               nav("projects " + project.slug);

@@ -11,8 +11,14 @@ import PublicationLink from "../PublicationLink";
 
 type ProjectImage = Extract<ContentBlock, { type: "image" }>;
 
-function Shot({ image, className }: { image: ProjectImage; className: string }) {
-  const { src, alt, width, height } = image;
+// Project screenshots get smaller copies at build time (scripts/resize-screenshots.mjs).
+function resized(src: string, size: "thumb" | "view") {
+  return src.replace(/^\/images\/projects\/([^/]+)\.(?:png|webp)$/, `/images/projects/resized/$1.${size}.webp`);
+}
+
+function Shot({ image, size, className }: { image: ProjectImage; size: "thumb" | "view"; className: string }) {
+  const { alt, width, height } = image;
+  const src = resized(image.src, size);
   return width && height ? (
     <Image src={src} alt={alt ?? "Project screenshot"} width={width} height={height} className={className} />
   ) : (
@@ -38,7 +44,7 @@ function ProjectGallery({ images }: { images: ProjectImage[] }) {
         className="group relative block overflow-hidden rounded-xl border border-[var(--t-border)] bg-[var(--t-surface)] hover:border-[var(--t-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--t-accent)]"
       >
         <div className="grid h-[26rem] place-items-center bg-[var(--t-bg)]/50 p-3 lg:h-[34rem]">
-          <Shot image={current} className="h-full min-h-0 w-full rounded-md object-contain" />
+          <Shot image={current} size="view" className="h-full min-h-0 w-full rounded-md object-contain" />
         </div>
         <ArrowUpRight size={14} aria-label="Opens in a new tab" className="absolute right-2 top-2 rounded bg-[var(--t-bg)]/80 text-[var(--t-muted-1)] group-hover:text-[var(--t-accent-2)]" />
       </a>
@@ -54,7 +60,7 @@ function ProjectGallery({ images }: { images: ProjectImage[] }) {
                 aria-current={index === active}
                 className={`grid h-16 w-12 place-items-center overflow-hidden rounded-md border bg-[var(--t-bg)]/50 p-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--t-accent)] ${index === active ? "border-[var(--t-accent)]" : "border-[var(--t-border)] opacity-60 hover:opacity-100"}`}
               >
-                <Shot image={image} className="h-full min-h-0 w-full rounded object-contain" />
+                <Shot image={image} size="thumb" className="h-full min-h-0 w-full rounded object-contain" />
               </button>
             </li>
           ))}

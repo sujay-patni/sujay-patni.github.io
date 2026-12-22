@@ -9,15 +9,15 @@ interface WelcomeScreenProps {
 }
 
 const STATUS_LINES = [
-  { text: "[ OK ] Loading identity manifest ...", delay: 700 },
-  { text: "[ OK ] Resolving experience entries ...", delay: 1050 },
-  { text: "[ OK ] Mounting publications ...", delay: 1400 },
-  { text: "[ OK ] Initializing command registry ...", delay: 1750 },
-  { text: "[ READY ] System nominal.", delay: 2150, highlight: true },
+  { text: "[ OK ] Loading identity manifest ...", delay: 300 },
+  { text: "[ OK ] Resolving experience entries ...", delay: 460 },
+  { text: "[ OK ] Mounting publications ...", delay: 620 },
+  { text: "[ OK ] Initializing command registry ...", delay: 780 },
+  { text: "[ READY ] System nominal.", delay: 960, highlight: true },
 ];
 
-const CURSOR_DELAY = 2450;
-const COMPLETE_DELAY = 3300;
+const CURSOR_DELAY = 1100;
+const COMPLETE_DELAY = 1500;
 
 export default function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
   const { personal } = usePortfolioData();
@@ -41,7 +41,7 @@ export default function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
     timers.push(
       setTimeout(() => {
         if (!cancelled.current) setScanDone(true);
-      }, 520 * s)
+      }, 240 * s)
     );
 
     STATUS_LINES.forEach((line, i) => {
@@ -89,7 +89,7 @@ export default function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
     <motion.div
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, filter: "blur(6px)", scale: 1.015 }}
-      transition={{ duration: 0.55, ease: "easeInOut" }}
+      transition={{ duration: 0.3, ease: "easeInOut" }}
       className="fixed inset-0 z-50 bg-[var(--t-bg)] flex flex-col items-center justify-center overflow-hidden"
       aria-label="Loading portfolio"
       aria-live="polite"
@@ -112,7 +112,7 @@ export default function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
           }}
           initial={{ y: "-120px" }}
           animate={{ y: "calc(100vh + 120px)" }}
-          transition={{ duration: 0.52, ease: "linear" }}
+          transition={{ duration: 0.24, ease: "linear" }}
         />
       )}
 

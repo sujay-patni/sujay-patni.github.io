@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import notionData from "../../public/notion-data.json";
 import type { PortfolioData } from "@/types/portfolio";
 import { SITE_URL } from "@/lib/routes";
+import { bootScript, themeUrl } from "@/lib/design";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -87,6 +88,8 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="h-full flex flex-col overflow-hidden">
+        <link rel="preconnect" href={new URL(themeUrl).origin} crossOrigin="anonymous" />
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

@@ -10,7 +10,6 @@ const seenKey = "terminal-welcome-seen-session-v1";
 
 function shouldWelcome() {
   if (
-    typeof window === "undefined" ||
     window.location.pathname !== "/" ||
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
   )
@@ -23,9 +22,14 @@ function shouldWelcome() {
 }
 
 export default function ClassicFrame({ children }: { children: ReactNode }) {
-  const [welcome, setWelcome] = useState(shouldWelcome);
+  // False in the static HTML. The boot script holds the page until this effect
+  // applies the saved palette and decides whether to show the welcome.
+  const [welcome, setWelcome] = useState(false);
   useLayoutEffect(() => {
     applyTheme(getStoredTheme());
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setWelcome(shouldWelcome());
+    delete document.documentElement.dataset.hold;
   }, []);
 
   function dismiss() {
@@ -39,7 +43,7 @@ export default function ClassicFrame({ children }: { children: ReactNode }) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="classic-terminal terminal-readable flex h-dvh w-screen flex-col bg-[var(--t-bg)] text-[var(--t-text)] overflow-hidden">
+      <div data-layout="classic" className="classic-terminal terminal-readable flex h-dvh w-screen flex-col bg-[var(--t-bg)] text-[var(--t-text)] overflow-hidden">
         <AnimatePresence>
           {welcome && <WelcomeScreen key="welcome" onComplete={dismiss} />}
         </AnimatePresence>

@@ -8,4 +8,4 @@ The workflow updates only [theme.txt](https://github.com/sujay-patni/sujay-patni
 
 To open Appearance, hold the name for one second, triple-tap it, press Alt+Shift+D or enter `design` in either terminal. A visitor's selection takes priority until they choose **Use site default**. The management link opens GitHub, which checks permissions. The website only reads the file and never stores GitHub credentials.
 
-The static page starts in Terminal. The browser applies the saved preference or last known default while fetching the current setting. A failed read or invalid value leaves the last valid default in place.
+Each build reads this setting and uses it for the static page, falling back to Terminal if GitHub is unreachable. The browser applies the saved preference or last known default while fetching the current setting. After a change, first-time visitors briefly see the previous layout until the next deploy, which the daily sync triggers. A failed read or invalid value leaves the last valid default in place.
