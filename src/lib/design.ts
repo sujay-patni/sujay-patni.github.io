@@ -21,8 +21,8 @@ export const builtDesign: Design = isDesign(built) ? built : "terminal";
 
 /**
  * Runs before the first paint. Records the saved layout so CSS can hide a static
- * page built with another one, and holds Classic while its welcome or saved
- * palette is pending. The CSS stops hiding after a few seconds if React never loads.
+ * page built with another one, shows Classic's welcome when it is due, and holds
+ * Classic while a saved palette is pending. The CSS stops hiding after a few seconds if React never loads.
  */
 export const bootScript = `(function(){try{
 var ok=${JSON.stringify(Object.keys(designs))},root=document.documentElement;
@@ -31,5 +31,6 @@ var d=read(${JSON.stringify(key)})||read(${JSON.stringify(siteKey)})||${JSON.str
 root.dataset.design=d;
 if(d==="classic"){
 var p=localStorage.getItem("sp-theme"),welcome=location.pathname==="/"&&sessionStorage.getItem("terminal-welcome-seen-session-v1")!=="true"&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
-if(welcome||(p&&p!=="terminal"))root.dataset.hold="";
+if(welcome)root.dataset.welcome="static";
+if(p&&p!=="terminal")root.dataset.hold="";
 }}catch(e){}})()`;

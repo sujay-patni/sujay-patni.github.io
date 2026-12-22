@@ -57,17 +57,27 @@ export default function TypewriterIntro() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const visibleIntro = done ? intro : displayed;
-  const paragraphs = visibleIntro.split("\n\n");
+  // Lay out the whole intro from the start and hide the untyped part, so the
+  // panels below never move while it types.
+  const typed = done ? intro.length : displayed.length;
+  const paragraphs = intro.split("\n\n").map((text, index, all) => {
+    const start = all.slice(0, index).reduce((sum, item) => sum + item.length + 2, 0);
+    const count = Math.min(text.length, Math.max(0, typed - start));
+    const active = !done && typed >= start && (index === all.length - 1 || typed < start + text.length + 2);
+    return { text, count, active };
+  });
 
   return (
     <div className="text-base sm:text-lg text-[var(--t-muted-1)] leading-relaxed mb-4 space-y-4 max-w-4xl">
-      {paragraphs.map((paragraph, index) => (
+      {paragraphs.map(({ text, count, active }, index) => (
         <p key={index}>
-          {paragraph}
-          {!done && index === paragraphs.length - 1 && (
-            <span className="cursor-blink inline-block w-[7px] h-[13px] bg-[var(--t-accent)] ml-0.5 align-middle" />
+          {text.slice(0, count)}
+          {active && (
+            <span className="relative">
+              <span className="cursor-blink absolute left-0.5 top-1/2 h-[13px] w-[7px] -translate-y-1/2 bg-[var(--t-accent)]" />
+            </span>
           )}
+          {count < text.length && <span className="invisible">{text.slice(count)}</span>}
         </p>
       ))}
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import WelcomeScreen from "./WelcomeScreen";
 import { applyTheme, getStoredTheme } from "../lib/theme";
@@ -22,18 +23,23 @@ function shouldWelcome() {
 }
 
 export default function ClassicFrame({ children }: { children: ReactNode }) {
-  // False in the static HTML. The boot script holds the page until this effect
-  // applies the saved palette and decides whether to show the welcome.
-  const [welcome, setWelcome] = useState(false);
+  const home = usePathname() === "/";
+  // The static home page includes the welcome. CSS keeps it hidden unless the
+  // boot script, or the effect below, marks it as due.
+  const [welcome, setWelcome] = useState<"pending" | "shown" | "done">("pending");
   useLayoutEffect(() => {
     applyTheme(getStoredTheme());
+    const root = document.documentElement;
+    const due = shouldWelcome();
+    if (due) root.dataset.welcome = "live";
+    else delete root.dataset.welcome;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setWelcome(shouldWelcome());
-    delete document.documentElement.dataset.hold;
+    setWelcome(due ? "shown" : "done");
+    delete root.dataset.hold;
   }, []);
 
   function dismiss() {
-    setWelcome(false);
+    setWelcome("done");
     try {
       sessionStorage.setItem(seenKey, "true");
     } catch {
@@ -44,10 +50,10 @@ export default function ClassicFrame({ children }: { children: ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
       <div data-layout="classic" className="classic-terminal terminal-readable flex h-dvh w-screen flex-col bg-[var(--t-bg)] text-[var(--t-text)] overflow-hidden">
-        <AnimatePresence>
-          {welcome && <WelcomeScreen key="welcome" onComplete={dismiss} />}
+        <AnimatePresence onExitComplete={() => delete document.documentElement.dataset.welcome}>
+          {home && welcome !== "done" && <WelcomeScreen key="welcome" onComplete={dismiss} />}
         </AnimatePresence>
-        <div inert={welcome} className="flex-1 flex min-h-0 flex-col">
+        <div inert={welcome === "shown"} className="flex-1 flex min-h-0 flex-col">
           {children}
         </div>
       </div>

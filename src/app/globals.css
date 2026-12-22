@@ -450,7 +450,7 @@ button.signature {
 
 /* ─── Layout boot ────────────────────────────────────────────────────────── */
 /* The static page has one layout. Hide it while a visitor's saved layout loads,
-   and hold Classic until its welcome or palette is ready. Both give up after 4s. */
+   and hold Classic until its palette is ready. Both give up after 4s. */
 html[data-design] {
   background: #09090b;
 }
@@ -460,6 +460,18 @@ html[data-design="personal"] [data-layout]:not([data-layout="personal"]),
 html[data-hold] [data-layout="classic"] {
   visibility: hidden;
   animation: layout-fallback 0s 4s forwards;
+}
+html:not([data-welcome]) .classic-welcome {
+  display: none;
+}
+/* Uncover the page if the scripts that dismiss the welcome never load. */
+html[data-welcome="static"] .classic-welcome {
+  animation: welcome-fallback 0s 8s forwards;
+}
+@keyframes welcome-fallback {
+  to {
+    visibility: hidden;
+  }
 }
 @keyframes layout-fallback {
   to {

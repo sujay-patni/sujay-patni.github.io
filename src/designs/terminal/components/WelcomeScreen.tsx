@@ -90,7 +90,7 @@ export default function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, filter: "blur(6px)", scale: 1.015 }}
       transition={{ duration: 0.3, ease: "easeInOut" }}
-      className="fixed inset-0 z-50 bg-[var(--t-bg)] flex flex-col items-center justify-center overflow-hidden"
+      className="classic-welcome fixed inset-0 z-50 bg-[var(--t-bg)] flex flex-col items-center justify-center overflow-hidden"
       aria-label="Loading portfolio"
       aria-live="polite"
     >
@@ -118,14 +118,9 @@ export default function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
 
       {/* Main content */}
       <div className="relative flex flex-col items-center gap-8 px-6 text-center">
-        {/* Name block */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: scanDone ? 1 : 0 }}
-          transition={{ duration: 0.35 }}
-          className="flex flex-col items-center gap-3"
-        >
-          <h1
+        {/* Name block. Visible in the static HTML, before any script runs. */}
+        <div className="flex flex-col items-center gap-3">
+          <p
             className="font-mono font-bold tracking-[0.1em] sm:tracking-[0.18em] mr-[-0.1em] sm:mr-[-0.18em] text-[var(--t-accent)] select-none whitespace-nowrap max-w-full"
             style={{
               // Character-aware fit: the tracked mono glyphs must never exceed
@@ -136,7 +131,7 @@ export default function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
             }}
           >
             {displayName}
-          </h1>
+          </p>
           {personal.title ? (
             <p
               className="font-mono text-[var(--t-muted-2)] tracking-[0.3em] sm:tracking-[0.45em] uppercase"
@@ -145,7 +140,7 @@ export default function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
               {personal.title}
             </p>
           ) : null}
-        </motion.div>
+        </div>
 
         {/* Divider */}
         <motion.div
