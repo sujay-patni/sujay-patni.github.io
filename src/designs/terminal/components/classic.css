@@ -1,0 +1,289 @@
+
+.classic-terminal.theme-transition, .classic-terminal.theme-transition * {
+  transition: background-color .35s ease, color .35s ease,
+              border-color .35s ease, box-shadow .35s ease,
+              fill .35s ease, stroke .35s ease !important;
+}
+.classic-terminal {
+  color-scheme: dark;
+  --t-bg: #09090b;
+  --t-surface: #18181b;
+  --t-border: #27272a;
+  --t-text: #f4f4f5;
+  --t-text-2: #e4e4e7;
+  --t-muted-1: #a1a1aa;
+  --t-muted-2: #71717a;
+  --t-muted-3: #52525b;
+  --t-muted-4: #3f3f46;
+  --t-accent: #34d399;
+  --t-accent-2: #6ee7b7;
+  --t-accent-rgb: 52,211,153;
+  --t-accent-dim: rgba(52,211,153,0.08);
+  --t-danger: #f87171;
+}
+.classic-terminal[data-theme="latte"] {
+  color-scheme: light;
+  --t-bg: #eff1f5;
+  --t-surface: #e6e9ef;
+  --t-border: #ccd0da;
+  --t-text: #4c4f69;
+  --t-text-2: #5c5f77;
+  --t-muted-1: #6c6f85;
+  --t-muted-2: #7c7f93;
+  --t-muted-3: #9ca0b0;
+  --t-muted-4: #bcc0cc;
+  --t-accent: #7287fd;
+  --t-accent-2: #04a5e5;
+  --t-accent-rgb: 114,135,253;
+  --t-accent-dim: rgba(114,135,253,0.08);
+  --t-danger: #d20f39;
+}
+.classic-terminal[data-theme="coffee"] {
+  color-scheme: light;
+  --t-bg: #F5ECD7;
+  --t-surface: #EDE0C4;
+  --t-border: #C4A882;
+  --t-text: #2C1810;
+  --t-text-2: #3D2415;
+  --t-muted-1: #8B6E52;
+  --t-muted-2: #9E7A5A;
+  --t-muted-3: #B08060;
+  --t-muted-4: #C8A882;
+  --t-accent: #B5651D;
+  --t-accent-2: #CD853F;
+  --t-accent-rgb: 181,101,29;
+  --t-accent-dim: rgba(181,101,29,0.08);
+  --t-danger: #c0392b;
+}
+.classic-terminal[data-theme="nord"] {
+  color-scheme: dark;
+  --t-bg: #2E3440;
+  --t-surface: #3B4252;
+  --t-border: #4C566A;
+  --t-text: #ECEFF4;
+  --t-text-2: #E5E9F0;
+  --t-muted-1: #D8DEE9;
+  --t-muted-2: #8FBCBB;
+  --t-muted-3: #4C566A;
+  --t-muted-4: #434C5E;
+  --t-accent: #88C0D0;
+  --t-accent-2: #8FBCBB;
+  --t-accent-rgb: 136,192,208;
+  --t-accent-dim: rgba(136,192,208,0.08);
+  --t-danger: #BF616A;
+}
+.classic-terminal[data-theme="amber"] {
+  color-scheme: dark;
+  --t-bg: #0a0800;
+  --t-surface: #14100a;
+  --t-border: #2a1f0a;
+  --t-text: #fef3c7;
+  --t-text-2: #fde68a;
+  --t-muted-1: #d97706;
+  --t-muted-2: #b45309;
+  --t-muted-3: #92400e;
+  --t-muted-4: #78350f;
+  --t-accent: #f59e0b;
+  --t-accent-2: #fcd34d;
+  --t-accent-rgb: 245,158,11;
+  --t-accent-dim: rgba(245,158,11,0.08);
+  --t-danger: #f87171;
+}
+
+.classic-name {
+  font-family: var(--font-terminal-code);
+  font-weight: 700;
+  font-size: clamp(2.4rem, 5.2vw, 3.7rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: var(--t-text);
+  text-shadow: 0 0 32px rgba(var(--t-accent-rgb), 0.14);
+}
+.hero-rule {
+  height: 1px;
+  max-width: 62ch;
+  background: linear-gradient(
+    to right,
+    var(--t-accent) 0%,
+    color-mix(in srgb, var(--t-accent) 35%, transparent) 22%,
+    var(--t-border) 60%,
+    transparent 100%
+  );
+  opacity: 0.9;
+}
+
+/* ─── Home redesign: two-column layout ───────────────────────────────────── */
+.classic-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(28px, 4vw, 40px);
+  /* Grow with the viewport instead of a hard pixel cap, so the panels use the
+     space on wide screens; capped so reading measure stays comfortable. */
+  width: 100%;
+  max-width: min(1760px, 96vw);
+}
+@media (min-width: 1100px) {
+  .classic-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(min(420px, 40%), 0.95fr);
+    gap: clamp(40px, 4vw, 72px);
+    align-items: start;
+  }
+}
+
+/* ─── Home redesign: card cursor spotlight ───────────────────────────────── */
+.home-card { position: relative; overflow: hidden; }
+.home-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(var(--t-accent-rgb), 0.10),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+.home-card:hover::before { opacity: 1; }
+.home-card > * { position: relative; }
+
+/* ─── Home redesign: right-side panels ───────────────────────────────────── */
+.panel-stack {
+  position: sticky;
+  top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+/* Below the two-column breakpoint the panel sits inline under the intro — drop
+   sticky so it scrolls naturally with the rest of the mobile layout. */
+@media (max-width: 1099px) {
+  .panel-stack { position: static; }
+}
+.panel {
+  border: 1px solid var(--t-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--t-surface) 55%, transparent);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.panel-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--t-border);
+  background: color-mix(in srgb, var(--t-surface) 70%, transparent);
+}
+.panel-bar .pdot { width: 9px; height: 9px; border-radius: 999px; opacity: 0.85; }
+.panel-bar .ttl {
+  font-family: var(--font-terminal-code);
+  font-size: 0.78rem;
+  color: var(--t-muted-2);
+  margin-left: 6px;
+  letter-spacing: 0.02em;
+}
+.panel-body { padding: 16px 18px; font-family: var(--font-terminal-code); font-size: 0.86rem; }
+
+/* contribution heatmap — the grid fills 100% of the panel width; the week count
+   (--weeks) is measured at runtime so cells stay a sensible size on any screen
+   and the heatmap grows horizontally with the panel. */
+.heat {
+  display: grid;
+  grid-template-columns: repeat(var(--weeks, 19), minmax(0, 1fr));
+  grid-template-rows: repeat(7, 1fr);
+  grid-auto-flow: column;
+  gap: clamp(2px, 0.3vw, 4px);
+  width: 100%;
+}
+.heat-cell {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--t-muted-4) 55%, transparent);
+  transform: scale(0.4);
+  opacity: 0;
+}
+.heat-cell.lit { transform: scale(1); opacity: 1; transition: transform 0.3s, opacity 0.3s, background 0.3s; }
+.heat-legend {
+  display: flex; align-items: center; gap: 6px; justify-content: flex-end;
+  margin-top: 12px; font-size: 0.72rem; color: var(--t-muted-3);
+}
+.heat-legend .sw { width: 10px; height: 10px; border-radius: 2px; }
+/* single hero stat: total contributions */
+.gh-total {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--t-border);
+}
+.gh-total-figure { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.gh-total-num {
+  color: var(--t-accent);
+  font-size: clamp(2.1rem, 3.6vw, 2.9rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 26px rgba(var(--t-accent-rgb), 0.22);
+}
+.gh-total-unit {
+  color: var(--t-muted-2);
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+}
+.gh-total-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 9px;
+  color: var(--t-muted-3);
+  font-size: 0.8rem;
+}
+.gh-total-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--t-accent);
+  box-shadow: 0 0 0 3px var(--t-accent-dim);
+  flex-shrink: 0;
+}
+
+/* tech-stack chips */
+.stack-group { margin-bottom: 16px; }
+.stack-group:last-child { margin-bottom: 0; }
+.stack-cat {
+  color: var(--t-muted-3); font-size: 0.72rem; text-transform: uppercase;
+  letter-spacing: 0.14em; margin-bottom: 8px;
+}
+.classic-terminal[data-theme="coffee"] .scanlines,
+.classic-terminal[data-theme="latte"] .scanlines {
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.03) 2px,
+    rgba(0, 0, 0, 0.03) 4px
+  );
+}
+
+.crt-vignette {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 55%,
+    rgba(0, 0, 0, 0.5) 100%
+  );
+  z-index: 1;
+}
+
+.classic-terminal[data-theme="coffee"] .crt-vignette,
+.classic-terminal[data-theme="latte"] .crt-vignette {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 55%,
+    rgba(0, 0, 0, 0.12) 100%
+  );
+}
+
+@media(max-width: 420px){ .classic-name { font-size: 10vw; } }

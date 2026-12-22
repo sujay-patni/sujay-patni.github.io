@@ -5,18 +5,24 @@ const DEFAULT: Theme = "terminal";
 
 export function getStoredTheme(): Theme {
   if (typeof window === "undefined") return DEFAULT;
-  return (localStorage.getItem(KEY) as Theme) ?? DEFAULT;
+  try {
+    const stored = localStorage.getItem(KEY);
+    return THEMES.find((theme) => theme.id === stored)?.id ?? DEFAULT;
+  } catch {
+    return DEFAULT;
+  }
 }
 
 let transitionTimer: ReturnType<typeof setTimeout> | undefined;
 
 export function applyTheme(theme: Theme) {
-  const root = document.documentElement;
+  const root = document.querySelector<HTMLElement>(".classic-terminal");
+  if (!root) return;
   const prev = root.getAttribute("data-theme");
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Crossfade colors only on an actual switch — never on first paint, where
-  // the boot script has already set the same theme.
+  // Classic first adopts the saved palette.
   if (prev && prev !== theme && !prefersReduced) {
     clearTimeout(transitionTimer);
     root.classList.add("theme-transition");
@@ -24,7 +30,11 @@ export function applyTheme(theme: Theme) {
   }
 
   root.setAttribute("data-theme", theme);
-  localStorage.setItem(KEY, theme);
+  try {
+    localStorage.setItem(KEY, theme);
+  } catch {
+    // A blocked storage API should not prevent a palette change.
+  }
 }
 
 export const THEMES: { id: Theme; label: string; description: string }[] = [

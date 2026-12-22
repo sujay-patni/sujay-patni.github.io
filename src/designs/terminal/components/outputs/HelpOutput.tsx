@@ -12,7 +12,6 @@ const otherCommands = [
   { name: "skills", desc: "Technical skills by category" },
   { name: "publications", desc: "Research publications" },
   { name: "resume", desc: "View or download resume PDF" },
-  { name: "themes", desc: "Switch color theme" },
   { name: "timeline", desc: "Career and education timeline" },
   { name: "clear", desc: "Clear the terminal" },
   { name: "help", desc: "List all available commands" },

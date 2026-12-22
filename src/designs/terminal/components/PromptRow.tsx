@@ -24,7 +24,7 @@ export default function PromptRow({
 
   useEffect(() => {
     function handler(e: KeyboardEvent) {
-      if (e.key !== "Escape") return;
+      if (document.querySelector("dialog[open]") || e.key !== "Escape") return;
       e.preventDefault();
       if (document.activeElement === inputRef.current) {
         // Already in input — move focus to first chip so Tab resumes
@@ -39,13 +39,14 @@ export default function PromptRow({
   }, []);
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Tab") {
+    if (e.key === "Tab" && value && !e.shiftKey && onTabComplete(value) !== value) {
       e.preventDefault();
       onChange(onTabComplete(value));
       return;
     }
 
     if (e.key === "Enter") {
+      e.preventDefault();
       if (value.trim()) {
         historyIndex.current = null;
         onSubmit(value.trim());
@@ -105,7 +106,6 @@ export default function PromptRow({
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
           disabled={disabled}
-          tabIndex={-1}
           className={`terminal-code w-full bg-transparent text-[var(--t-text)] font-mono text-base outline-none placeholder-[var(--t-muted-3)] disabled:opacity-0 ${
             value === "" ? "caret-transparent pl-[0.85em]" : "caret-[var(--t-accent)]"
           }`}

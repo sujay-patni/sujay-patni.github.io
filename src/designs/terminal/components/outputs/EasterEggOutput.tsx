@@ -1,6 +1,5 @@
 "use client";
 
-import { getStoredTheme } from "../../lib/theme";
 import { usePortfolioData } from "@/lib/portfolio-data";
 
 // ─── sudo ────────────────────────────────────────────────────────────────────
@@ -34,7 +33,6 @@ export function VimOutput() {
 
 // ─── neofetch ────────────────────────────────────────────────────────────────
 export function NeofetchOutput() {
-  const theme = getStoredTheme();
   const uptime = new Date().getFullYear() - 2024;
   const uptimeStr = uptime <= 0 ? "< 1 year" : `${uptime}+ year${uptime > 1 ? "s" : ""}`;
 
@@ -53,7 +51,7 @@ export function NeofetchOutput() {
     ["OS", "sujay-patni.github.io"],
     ["Shell", "js/browser"],
     ["Terminal", "custom built"],
-    ["Theme", theme],
+    ["Theme", "terminal"],
     ["Uptime", uptimeStr],
     ["Packages", "9 commands"],
     ["Memory", "☕ 100%"],
@@ -182,7 +180,7 @@ export function PingOutput() {
 const LS_COMMANDS = [
   "help", "whoami", "experience", "projects",
   "education", "resume",
-  "themes", "timeline", "clear",
+  "timeline", "clear",
 ];
 
 export function LsOutput() {

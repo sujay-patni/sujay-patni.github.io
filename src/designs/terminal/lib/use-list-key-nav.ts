@@ -38,6 +38,7 @@ export function useListKeyNav(
     function handler(e: KeyboardEvent) {
       // Let the prompt handle keys when the user is typing
       const active = document.activeElement;
+      if (active?.closest("dialog, a, summary, select")) return;
       if (active instanceof HTMLInputElement && active.value.length > 0) return;
       // Chips: Enter/Space activate natively; ArrowUp/Down drops back to list nav
       if (active instanceof HTMLButtonElement) {

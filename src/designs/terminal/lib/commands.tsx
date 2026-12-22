@@ -18,19 +18,18 @@ function register(def: CommandDef) {
 
 // Commands are registered lazily so output components can be imported
 // without circular deps. Call initCommands() once on the client.
-let initialized = false;
+let pending: Promise<void> | undefined;
+export function initCommands() {
+  return pending ??= loadCommands();
+}
 
-export async function initCommands() {
-  if (initialized) return;
-  initialized = true;
-
+async function loadCommands() {
   const [
     { default: HelpOutput },
     { default: WhoamiOutput },
     { default: ContactOutput },
     { default: EducationOutput },
     { default: ResumeOutput },
-    { default: ThemesOutput },
     { default: TimelineOutput },
     { default: SkillsOutput },
     { default: PublicationsOutput },
@@ -51,7 +50,6 @@ export async function initCommands() {
     import("../components/outputs/ContactOutput"),
     import("../components/outputs/EducationOutput"),
     import("../components/outputs/ResumeOutput"),
-    import("../components/outputs/ThemesOutput"),
     import("../components/outputs/TimelineOutput"),
     import("../components/outputs/SkillsOutput"),
     import("../components/outputs/PublicationsOutput"),
@@ -108,18 +106,6 @@ export async function initCommands() {
     name: "resume",
     description: "View or download resume PDF",
     run: () => <ResumeOutput />,
-  });
-
-  register({
-    name: "themes",
-    description: "Switch color theme",
-    run: (args) => {
-      type Theme = "terminal" | "coffee" | "amber" | "nord" | "latte";
-      const valid: Theme[] = ["terminal", "coffee", "amber", "nord", "latte"];
-      const arg = args[0] as Theme | undefined;
-      const applyNow = arg && valid.includes(arg) ? arg : undefined;
-      return <ThemesOutput applyNow={applyNow} />;
-    },
   });
 
   register({

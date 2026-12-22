@@ -42,6 +42,7 @@ jobs:
 
       - name: Build
         env:
+          NEXT_PUBLIC_PORTFOLIO_SETTINGS_URL: ${{ vars.NEXT_PUBLIC_PORTFOLIO_SETTINGS_URL }}
           NEXT_PUBLIC_PORTFOLIO_APK_BASE_URL: https://github.com/sujay-patni/sujay-patni.github.io/releases/download/android-downloads
         run: npm run build
 

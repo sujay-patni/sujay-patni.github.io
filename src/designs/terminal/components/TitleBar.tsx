@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
+import Signature from "@/components/Signature";
 import { Menu, X } from "lucide-react";
 import type { PageName } from "../types/terminal";
 
@@ -19,25 +20,7 @@ interface TitleBarProps {
 }
 
 export default function TitleBar({ onCommand, disabled, activePage }: TitleBarProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-
-  function handleKeyDown(e: React.KeyboardEvent) {
-    if (e.key !== "Tab") return;
-    const buttons = Array.from(
-      containerRef.current?.querySelectorAll("button:not(:disabled)") ?? []
-    ) as HTMLElement[];
-    if (buttons.length === 0) return;
-    const first = buttons[0];
-    const last = buttons[buttons.length - 1];
-    if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first.focus();
-    } else if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault();
-      last.focus();
-    }
-  }
 
   function runCommand(label: string) {
     if (disabled) return;
@@ -48,14 +31,14 @@ export default function TitleBar({ onCommand, disabled, activePage }: TitleBarPr
   return (
     <div className="border-b border-[var(--t-border)] bg-[var(--t-surface)] flex-shrink-0">
       <div className="flex items-center gap-3 px-4 py-3">
-        <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="hidden min-[380px]:flex items-center gap-2 flex-shrink-0">
           <span className="w-3 h-3 rounded-full bg-red-500 opacity-90" aria-hidden="true" />
           <span className="w-3 h-3 rounded-full bg-yellow-400 opacity-90" aria-hidden="true" />
           <span className="w-3 h-3 rounded-full bg-emerald-500 opacity-90" aria-hidden="true" />
         </div>
 
         <span className="terminal-code min-w-0 flex-1 truncate text-sm text-[var(--t-muted-2)] font-mono tracking-wide select-none whitespace-nowrap md:ml-3 md:flex-none">
-          sujay@portfolio:~
+          <Signature>sujay@portfolio:~</Signature>
         </span>
 
         <button
@@ -71,14 +54,12 @@ export default function TitleBar({ onCommand, disabled, activePage }: TitleBarPr
         </button>
 
         <nav
-          ref={containerRef}
-          onKeyDown={handleKeyDown}
           data-chips
           className="hidden flex-1 items-center justify-end gap-1.5 overflow-x-auto md:flex"
           aria-label="Primary portfolio pages"
         >
           {NAV_ITEMS.map(({ label, page }) => {
-            const active = page === activePage;
+            const active = page !== undefined && page === activePage;
 
             return (
               <button
@@ -102,14 +83,14 @@ export default function TitleBar({ onCommand, disabled, activePage }: TitleBarPr
       </div>
 
       <div
-        id="mobile-terminal-menu"
+        id="mobile-terminal-menu" inert={!menuOpen}
         className={`md:hidden overflow-hidden border-t border-[var(--t-border)] bg-[var(--t-bg)]/85 transition-[max-height,opacity] duration-200 ${
           menuOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
         }`}
       >
         <nav className="grid grid-cols-2 gap-2 p-3" aria-label="Mobile portfolio pages">
           {NAV_ITEMS.map(({ label, page }) => {
-            const active = page === activePage;
+            const active = page !== undefined && page === activePage;
 
             return (
               <button

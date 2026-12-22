@@ -1,12 +1,14 @@
 "use client";
 
 import React, { useReducer, useRef, useEffect, useLayoutEffect, useState } from "react";
-import { motion, AnimatePresence, MotionConfig } from "framer-motion";
+import dynamic from "next/dynamic";
+import { THEMES } from "../lib/theme";
+import ThemesOutput from "./outputs/ThemesOutput";
+import { showDesignMenu } from "@/components/Signature";
 import { usePathname } from "next/navigation";
 import { getCanonicalRoute, getProjectRoute, getProjectSlug } from "@/lib/routes";
 import type { PortfolioView } from "@/components/PortfolioShell";
 import type { TerminalState, TerminalAction, PageName } from "../types/terminal";
-import { applyTheme, getStoredTheme } from "../lib/theme";
 import { registry, initCommands, getCommandNames } from "../lib/commands";
 import { TerminalNavProvider } from "../lib/nav-context";
 import TerminalWindow from "./TerminalWindow";
@@ -14,16 +16,18 @@ import TerminalBody from "./TerminalBody";
 import HistoryList from "./HistoryList";
 import PromptRow from "./PromptRow";
 import StatusBar from "./StatusBar";
-import BootSequence from "./BootSequence";
-import WelcomeScreen from "./WelcomeScreen";
 import HomeOutput from "./outputs/HomeOutput";
 import ExperienceOutput from "./outputs/ExperienceOutput";
 import ExperienceDetailOutput from "./outputs/ExperienceDetailOutput";
 import ProjectsOutput from "./outputs/ProjectsOutput";
 import ProjectDetailOutput from "./outputs/ProjectDetailOutput";
 
-function getPageOutput(page: PageName): React.ReactNode {
-  if (page === "home") return <HomeOutput />;
+const ClassicHome = dynamic(() => import("./outputs/ClassicHomeOutput"));
+const ClassicFrame = dynamic(() => import("./ClassicFrame"));
+type TerminalView = PortfolioView & { classic?: boolean };
+
+function getPageOutput(page: PageName, classic = false): React.ReactNode {
+  if (page === "home") return classic ? <ClassicHome /> : <HomeOutput />;
   if (page === "experience") return <ExperienceOutput />;
   if (page === "projects") return <ProjectsOutput />;
   return null;
@@ -60,14 +64,8 @@ const ROUTED_COMMANDS = new Set([
   "skills",
   "publications",
 ]);
-const WELCOME_SEEN_KEY = "terminal-welcome-seen-session-v1";
-
 function terminalReducer(state: TerminalState, action: TerminalAction): TerminalState {
   switch (action.type) {
-    case "APPEND_BOOT_LINE":
-      return { ...state, history: [...state.history, action.entry] };
-    case "BOOT_COMPLETE":
-      return { ...state, phase: "interactive" };
     case "RUN_COMMAND":
       return { ...state, history: [...state.history, action.entry] };
     case "CLEAR":
@@ -77,22 +75,21 @@ function terminalReducer(state: TerminalState, action: TerminalAction): Terminal
   }
 }
 
-const initialState: TerminalState = { phase: "booting", history: [], currentPage: "home" };
+const initialState: TerminalState = { history: [], currentPage: "home" };
 
 // The home page and project catalog are visible in the static export, before any commands run.
-function getInitialState({ initialPage, initialProjectSlug }: PortfolioView): TerminalState {
+function getInitialState({ initialPage, initialProjectSlug, classic = false }: TerminalView): TerminalState {
   if (!initialPage) return initialState;
 
   const command = initialProjectSlug ? `projects ${initialProjectSlug}` : initialPage;
   return {
-    phase: "interactive",
     currentPage: initialPage,
     history: [{
       id: command,
       command,
       output: initialProjectSlug
         ? <ProjectDetailOutput slug={initialProjectSlug} />
-        : getPageOutput(initialPage),
+        : getPageOutput(initialPage, classic),
     }],
   };
 }
@@ -148,50 +145,17 @@ function pathnameToCommand(pathname: string): string {
   return "home";
 }
 
-function hasSeenWelcome(): boolean {
-  try {
-    return window.sessionStorage.getItem(WELCOME_SEEN_KEY) === "true";
-  } catch {
-    return false;
-  }
-}
-
-function markWelcomeSeen() {
-  try {
-    window.sessionStorage.setItem(WELCOME_SEEN_KEY, "true");
-  } catch {
-    // Storage can be unavailable in private browsing; the intro still completes.
-  }
-}
-
-export default function TerminalPage({ initialPage, initialProjectSlug }: PortfolioView) {
+export default function TerminalPage({ initialPage, initialProjectSlug, classic = false }: TerminalView) {
   const pathname = usePathname();
-  const [state, dispatch] = useReducer(terminalReducer, { initialPage, initialProjectSlug }, getInitialState);
+  const [state, dispatch] = useReducer(terminalReducer, { initialPage, initialProjectSlug, classic }, getInitialState);
   const [inputValue, setInputValue] = useState("");
   const [commandsReady, setCommandsReady] = useState(false);
-  const [showWelcome, setShowWelcome] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
   const navigatedRef = useRef(false);
   const shouldScrollToBottomRef = useRef(false);
   const lastAppliedRouteRef = useRef<string | null>(
     initialProjectSlug ? `projects ${initialProjectSlug}` : initialPage ?? null,
   );
-
-  // Apply stored theme on mount
-  useEffect(() => {
-    applyTheme(getStoredTheme());
-  }, []);
-
-  // Show the welcome overlay only once per tab session.
-  useEffect(() => {
-    if (initialPage === "projects") return;
-    if (hasSeenWelcome()) {
-      dispatch({ type: "BOOT_COMPLETE" });
-      setShowWelcome(false);
-    } else {
-      setShowWelcome(true);
-    }
-  }, [initialPage]);
 
   // Load command registry
   useEffect(() => {
@@ -202,6 +166,7 @@ export default function TerminalPage({ initialPage, initialProjectSlug }: Portfo
   // browser's address-bar shortcut.)
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
+      if (document.querySelector("dialog[open]")) return;
       if (e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "l") {
         e.preventDefault();
         navigatedRef.current = true;
@@ -238,17 +203,17 @@ export default function TerminalPage({ initialPage, initialProjectSlug }: Portfo
 
   // URL deep-link on boot and browser back/forward.
   useEffect(() => {
-    if (state.phase !== "interactive" || !commandsReady) return;
+    if (!commandsReady) return;
     const searchParams = new URLSearchParams(window.location.search);
     const routeCommand = searchParams.get("run") ?? pathnameToCommand(pathname);
     if (lastAppliedRouteRef.current === routeCommand) return;
     lastAppliedRouteRef.current = routeCommand;
     handleCommand(routeCommand, { updateUrl: false });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.phase, commandsReady, pathname]);
+  }, [commandsReady, pathname]);
 
   useEffect(() => {
-    if (state.phase !== "interactive" || !commandsReady) return;
+    if (!commandsReady) return;
 
     function handlePopState() {
       const searchParams = new URLSearchParams(window.location.search);
@@ -260,7 +225,7 @@ export default function TerminalPage({ initialPage, initialProjectSlug }: Portfo
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.phase, commandsReady]);
+  }, [commandsReady]);
 
   function navigate(page: PageName, output: React.ReactNode) {
     navigatedRef.current = true;
@@ -271,12 +236,6 @@ export default function TerminalPage({ initialPage, initialProjectSlug }: Portfo
     });
   }
 
-  function handleWelcomeComplete() {
-    markWelcomeSeen();
-    dispatch({ type: "BOOT_COMPLETE" });
-    setShowWelcome(false);
-  }
-
   function handleCommand(raw: string, options: { updateUrl?: boolean } = {}) {
     if (!commandsReady) return;
     const parts = raw.trim().split(/\s+/).filter(Boolean);
@@ -285,6 +244,10 @@ export default function TerminalPage({ initialPage, initialProjectSlug }: Portfo
     const args = parts.slice(1);
     const shouldUpdateUrl = options.updateUrl ?? true;
 
+    if (name === "design" || (!classic && name === "themes")) {
+      if (shouldUpdateUrl) showDesignMenu();
+      return;
+    }
     if (name === "clear") {
       navigatedRef.current = true;
       dispatch({ type: "CLEAR" });
@@ -302,7 +265,7 @@ export default function TerminalPage({ initialPage, initialProjectSlug }: Portfo
     if (PAGE_COMMANDS.has(resolvedName)) {
       const noSubPages = resolvedName === "home";
       if (noSubPages || args.length === 0) {
-        navigate(resolvedName as PageName, getPageOutput(resolvedName as PageName));
+        navigate(resolvedName as PageName, getPageOutput(resolvedName as PageName, classic));
       } else {
         navigate(
           resolvedName as "experience" | "projects",
@@ -314,7 +277,9 @@ export default function TerminalPage({ initialPage, initialProjectSlug }: Portfo
 
     const def = registry.get(name);
     let output: React.ReactNode;
-    if (def) {
+    if (classic && name === "themes") {
+      output = <ThemesOutput applyNow={THEMES.find((t) => t.id === args[0])?.id} />;
+    } else if (def) {
       output = def.run(args);
     } else {
       const notFound = registry.get("__notfound__");
@@ -329,57 +294,41 @@ export default function TerminalPage({ initialPage, initialProjectSlug }: Portfo
   }
 
   const commandHistory = state.history
-    .filter((e) => !e.isBootLine && e.command)
+    .filter((e) => e.command)
     .map((e) => e.command);
+
+  const content = (
+    <TerminalWindow
+        onCommand={handleCommand}
+        disabled={!commandsReady}
+        activePage={state.currentPage}
+    >
+      <TerminalBody bodyRef={bodyRef}>
+        <HistoryList entries={state.history} classic={classic} />
+        {/* Spacer to push content up when history is short */}
+        <div className="flex-1" />
+      </TerminalBody>
+      <PromptRow
+        value={inputValue}
+        onChange={setInputValue}
+        onSubmit={handleCommand}
+        onTabComplete={tabComplete}
+        commandHistory={commandHistory}
+        disabled={!commandsReady}
+      />
+      <StatusBar />
+    </TerminalWindow>
+  );
 
   return (
     <TerminalNavProvider value={handleCommand}>
-    <MotionConfig reducedMotion="user">
-    <div className="terminal-readable flex-1 flex h-dvh w-screen flex-col bg-[var(--t-bg)] text-[var(--t-text)] overflow-hidden">
-      <AnimatePresence>
-        {showWelcome && (
-          <WelcomeScreen
-            key="welcome"
-            onComplete={handleWelcomeComplete}
-          />
-        )}
-      </AnimatePresence>
-      <motion.div
-        initial={false}
-        animate={{ opacity: showWelcome ? 0 : 1 }}
-        transition={{ duration: 0.35, ease: "easeOut" }}
-        className="flex-1 flex min-h-0 flex-col"
-      >
-        <TerminalWindow
-            onCommand={handleCommand}
-            disabled={state.phase === "booting"}
-            activePage={state.currentPage}
-        >
-          <TerminalBody bodyRef={bodyRef}>
-            {state.phase === "booting" && commandsReady && (
-              <BootSequence
-                onComplete={() => dispatch({ type: "BOOT_COMPLETE" })}
-              />
-            )}
-            {state.phase === "interactive" && (
-              <HistoryList entries={state.history} />
-            )}
-            {/* Spacer to push content up when history is short */}
-            <div className="flex-1" />
-          </TerminalBody>
-          <PromptRow
-            value={inputValue}
-            onChange={setInputValue}
-            onSubmit={handleCommand}
-            onTabComplete={tabComplete}
-            commandHistory={commandHistory}
-            disabled={state.phase === "booting"}
-          />
-          <StatusBar />
-        </TerminalWindow>
-      </motion.div>
-    </div>
-    </MotionConfig>
+      {classic ? (
+        <ClassicFrame>{content}</ClassicFrame>
+      ) : (
+        <div className="terminal-modern terminal-readable flex-1 flex h-dvh w-screen flex-col bg-[var(--t-bg)] text-[var(--t-text)] overflow-hidden">
+          {content}
+        </div>
+      )}
     </TerminalNavProvider>
   );
 }
