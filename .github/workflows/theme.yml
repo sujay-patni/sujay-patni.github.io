@@ -1,0 +1,51 @@
+name: Change portfolio theme
+run-name: Set portfolio default to ${{ inputs.theme }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      theme:
+        description: Default for visitors without a saved preference
+        type: choice
+        required: true
+        default: Terminal
+        options:
+          - Terminal
+          - Classic Terminal
+          - Personal
+
+permissions:
+  contents: write
+
+concurrency: portfolio-theme
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main' && github.actor_id == github.repository_owner_id && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Save the default on the settings branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          THEME: ${{ inputs.theme }}
+        shell: bash
+        run: |
+          case "$THEME" in
+            Terminal) design=terminal ;;
+            "Classic Terminal") design=classic ;;
+            Personal) design=personal ;;
+            *) echo "Unknown theme" >&2; exit 1 ;;
+          esac
+
+          path="repos/$GITHUB_REPOSITORY/contents/theme.txt"
+          sha=$(gh api "$path?ref=portfolio-settings" --jq .sha)
+          if [[ "$sha" == "$(printf '%s\n' "$design" | git hash-object --stdin)" ]]; then
+            echo "$THEME is already the default." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh api --method PUT "$path" --silent \
+            -f branch=portfolio-settings -f sha="$sha" \
+            -f message="Set portfolio default to $THEME" \
+            -f content="$(printf '%s\n' "$design" | base64)"
+          echo "Saved $THEME. Refresh the site in a minute to see the new default." >> "$GITHUB_STEP_SUMMARY"

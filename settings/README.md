@@ -1,11 +1,11 @@
-# Portfolio default
+# Change the portfolio default
 
-The static portfolio defaults to Terminal. The other options are Classic Terminal and Personal. In Classic Terminal, the `themes` command also changes the colour palette. Hold the name for one second, triple-tap it, press Alt+Shift+D or enter `design` in Terminal. A choice in this menu affects only that browser. Use site default removes the override.
+1. Sign in as the repository owner and open [Change portfolio theme](https://github.com/sujay-patni/sujay-patni.github.io/actions/workflows/theme.yml).
+2. Click **Run workflow**, leave the branch on **main**, and select **Terminal**, **Classic Terminal** or **Personal**.
+3. Click **Run workflow** again. After the run succeeds, refresh in a private window. Allow about a minute for GitHub caching.
 
-## Optional one-time setup
+The workflow updates only [theme.txt](https://github.com/sujay-patni/sujay-patni.github.io/blob/portfolio-settings/theme.txt) on the separate `portfolio-settings` branch. For a direct edit, commit one word to that branch, either `terminal`, `classic` or `personal`. The file is public. Only give repository write access to people you trust to change it. Keep the branch separate from `main`. No Pages rebuild is needed.
 
-1. Create a Cloudflare D1 database and run `schema.sql`. Bind the database to a dedicated Worker as `DB`. Use `worker.mjs` as the Worker module.
-2. Register a dedicated GitHub OAuth app with callback `https://<worker-host>/callback`. Set the Worker variables `GITHUB_CLIENT_ID` and `OWNER_ID` (the owner's numeric GitHub user ID as a string). Set `GITHUB_CLIENT_SECRET` as a Worker secret. Keep it out of GitHub Pages and all NEXT_PUBLIC variables.
-3. Set the portfolio repository variable `NEXT_PUBLIC_PORTFOLIO_SETTINGS_URL` to the HTTPS Worker origin and build the site once. For local tests put the origin in .env.local.
+To open Appearance, hold the name for one second, triple-tap it, press Alt+Shift+D or enter `design` in either terminal. A visitor's selection takes priority until they choose **Use site default**. The management link opens GitHub, which checks permissions. The website only reads the file and never stores GitHub credentials.
 
-The hidden Appearance menu links to /admin on the Worker. Sign in with the owner's GitHub account, then choose a default. The public /design endpoint reads the saved setting on each new load without caching. A change needs no site rebuild. The Worker stores only a digest of a short-lived session and the design. The GitHub token stays on the Worker for the sign-in request. If the endpoint fails the portfolio remains usable with Terminal or the visitor's stored choice.
+The static page starts in Terminal. The browser applies the saved preference or last known default while fetching the current setting. A failed read or invalid value leaves the last valid default in place.

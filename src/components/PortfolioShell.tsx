@@ -14,10 +14,11 @@ const designs = {
 } as const;
 type Design = keyof typeof designs;
 const key = "portfolio-design";
-const settings = process.env.NEXT_PUBLIC_PORTFOLIO_SETTINGS_URL?.replace(
-  /\/$/,
-  "",
-);
+const siteKey = "portfolio-site-default";
+const themeUrl =
+  "https://raw.githubusercontent.com/sujay-patni/sujay-patni.github.io/portfolio-settings/theme.txt";
+const manageUrl =
+  "https://github.com/sujay-patni/sujay-patni.github.io/actions/workflows/theme.yml";
 
 export type PortfolioView = {
   initialPage?: "home" | "projects";
@@ -28,9 +29,9 @@ function valid(value: unknown): value is Design {
   return typeof value === "string" && Object.hasOwn(designs, value);
 }
 
-function preference() {
+function preference(storageKey: string) {
   try {
-    const value = localStorage.getItem(key);
+    const value = localStorage.getItem(storageKey);
     return valid(value) ? value : null;
   } catch {
     return null;
@@ -44,22 +45,36 @@ export default function PortfolioShell(props: PortfolioView) {
   const design = choice ?? fallback;
 
   useEffect(() => {
-    const sync = () => setChoice(preference());
+    function sync() {
+      setChoice(preference(key));
+      setFallback(preference(siteKey) ?? "terminal");
+    }
     sync();
     const controller = new AbortController();
-    if (settings) {
-      fetch(settings + "/design", {
-        cache: "no-store",
-        signal: controller.signal,
+    // Share one CDN URL per minute. Keep the static page usable during the read.
+    const minute = Math.floor(Date.now() / 60000);
+    const timeout = window.setTimeout(() => controller.abort(), 4000);
+    fetch(themeUrl + "?v=" + minute, {
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      signal: controller.signal,
+    })
+      .then((r) => (r.ok ? r.text() : null))
+      .then((text) => {
+        const value = text?.trim();
+        if (controller.signal.aborted || !valid(value)) return;
+        setFallback(value);
+        try {
+          localStorage.setItem(siteKey, value);
+        } catch {
+          // This visit can still use the fetched default.
+        }
       })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((value) => {
-          if (valid(value?.design)) setFallback(value.design);
-        })
-        .catch(() => {
-          /* Offline visitors can still use Terminal. */
-        });
-    }
+      .catch(() => {
+        // Retain the last valid default, or Terminal on a first visit.
+      })
+      .finally(() => window.clearTimeout(timeout));
+
     function open() {
       dialog.current?.showModal();
     }
@@ -73,6 +88,7 @@ export default function PortfolioShell(props: PortfolioView) {
     window.addEventListener("portfolio:design", open);
     window.addEventListener("keydown", shortcut);
     return () => {
+      window.clearTimeout(timeout);
       controller.abort();
       window.removeEventListener("storage", sync);
       window.removeEventListener("portfolio:design", open);
@@ -125,7 +141,9 @@ export default function PortfolioShell(props: PortfolioView) {
         {choice && (
           <button onClick={() => choose(null)}>Use site default</button>
         )}
-        {settings && <a href={settings + "/admin"}>Manage site default ↗</a>}
+        <a href={manageUrl} target="_blank" rel="noopener noreferrer">
+          Manage site default on GitHub ↗
+        </a>
       </dialog>
     </PortfolioDataProvider>
   );
