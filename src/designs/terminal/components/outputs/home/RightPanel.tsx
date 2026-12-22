@@ -11,9 +11,11 @@ export default function RightPanel() {
     <aside className="activity">
       <a href={personal.github} className="shell-label">
         <span>$</span> github --activity ↗
+        <small>Last {weeks.length} weeks</small>
       </a>
       <div
         className="week-grid"
+        role="img"
         aria-label={`GitHub activity over ${weeks.length} weeks`}
       >
         {weeks.map((week) => (
@@ -33,8 +35,11 @@ export default function RightPanel() {
         ))}
       </div>
       <div className="activity-total">
-        <strong>{number.format(activity.totalContributions)}</strong>{" "}
-        contributions this past year · {weeks.length} weeks shown
+        <p>
+          <strong>{number.format(activity.totalContributionsAllTime)}</strong>{" "}
+          contributions all time
+        </p>
+        <p>{number.format(activity.totalContributions)} in the past year</p>
       </div>
       <Link href="/skills/" className="shell-label">
         <span>$</span> cat skills.txt ↗
