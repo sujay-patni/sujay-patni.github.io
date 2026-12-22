@@ -190,8 +190,8 @@
       "name": "Quill — Offline Reader",
       "slug": "quill",
       "period": "November 2026 – Present",
-      "summary": "Built an offline Android reader for EPUB, PDF and comics with its own Dart EPUB engine, rolled page curl, highlights, dictionary, backup and Goodreads export, and no account or server.",
-      "description": "Quill is an offline Android reader built in Flutter and Dart. It reads EPUB, PDF and CBR/CBZ comics in place from a folder the reader chooses, and keeps the library, positions, notes and statistics on the device. EPUBs open in Quill's own engine, written in Dart, which paginates in well under a second and turns pages with a rolled curl that follows the finger. PDFs and comics use a patched Readium that opens multi-gigabyte PDFs from the file instead of memory. The library adds series, universes and custom reading orders, backup and restore, Goodreads export and a Moon Reader import.",
+      "summary": "An offline Android reader with a Dart EPUB engine, annotations, reading lists and optional read-only access through Doorbell.",
+      "description": "Quill opens EPUBs, PDFs and comics from a folder you choose. It keeps reading positions, highlights and notes on the phone, supports backups and Goodreads exports, and lets you choose what to share with an approved agent through Doorbell.",
       "tech": [
         "Flutter",
         "Dart",
@@ -204,15 +204,15 @@
       "publication": null,
       "category": "product",
       "rank": 3,
-      "lead": "Built an offline Android reader with its own EPUB engine, for people who keep their own book collection on their phone.",
+      "lead": "I wanted to change the font halfway through a long book and land back on the same passage.",
       "expanded": [
-        "Most Android readers either lock books into a cloud account or bury them in feeds. Quill is for readers with their own files who want a fast, calm and completely offline reader that keeps their place.",
-        "It started on Readium and grew its own EPUB engine in Dart. A parser and a chunked paginator lay a book out once and slice it into pages, so a 3.8-million-character book opens at its middle in under half a second, and positions stay stable when the font changes.",
-        "Around it: a bookcase shelf with series and universes, highlights in five colours with notes, an offline WordNet dictionary, backups with merge or replace, Goodreads export, and a Moon Reader import. Version 0.2.1 is public under the MIT licence."
+        "I built a Dart engine that parses EPUB chapters and lays out the text in chunks. It tracks the reading position independently of page numbers, so a new font or margin can change the layout without losing the sentence. Large PDFs open directly from the file.",
+        "The shelf groups books by series or reading order. I can highlight a passage, add a note and look up a word offline. Backups move that history between devices.",
+        "Doorbell is optional. An approved agent can ask what I’m reading, while the text of my highlights and notes stays hidden until I share it with that agent."
       ],
-      "problem": "Reading your own book files on Android without cloud accounts, feeds, or slow, reflowing pages",
-      "approach": "Flutter with its own Dart EPUB engine (parser, paginator, page curl) and a patched Readium for PDF and comics, all local",
-      "outcome": "An open-source offline reader with sub-second opening, stable positions, and v0.2.1 released on GitHub",
+      "problem": "Page numbers change when a reader adjusts the layout.",
+      "approach": "Track the position in the book separately from the pages drawn on screen.",
+      "outcome": "Readers can change type size, reopen a book and resume at the same passage.",
       "illustration": "app",
       "content": [
         {
@@ -228,13 +228,23 @@
           "alt": "The reading view, open to an original sample story.",
           "width": 447,
           "height": 1000
+        },
+        {
+          "type": "image",
+          "src": "/images/projects/quill-doorbell.png",
+          "alt": "Doorbell lists the book and reading tools Quill makes available.",
+          "width": 1240,
+          "height": 2772
         }
       ],
       "logo": "/images/projects/quill-logo.png",
       "cardSummary": "An Android reader for the EPUBs, PDFs, and comics you keep on your phone.",
       "androidApk": {
         "file": "Quill-0.2.2.apk",
-        "version": "0.2.2"
+        "version": "0.2.2",
+        "bytes": 84933202,
+        "sha256": "3d39c5bb4030da42333a19e43c0d5a649712b076e93cb01a4ee9f0f362b37a98",
+        "note": "Upgrading from 0.2.1 or earlier? The signing key changed. Save a .quill backup outside the app before uninstalling. Install this version, choose your books folder and restore the backup."
       },
       "features": [
         {
@@ -265,8 +275,8 @@
       "name": "Orbit — Local-First Finance System",
       "slug": "orbit",
       "period": "October 2026 – Present",
-      "summary": "Engineered an offline-first financial system with zero telemetry, accounts, budgets, trade journals with FIFO accounting, shared bill splits, and encrypted backups.",
-      "description": "Orbit is a private, offline-first personal financial operating system built in Flutter and Dart, backed by a local SQLite database (13 schema migrations) and validated by 1,374 automated tests. It delivers complete cash-flow and net-worth tracking across bank accounts, per-month budgets with rollups, investment trade journaling with FIFO profit/loss tracking, sinking funds with automated shortfall alerts, multi-party bill splitting with repayment tracking, biometric app locking, and encrypted passphrase backups (.orbk) — keeping 100% of financial data on-device with zero cloud servers.",
+      "summary": "An offline Android ledger that turns payment alerts into transactions, shared bills and settlements.",
+      "description": "Orbit keeps accounts, budgets, shared expenses and investments in a local SQLite ledger. You can review captured payments, split bills, track repayments and restore an encrypted backup without an account. Optional Doorbell access lets approved agents read selected financial information.",
       "tech": [
         "Flutter",
         "Dart",
@@ -276,18 +286,18 @@
         "Financial Modeling",
         "Android"
       ],
-      "publication": "Private Project",
+      "publication": null,
       "category": "product",
       "rank": 2,
-      "lead": "Engineered a local-first personal financial operating system with zero telemetry, complete cash-flow tracking, investment journaling, and encrypted backups.",
+      "lead": "If I pay for dinner and a friend pays me back, the second payment should reduce what they owe me. Counting it as income would distort my budget.",
       "expanded": [
-        "Orbit was designed from a zero-cloud principle: sensitive financial records and account balances should never depend on third-party servers or risk unauthorized exposure. I built Orbit as a local-first mobile system with rigorous data safety and complete financial tracking.",
-        "The app handles day-to-day transactions, custom per-month category budgets, sinking funds with automated shortfall detection, and shared expense splitting with multi-party settlements and employer claim tracking.",
-        "It features a full investment tracker supporting stock and mutual fund trade journaling with FIFO cost accounting and profit/loss calculations. All data is stored in a structured local SQLite database with 13 schema versions, protected by biometric lock, recycle bin with undo, and encrypted passphrase backups (.orbk)."
+        "I built Capture to turn supported payment alerts into drafts. I can check the amount and account, split a bill between several people or record a repayment against the right shared balance. Orbit checks the currency before it offers a settlement.",
+        "The same ledger tracks monthly budgets, sinking funds and investment trades. It matches sales to the oldest purchases first to calculate gains. Orbit checks encrypted backups after writing them and again before restoring them.",
+        "The ledger works offline. I can also connect Orbit to Doorbell and approve read-only requests from an agent on my phone."
       ],
-      "problem": "Tracking comprehensive personal finances, investments, and split expenses without exposing sensitive data to cloud servers",
-      "approach": "Flutter and Dart with a local SQLite database, 1,374 automated tests, FIFO trade accounting, and encrypted offline backups",
-      "outcome": "A zero-cloud financial operating system with accounts, budgets, trade journals, shared splits, and 0.4.2 production releases",
+      "problem": "Shared bills and repayments can distort income and spending totals.",
+      "approach": "Review payment drafts and link settlements to shared balances in SQLite.",
+      "outcome": "A repayment clears the matching debt while the original expense stays in the budget.",
       "illustration": "secure",
       "content": [
         {
@@ -310,18 +320,28 @@
           "alt": "Sample categories grouped in the transaction picker.",
           "width": 360,
           "height": 640
+        },
+        {
+          "type": "image",
+          "src": "/images/projects/orbit-doorbell.png",
+          "alt": "Doorbell shows which accounts and transactions an agent can request.",
+          "width": 1240,
+          "height": 2772
         }
       ],
       "logo": "/images/projects/orbit-logo.png",
-      "cardSummary": "Track accounts, budgets, and investments with an offline Android ledger.",
+      "cardSummary": "Review payment alerts, split bills and track investments in an offline Android ledger.",
       "androidApk": {
-        "file": "orbit-0.7.3-12.apk",
-        "version": "0.7.3"
+        "file": "orbit-0.7.6-15.apk",
+        "version": "0.7.6",
+        "bytes": 82844646,
+        "sha256": "43823e9486c8d4f85e3c69a20f754dfc0b35fa2b7614d555330df936f3f1a36d",
+        "note": "Universal APK. Back up before updating. Orbit 0.7.3 cannot restore backups from 0.7.4 or later."
       },
       "features": [
         {
-          "name": "Accounts and transactions",
-          "detail": "Track accounts, tag transactions by category, and review where money went."
+          "name": "Payment capture",
+          "detail": "Review a draft from a supported payment alert, check the account and save or split it."
         },
         {
           "name": "Budgets and goals",
@@ -329,26 +349,26 @@
         },
         {
           "name": "Shared expenses",
-          "detail": "Track what each person owes and record settlements alongside your ledger."
+          "detail": "Split a bill by exact amounts and match incoming repayments to the right person and currency."
         },
         {
           "name": "Investing and backups",
-          "detail": "Journal trades with FIFO cost tracking and export an encrypted backup."
+          "detail": "Track the cost of investments using FIFO. Verify encrypted backups on export and restore."
         }
       ],
       "flow": [
-        "Record a transaction",
-        "Update account balances",
-        "Review the budget",
-        "Export an encrypted backup"
+        "Review a payment",
+        "Split the bill",
+        "Match a repayment",
+        "Update shared balances"
       ]
     },
     {
       "name": "Vault Offline Secrets Manager",
       "slug": "vault",
       "period": "April 2026",
-      "summary": "Built an Android-first offline encrypted vault for passwords, notes, recovery codes, API keys, cards, IDs, Wi-Fi secrets, and finance records.",
-      "description": "Vault is a Flutter-based secrets manager built around a strict offline privacy model: no account server, no analytics, no cloud sync, and no Internet permission in release builds. It stores multiple secret types in one encrypted local vault file, derives unlock keys with Argon2id, supports search, tags, favorites, encrypted backup export, and encrypted restore, and keeps decrypted data only within the unlocked app session.",
+      "summary": "An offline Android vault with encrypted backups, a master password and optional fingerprint unlock.",
+      "description": "Vault stores passwords, recovery codes, secure notes, cards, IDs and other records in one encrypted file. Search and filtering run on the device. The Android release works without internet permission.",
       "tech": [
         "Flutter",
         "Android",
@@ -360,22 +380,38 @@
       "publication": null,
       "category": "product",
       "rank": 5,
-      "lead": "Built an Android-first offline encrypted vault for passwords, notes, recovery codes, API keys, cards, IDs, Wi-Fi secrets, and finance records.",
+      "lead": "A recovery code and a Wi-Fi password need different fields. I wanted to find both quickly, even without a network connection.",
       "expanded": [
-        "Vault is built around a strict privacy constraint: secrets should stay on the device, encrypted, and independent of account servers, analytics, cloud sync, or network access. That constraint shaped both the product scope and the implementation.",
-        "The app supports several record types, including passwords, notes, recovery codes, API keys, cards, IDs, Wi-Fi secrets, and finance records. Search, tags, favorites, export, and restore are designed around one local encrypted vault file.",
-        "The security model uses Argon2id-derived unlock keys, keeps decrypted data only while the app is unlocked, and verifies that release builds do not request Android Internet permission. It is intentionally small, auditable, and offline-first."
+        "Vault gives each kind of record its own form. Once I unlock the vault, I can search across records, filter by type and pin favorites. The Android release has no internet permission.",
+        "A master password unlocks the encrypted file. On supported phones I can also enable fingerprint unlock through Android Keystore. The master password still works if the fingerprint changes or the backup moves to another phone."
       ],
-      "problem": "Keeping everyday secrets private without relying on cloud sync or account infrastructure",
-      "approach": "Flutter Android app, offline-first design, encrypted vault payloads, and Argon2id key derivation",
-      "outcome": "A small local-first password and secrets manager with encrypted backup support",
+      "problem": "Sensitive records need to stay accessible without an online account.",
+      "approach": "Use one encrypted file, an Argon2id-derived key and optional fingerprint unlock.",
+      "outcome": "The encrypted backup can move to another device and open with the master password.",
       "illustration": "secure",
-      "content": [],
+      "content": [
+        {
+          "type": "image",
+          "src": "/images/projects/vault-list.png",
+          "alt": "Sample records grouped by favorites and searchable by type.",
+          "width": 824,
+          "height": 1784
+        },
+        {
+          "type": "image",
+          "src": "/images/projects/vault-add.png",
+          "alt": "Choosing a record type for a new vault entry.",
+          "width": 824,
+          "height": 1784
+        }
+      ],
       "logo": "/images/projects/vault-logo.png",
       "cardSummary": "An encrypted Android vault for passwords, recovery codes, and other secrets.",
       "androidApk": {
         "file": "pwm-v0.4.0.apk",
-        "version": "0.4.0"
+        "version": "0.4.0",
+        "bytes": 51693995,
+        "sha256": "41c945230f54f907043a522d6b7e95b63e24c2d26f6a65e4f918c62a3a06cd5a"
       },
       "features": [
         {
@@ -387,8 +423,8 @@
           "detail": "Find records by their content, tags, or favorites while the vault is open."
         },
         {
-          "name": "Master password",
-          "detail": "Argon2id derives the unlock key. The app keeps decrypted data in memory while unlocked."
+          "name": "Two ways to unlock",
+          "detail": "Use a master password or enable fingerprint unlock on a supported Android phone."
         },
         {
           "name": "Encrypted export and restore",
@@ -396,9 +432,9 @@
         }
       ],
       "flow": [
-        "Enter the master password",
-        "Derive the unlock key",
-        "Decrypt records in memory",
+        "Unlock the vault",
+        "Find a record",
+        "View its fields",
         "Lock the vault"
       ]
     },
@@ -406,8 +442,8 @@
       "name": "Rise (Routine Manager)",
       "slug": "routine-manager",
       "period": "April 2026 – Present",
-      "summary": "Built a private daily system for habits, events, tasks, and progress, shipped as a Postgres-backed PWA and Rise, an offline native Android app with Health Connect sync.",
-      "description": "Routine Manager is a personal daily operating system that consolidates habits, timed events, all-day tasks, deadlines, progress metrics, actual-time tracking, skips, and day logs into one unified view. It runs as a mobile PWA backed by Postgres and Drizzle ORM, and as Rise, a native offline Android app built with Expo and React Native that stores all data locally in SQLite and syncs steps, sleep, distance, and calories directly via Android Health Connect without any external server or account.",
+      "summary": "A daily planner for habits, events and tasks with Health Connect and optional read-only access through Doorbell.",
+      "description": "Rise combines recurring habits, events, tasks and Health Connect metrics on Android. It stores the plan locally, supports JSON backups and can share read-only information with approved agents through Doorbell. A separate web planner runs on Postgres.",
       "tech": [
         "Expo",
         "React Native",
@@ -423,15 +459,15 @@
       "publication": null,
       "category": "product",
       "rank": 4,
-      "lead": "Built a private daily productivity system for habits, events, tasks, and health metrics, shipped as a Postgres PWA and Rise, a native offline Android app with direct Health Connect sync.",
+      "lead": "Skipping a habit on holiday should change that day’s plan without rewriting the rest of the week.",
       "expanded": [
-        "Personal daily planning often breaks down when habits, calendars, deadlines, and fitness metrics are split across fragmented apps. I built Routine Manager to unify them into a cohesive, dependable Today view.",
-        "The system models habits, recurring schedules, skips, vacations, and historical day logs with a robust relational schema. The web version is a responsive PWA with optional passphrase access and webhook ingestion.",
-        "Rise is the native Android version built with Expo and React Native. It operates completely offline using SQLite on the phone, requires no login or server, reads steps, sleep, distance, and calories directly from Health Connect, and supports JSON backup and restore."
+        "I built the Today view around individual occurrences of recurring plans. I can skip a day, record progress or mark a vacation and still look back at what was scheduled on a particular date.",
+        "Rise keeps the Android planner in SQLite and reads steps, sleep, distance and calories from Health Connect. It works without a login. The web planner runs separately as a Postgres-backed PWA.",
+        "With Doorbell, I can let an agent read my plan or habit history. I approve the connection on the phone and separately choose whether Rise can answer while it’s closed."
       ],
-      "problem": "Unifying habits, timed events, tasks, and health metrics into a private, offline-first daily workflow",
-      "approach": "Offline-first React Native Android app with SQLite and Health Connect, plus a companion Postgres PWA",
-      "outcome": "A serverless Android app (Rise) and web PWA running identical daily scheduling and habit logic",
+      "problem": "Recurring plans need exceptions without losing their history.",
+      "approach": "Store schedules and daily progress separately and combine them in Today.",
+      "outcome": "A skipped day stays visible in the log and the next occurrence stays on schedule.",
       "illustration": "app",
       "content": [
         {
@@ -447,13 +483,22 @@
           "alt": "Settings for appearance, week start, and progress units.",
           "width": 358,
           "height": 800
+        },
+        {
+          "type": "image",
+          "src": "/images/projects/rise-doorbell.png",
+          "alt": "Doorbell shows the day plan and history tools available from Rise.",
+          "width": 1240,
+          "height": 2772
         }
       ],
       "logo": "/images/projects/rise-logo.png",
       "cardSummary": "A daily planner for habits, tasks, and events, with Health Connect on Android.",
       "androidApk": {
         "file": "rise-1.1.0-2.apk",
-        "version": "1.1.0"
+        "version": "1.1.0",
+        "bytes": 108584204,
+        "sha256": "818b1702b2d0daa0c6fb19bd1404928ed082f70c6fe4c806c031b9651996aa13"
       },
       "features": [
         {
@@ -584,8 +629,8 @@
       "period": "December 2026",
       "category": "product",
       "rank": 1,
-      "summary": "A self-hosted gateway that lets an AI agent ask an Android app for data.",
-      "description": "I built Doorbell to let agents query apps on my phone without keeping a second copy of the app data on a server.",
+      "summary": "A self-hosted gateway that connects AI agents to Android apps with permission from the phone owner.",
+      "description": "Doorbell lets an agent ask Orbit, Quill or Rise a question through a self-hosted MCP gateway. The phone checks permissions and the app answers from its own data.",
       "tech": [
         "MCP",
         "Dart",
@@ -593,36 +638,40 @@
         "TypeScript"
       ],
       "publication": null,
-      "problem": "Hosted agents need a public endpoint. The apps I wanted to connect run on a phone that can go offline.",
-      "approach": "The phone opens the connection to the gateway. Pairing happens on the phone, and the phone checks each call before letting the app answer.",
-      "outcome": "A hosted gateway served a Claude connector in December 2026. A push notification woke the phone app so it could answer.",
+      "problem": "A hosted agent needs a reachable endpoint. A phone can go offline at any time.",
+      "approach": "The phone opens a tunnel to the gateway and checks each request locally.",
+      "outcome": "An agent can discover tools while the phone is offline and request a fresh answer when it reconnects.",
+      "lead": "I wanted to ask an agent what I had planned for the day without uploading a copy of my calendar to a server.",
       "expanded": [
-        "An app describes the tools it offers to the Doorbell SDK. The gateway caches those descriptions so the agent can discover tools while the phone is offline.",
-        "When the agent calls a tool, the gateway forwards the request over a connection the phone opened. The app can refuse the request or return an answer. If the phone is offline, a push can ask it to reconnect.",
-        "The gateway forwards request and response data in memory. It stores the tool descriptions and connection records. I made the gateway self-hostable so people can choose where that traffic goes."
+        "An Android app describes its tools through the Doorbell SDK. The gateway remembers those descriptions. When an agent calls a tool, the gateway forwards the request in memory and can send a push notification to wake the phone.",
+        "I compare the pairing code on both devices and choose which apps the agent can read. Home shows pending decisions and recent calls. If an app changes a tool, I can review the differences before approving it again.",
+        "I use the same connection to check permitted account balances in Orbit, find my current book in Quill and read my day plan in Rise. Each app decides what it can return."
       ],
       "logo": "/images/projects/doorbell-logo.png",
+      "cardSummary": "Give an AI agent read-only access to selected data in Orbit, Quill and Rise from your phone.",
       "androidApk": {
-        "file": "doorbell-0.7.1-2.apk",
-        "version": "0.7.1",
-        "note": "Needs a Doorbell gateway to pair with."
+        "file": "doorbell-0.8.0-3.apk",
+        "version": "0.8.0",
+        "bytes": 60052885,
+        "sha256": "1d94c69457c7064cd6cc0e3b66be85e07f810355be4b972c08b5c9c4a331cb0a",
+        "note": "Requires a Doorbell gateway. Pair the agent on your phone before sharing access."
       },
       "features": [
         {
-          "name": "Connect a phone app",
-          "detail": "The SDK lets an app declare the tools an agent can call."
+          "name": "Pair on the phone",
+          "detail": "Compare the code and choose which apps the agent can use."
         },
         {
-          "name": "Approve access on the phone",
-          "detail": "The phone handles pairing and checks whether each call is allowed."
+          "name": "Review tool changes",
+          "detail": "See what changed in an app’s tools before granting access again."
         },
         {
-          "name": "Discover tools offline",
-          "detail": "The gateway can list cached tool descriptions while the phone is disconnected."
+          "name": "Inspect recent calls",
+          "detail": "Check the latest calls on Home or browse history by day and agent."
         },
         {
           "name": "Reconnect on demand",
-          "detail": "A push notification can ask an offline phone to reopen its tunnel."
+          "detail": "The gateway caches tool descriptions and can wake the phone for a fresh answer."
         }
       ],
       "flow": [
@@ -635,17 +684,24 @@
       "content": [
         {
           "type": "image",
-          "src": "/images/projects/doorbell-quill-tools.png",
-          "alt": "Tools exposed by a connected Quill installation.",
-          "width": 447,
-          "height": 1000
+          "src": "/images/projects/doorbell-home.png",
+          "alt": "Connection status, pending reviews and recent calls in a demo session.",
+          "width": 824,
+          "height": 1784
         },
         {
           "type": "image",
-          "src": "/images/projects/doorbell-lock.png",
-          "alt": "The Android lock screen protects access to Doorbell.",
-          "width": 358,
-          "height": 800
+          "src": "/images/projects/doorbell-apps.png",
+          "alt": "Orbit, Quill and Rise connected on Android.",
+          "width": 1240,
+          "height": 2772
+        },
+        {
+          "type": "image",
+          "src": "/images/projects/doorbell-pair.png",
+          "alt": "A sample pairing request with a code to compare before approving access.",
+          "width": 824,
+          "height": 1784
         }
       ]
     }

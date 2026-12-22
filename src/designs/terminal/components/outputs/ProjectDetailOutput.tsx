@@ -79,6 +79,11 @@ export default function ProjectDetailOutput({ slug }: { slug?: string }) {
   const summary = project.cardSummary || project.summary || project.lead || project.description;
   const overview = project.lead || project.description;
   const apkBaseUrl = process.env.NEXT_PUBLIC_PORTFOLIO_APK_BASE_URL;
+  const connections = [
+    { slug: "orbit", name: "Orbit", detail: "Check permitted balances and transactions." },
+    { slug: "quill", name: "Quill", detail: "Find the current book and reading progress." },
+    { slug: "routine-manager", name: "Rise", detail: "Read the day’s plan and habit history." },
+  ].filter((item) => (slug === "doorbell" || item.slug === slug) && projects.some((p) => p.slug === item.slug));
   const facts = [
     { label: "Problem", value: project.problem },
     { label: "Approach", value: project.approach },
@@ -118,8 +123,16 @@ export default function ProjectDetailOutput({ slug }: { slug?: string }) {
             <Download size={16} aria-hidden="true" /> Download APK · v{project.androidApk.version}
           </a>
         )}
-        {project.androidApk?.note && apkBaseUrl && (
-          <p className="-mt-1 text-xs leading-relaxed text-[var(--t-muted-1)]">{project.androidApk.note}</p>
+        {project.androidApk && apkBaseUrl && (
+          <div className="-mt-2 space-y-2 text-xs leading-relaxed text-[var(--t-muted-1)]">
+            <details>
+              <summary className="cursor-pointer hover:text-[var(--t-accent-2)]">
+                {(project.androidApk.bytes / 1_000_000).toFixed(1)} MB · SHA-256 checksum
+              </summary>
+              <code className="mt-1 block select-all break-all text-[var(--t-text-2)]">{project.androidApk.sha256}</code>
+            </details>
+            {project.androidApk.note && <p>{project.androidApk.note}</p>}
+          </div>
         )}
         {project.period && (
           <div className="hidden space-y-1 lg:block">
@@ -157,6 +170,24 @@ export default function ProjectDetailOutput({ slug }: { slug?: string }) {
               </div>
             ))}
           </dl>
+        </section>
+      )}
+
+      {connections.length > 0 && (
+        <section className="space-y-3" aria-labelledby="project-connections">
+          <h2 id="project-connections" className="text-xl font-semibold text-[var(--t-text)]">
+            {slug === "doorbell" ? "Connected apps" : "Optional Doorbell access"}
+          </h2>
+          <ul className="space-y-2 text-sm leading-relaxed text-[var(--t-text-2)]">
+            {connections.map((item) => (
+              <li key={item.slug}>
+                <Link className="mr-2 inline-flex items-center gap-1 text-[var(--t-accent-2)] underline underline-offset-4" href={slug === "doorbell" ? `/projects/${item.slug}/` : "/projects/doorbell/"}>
+                  {slug === "doorbell" ? item.name : "Doorbell"} <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+                {item.detail}
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
