@@ -31,7 +31,7 @@ type Entry = {
 };
 
 export default function ContactOutput() {
-  const { personal } = usePortfolioData();
+  const { personal, copy } = usePortfolioData();
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -98,8 +98,7 @@ export default function ContactOutput() {
       </div>
 
       <p className="max-w-2xl text-[var(--t-muted-1)]">
-        Always happy to talk about backend systems, AI workflows, or a good
-        engineering problem. Reach me through any of these — I reply quickly.
+        {copy.contactIntro}
       </p>
 
       <div className="grid gap-3 sm:grid-cols-2 max-w-3xl">

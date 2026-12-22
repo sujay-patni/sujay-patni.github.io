@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Signature from "@/components/Signature";
 import { Menu, X } from "lucide-react";
+import { shellPrompt } from "@/lib/shell-name";
 import type { PageName } from "../types/terminal";
 
 const NAV_ITEMS = [
@@ -38,7 +39,7 @@ export default function TitleBar({ onCommand, disabled, activePage }: TitleBarPr
         </div>
 
         <span className="terminal-code min-w-0 flex-1 truncate text-sm text-[var(--t-muted-2)] font-mono tracking-wide select-none whitespace-nowrap md:ml-3 md:flex-none">
-          <Signature>sujay@portfolio:~</Signature>
+          <Signature>{shellPrompt}</Signature>
         </span>
 
         <button

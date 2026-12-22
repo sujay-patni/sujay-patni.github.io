@@ -1,5 +1,7 @@
 /**
- * Syncs Notion CMS data to public/notion-data.json
+ * Fetches the site's text from Notion into public/notion-data.json, plus the
+ * resume and social card files. The deploy workflow runs this before each build.
+ * All of these files are ignored by Git, because this repository is public.
  * Run: npm run sync:notion
  * Requires only: NOTION_TOKEN
  *
@@ -8,6 +10,9 @@
  * Config keys also drive homepage dashboard content:
  * - home_metrics: JSON array of metric cards
  * - home_cards: JSON array of homepage summary panels
+ * - skills: one group per line, as "Group: skill, skill"
+ * - neo_bio, neo_projects, personal_bio, personal_bio_links, experience_intro,
+ *   experience_topics, contact_intro: text that only some designs show
  */
 
 import "dotenv/config";
@@ -23,9 +28,8 @@ import type {
 } from "@notionhq/client/build/src/api-endpoints";
 import { writeFileSync, mkdirSync } from "fs";
 import { join } from "path";
-import { confirmedSkills } from "../src/lib/skill-profile";
 import { selectPortfolioProjects } from "../src/lib/project-catalog";
-import type { ProjectCategory } from "../src/types/portfolio";
+import type { DesignCopy, ProjectCategory } from "../src/types/portfolio";
 
 const notion = new Client({ auth: process.env.NOTION_TOKEN });
 
@@ -187,6 +191,29 @@ function getBullets(page: PageObjectResponse, key: string): string[] {
     .split("\n")
     .map((l) => l.trim())
     .filter(Boolean);
+}
+
+function toLines(value = ""): string[] {
+  return value.split("\n").map((line) => line.trim()).filter(Boolean);
+}
+
+// Reads lines written as "Name: detail".
+function toPairs(value?: string): [string, string][] {
+  return toLines(value).map((line) => {
+    const at = line.indexOf(":");
+    if (at < 1) throw new Error(`Expected "Name: detail" in Notion but found "${line}".`);
+    return [line.slice(0, at).trim(), line.slice(at + 1).trim()];
+  });
+}
+
+async function downloadFile(page: PageObjectResponse, key: string, path: string) {
+  const prop = page.properties[key];
+  const file = prop?.type === "files" ? prop.files[0] : undefined;
+  const url = file && ("file" in file ? file.file.url : "external" in file ? file.external.url : undefined);
+  if (!url) throw new Error(`Add a file to "${key}" in the Personal database.`);
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Could not download "${key}": ${response.statusText}`);
+  writeFileSync(join(process.cwd(), "public", path), Buffer.from(await response.arrayBuffer()));
 }
 
 function parseJsonArray<T>(value: string | undefined, key: string): T[] {
@@ -356,6 +383,7 @@ async function main() {
   }
   const config = {
     active_design: configMap["active_design"] || "terminal",
+    intro: configMap["intro"] || "",
     currently_doing: configMap["currently_doing"] || "",
     open_to_work: configMap["open_to_work"] === "true",
     resume_path: configMap["resume_path"] || "",
@@ -363,6 +391,20 @@ async function main() {
   };
   const homeMetrics = parseJsonArray(configMap["home_metrics"], "home_metrics");
   const homeCards = parseJsonArray(configMap["home_cards"], "home_cards");
+
+  const skills = toPairs(configMap["skills"]).map(([category, items]) => ({
+    category,
+    items: items.split(",").map((item) => item.trim()).filter(Boolean),
+  }));
+  const copy: DesignCopy = {
+    neoBio: toLines(configMap["neo_bio"]),
+    neoProjects: toPairs(configMap["neo_projects"]).map(([slug, note]) => ({ slug, note })),
+    personalBio: toLines(configMap["personal_bio"]),
+    personalBioLinks: toPairs(configMap["personal_bio_links"]).map(([text, href]) => ({ text, href })),
+    experienceIntro: configMap["experience_intro"] || "",
+    experienceTopics: configMap["experience_topics"] || "",
+    contactIntro: configMap["contact_intro"] || "",
+  };
 
   // Personal — single row
   const personalPages = await queryAll(personalDbId);
@@ -467,6 +509,12 @@ async function main() {
         outcome: getText(page, "Outcome") || undefined,
         illustration: getText(page, "Illustration") || undefined,
         content,
+        cardSummary: getText(page, "Card Summary") || undefined,
+        features: toPairs(getText(page, "Features")).map(([name, detail]) => ({ name, detail })),
+        flow: toLines(getText(page, "Flow")),
+        captions: toLines(getText(page, "Captions")),
+        apkNote: getText(page, "APK Note") || undefined,
+        doorbellAccess: getText(page, "Doorbell Access") || undefined,
       };
     })
   );
@@ -528,15 +576,39 @@ async function main() {
       source: "notion",
     },
     config,
+    copy,
     personal,
     homeMetrics,
     homeCards,
     experience,
     projects: selectPortfolioProjects(projects),
-    skills: confirmedSkills,
+    skills,
     education,
     publications,
   };
+
+  // Stop here rather than publish a site with missing text. The live site stays as it is.
+  const missing = Object.entries({
+    "Personal: Name": personal.name,
+    "Personal: tagline": personal.tagline,
+    "Personal: email": personal.email,
+    Experience: experience.length,
+    Education: education.length,
+    Publications: publications.length,
+    "Config: skills": skills.length,
+    "Config: neo_bio": copy.neoBio.length,
+    "Config: neo_projects": copy.neoProjects.length,
+    "Config: personal_bio": copy.personalBio.length,
+    "Config: experience_intro": copy.experienceIntro,
+    "Config: experience_topics": copy.experienceTopics,
+    "Config: contact_intro": copy.contactIntro,
+  }).filter(([, value]) => !value).map(([name]) => name);
+  if (missing.length) throw new Error(`Missing in Notion: ${missing.join(", ")}`);
+  if (!/^\/[\w.-]+\.pdf$/.test(config.resume_path)) {
+    throw new Error("Config: resume_path must be a PDF address such as /Resume.pdf");
+  }
+  await downloadFile(personalPage, "Resume", config.resume_path);
+  await downloadFile(personalPage, "Social Card", "og.png");
 
   const outPath = join(process.cwd(), "public", "notion-data.json");
   writeFileSync(outPath, JSON.stringify(output, null, 2));

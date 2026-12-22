@@ -1,6 +1,8 @@
 "use client";
 
 import { usePortfolioData } from "@/lib/portfolio-data";
+import { SITE_URL } from "@/lib/routes";
+import { nameParts } from "@/lib/shell-name";
 
 // ─── sudo ────────────────────────────────────────────────────────────────────
 export function SudoOutput() {
@@ -46,9 +48,9 @@ export function NeofetchOutput() {
   ];
 
   const info = [
-    ["", "sujaypatni@portfolio"],
+    ["", `${nameParts.join("")}@portfolio`],
     ["", "────────────────────"],
-    ["OS", "sujay-patni.github.io"],
+    ["OS", new URL(SITE_URL).host],
     ["Shell", "js/browser"],
     ["Terminal", "custom built"],
     ["Theme", "terminal"],
@@ -162,14 +164,15 @@ export function CoffeeOutput() {
 
 // ─── ping ────────────────────────────────────────────────────────────────────
 export function PingOutput() {
+  const host = nameParts.join(".");
   return (
     <div className="font-mono text-sm space-y-0.5">
-      <p className="text-[var(--t-muted-2)]">PING sujay.patni (0.0.0.0) 56 bytes of data.</p>
+      <p className="text-[var(--t-muted-2)]">PING {host} (0.0.0.0) 56 bytes of data.</p>
       <p className="text-[var(--t-text-2)]">
-        64 bytes from sujay.patni: icmp_seq=0 ttl=64{" "}
+        64 bytes from {host}: icmp_seq=0 ttl=64{" "}
         <span className="text-[var(--t-accent)]">time=0.001 ms</span>
       </p>
-      <p className="text-[var(--t-muted-2)] mt-1">--- sujay.patni ping statistics ---</p>
+      <p className="text-[var(--t-muted-2)] mt-1">--- {host} ping statistics ---</p>
       <p className="text-[var(--t-muted-2)]">1 packet transmitted, 1 received, 0% packet loss</p>
       <p className="text-[var(--t-accent)]">Status: available for work.</p>
     </div>

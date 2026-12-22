@@ -1,5 +1,6 @@
 import Link from "next/link";
 import NotFoundPathLine from "@/components/NotFoundPathLine";
+import { shellPrompt } from "@/lib/shell-name";
 
 const LINK_CLS =
   "terminal-code inline-flex items-center rounded-md border border-[var(--t-border)] px-3 py-2 text-sm text-[var(--t-text-2)] transition-colors hover:border-[var(--t-accent)] hover:bg-[var(--t-accent-dim)] hover:text-[var(--t-accent)]";
@@ -17,7 +18,7 @@ export default function NotFound() {
             <span className="h-3 w-3 rounded-full bg-emerald-500 opacity-90" aria-hidden="true" />
           </div>
           <span className="terminal-code truncate text-sm text-[var(--t-muted-2)] select-none">
-            sujay@portfolio:~
+            {shellPrompt}
           </span>
         </div>
 

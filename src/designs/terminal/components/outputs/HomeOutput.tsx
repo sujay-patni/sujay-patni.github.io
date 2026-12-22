@@ -11,24 +11,9 @@ import { usePortfolioData } from "@/lib/portfolio-data";
 import { useTerminalNav } from "../../lib/nav-context";
 import { useListKeyNav } from "../../lib/use-list-key-nav";
 
-const picks = [
-  {
-    slug: "quill",
-    note: "An offline reader with an EPUB layout engine I wrote in Dart.",
-  },
-  {
-    slug: "orbit",
-    note: "A ledger for tracking spending and splitting bills on Android.",
-  },
-  {
-    slug: "doorbell",
-    note: "A gateway that lets me choose which apps an AI agent can query.",
-  },
-];
-
 export default function HomeOutput() {
-  const { projects } = usePortfolioData();
-  const featured = picks.flatMap(({ slug, note }) => {
+  const { projects, copy } = usePortfolioData();
+  const featured = copy.neoProjects.flatMap(({ slug, note }) => {
     const project = projects.find((item) => item.slug === slug);
     return project ? [{ project, note }] : [];
   });
@@ -56,17 +41,7 @@ export default function HomeOutput() {
       <div className="intro-block">
         <HeroHeader />
         <div className="home-bio space-y-3">
-          <p>
-            I build backend systems for B2B commerce and develop offline-first
-            Android applications. My work in applied AI includes a multilingual
-            customer assistant and AI agents that help engineers write, test and
-            review code.
-          </p>
-          <p>
-            I hold a dual degree in Computer Science and Economics from BITS
-            Pilani and have published research on energy-efficient computing and
-            biometric authentication.
-          </p>
+          {copy.neoBio.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         </div>
         <nav className="profile-links" aria-label="Professional background">
           <Link

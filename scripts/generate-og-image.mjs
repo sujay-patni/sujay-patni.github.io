@@ -1,5 +1,6 @@
 // One-off generator for public/og.png (1200x630 social card).
-// Run: node scripts/generate-og-image.mjs
+// Run: node scripts/generate-og-image.mjs, then upload the file to "Social Card"
+// in the Notion Personal database. The sync downloads it from there.
 import sharp from "sharp";
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -23,7 +24,7 @@ const svg = `
   <circle cx="140" cy="123" r="9" fill="#f87171"/>
   <circle cx="170" cy="123" r="9" fill="#fbbf24"/>
   <circle cx="200" cy="123" r="9" fill="#34d399"/>
-  <text x="600" y="130" text-anchor="middle" font-family="Menlo, Monaco, monospace" font-size="20" fill="#71717a">sujay@portfolio: ~</text>
+  <text x="600" y="130" text-anchor="middle" font-family="Menlo, Monaco, monospace" font-size="20" fill="#71717a">${esc(name.split(" ")[0].toLowerCase())}@portfolio: ~</text>
 
   <!-- body -->
   <text x="160" y="225" font-family="Menlo, Monaco, monospace" font-size="26" fill="#71717a"><tspan fill="#34d399">$</tspan> whoami</text>

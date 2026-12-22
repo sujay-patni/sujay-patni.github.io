@@ -39,7 +39,9 @@ function resolveLogin(): string {
   } catch {
     /* fall through */
   }
-  return "sujay-patni";
+  // GitHub Actions sets this to the account that owns the repository.
+  if (process.env.GITHUB_REPOSITORY_OWNER) return process.env.GITHUB_REPOSITORY_OWNER;
+  throw new Error("Set GITHUB_LOGIN or run npm run sync:notion first.");
 }
 
 interface ContributionDay {

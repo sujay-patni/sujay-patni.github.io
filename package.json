@@ -4,9 +4,9 @@
   "private": true,
   "scripts": {
     "images": "node scripts/resize-screenshots.mjs",
-    "predev": "npm run images",
+    "predev": "node scripts/check-content.mjs && npm run images",
     "dev": "next dev",
-    "prebuild": "npm run images",
+    "prebuild": "node scripts/check-content.mjs && npm run images",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

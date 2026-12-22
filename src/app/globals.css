@@ -450,14 +450,16 @@ button.signature {
 
 /* ─── Layout boot ────────────────────────────────────────────────────────── */
 /* The static page has one layout. Hide it while a visitor's saved layout loads,
-   and hold Classic until its palette is ready. Both give up after 4s. */
+   and hold Classic or Terminal 2.0 until its palette is ready. Both give up after 4s. */
 html[data-design] {
   background: #09090b;
 }
+html[data-design="terminal2"] [data-layout]:not([data-layout="terminal2"]),
 html[data-design="terminal"] [data-layout]:not([data-layout="terminal"]),
 html[data-design="classic"] [data-layout]:not([data-layout="classic"]),
 html[data-design="personal"] [data-layout]:not([data-layout="personal"]),
-html[data-hold] [data-layout="classic"] {
+html[data-hold] [data-layout="classic"],
+html[data-hold] [data-layout="terminal2"] {
   visibility: hidden;
   animation: layout-fallback 0s 4s forwards;
 }

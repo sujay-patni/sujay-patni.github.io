@@ -11,10 +11,14 @@ npm run dev          # start dev server (requires Node 20+)
 npm run build        # production build → ./out (static export)
 npm run lint         # ESLint
 npm run images       # resize project screenshots (also runs before dev and build)
-npm run sync:notion  # fetch Notion CMS data → public/notion-data.json (requires NOTION_TOKEN)
+npm run sync:notion  # fetch text, resume and social card from Notion → public/ (requires NOTION_TOKEN, e.g. in .env)
 ```
 
 Node 20+ is required. If using nvm: `nvm use 20`.
+
+## No personal text in this repository
+
+The repository is public. Bio, contact details, jobs, project descriptions, captions and any other text about the owner live in Notion. Never write them in code, comments or docs. `public/notion-data.json`, `public/og.png`, `public/*.pdf` and `public/images/notion/` are downloaded by the sync and ignored by Git, so a fresh clone needs `npm run sync:notion` before `dev`, `build`, `lint` or `tsc`.
 
 ## Architecture
 
@@ -24,16 +28,14 @@ This is a **static Next.js export** deployed to GitHub Pages. There is no server
 
 ```
 Notion databases
-  → scripts/sync-notion.ts (runs via GitHub Actions daily or npm run sync:notion)
-  → public/notion-data.json
-
-src/data/*.ts (static fallback)
+  → scripts/sync-notion.ts (runs before every deploy, or npm run sync:notion)
+  → public/notion-data.json (ignored by Git, bundled at build time)
   → src/lib/portfolio-data.tsx (PortfolioDataProvider)
   → usePortfolioData() hook
   → all output components + HiddenA11yContent
 ```
 
-`PortfolioDataProvider` initialises with static data immediately (no loading flash), then fetches `/notion-data.json` on mount and replaces state if successful.
+`src/lib/project-catalog.ts` holds only project files, image sizes and page order. The sync matches each entry to a Notion row by `Slug` and stops if one is missing. Projects without a catalog entry are left out.
 
 ### Design system
 
@@ -54,15 +56,16 @@ The sync script auto-discovers databases by title via `notion.search()`. Propert
 
 | Database | Key properties |
 |---|---|
-| Config | Key (title) + Value (text) — key/value rows |
-| Personal | Name (title), title, tagline, email, location, linkedin, github |
+| Config | Key (title) + Value (text) — key/value rows. Lists use one line per item: skills (`Group: skill, skill`), neo_bio, neo_projects (`slug: note`), personal_bio, personal_bio_links (`words: address`). Plain text: experience_intro, experience_topics, contact_intro, intro (optional, Terminal 2.0) |
+| Personal | Name (title), title, tagline, email, location, linkedin, github, Resume (file), Social Card (file) |
 | Experience | Title (title=role), Company, team, Location, bullets (newline-separated text), Start/End Date, Current (checkbox), Summary, Lead (list lead paragraph), Story (narrative — paragraphs separated by blank lines), Focus (meta scope line), Illustration (select: systems/search/research/quality) |
-| Projects | Name (title), Summary, Description, tech (comma-separated text), publication, Start/End Date, Current (checkbox → renders "Start – Present"), Category (select: Product/Tool/Research → grouped into subsections), Rank (number — manual order within a section, lower = higher), Lead (card lead paragraph), Story (narrative — paragraphs separated by blank lines), Problem/Approach/Outcome (meta panel lines), Illustration (select: flow/biometric/app/secure/tool/sync) |
-| Skills | Skill (title), Category (select) — one row per skill, grouped by category in sync script |
+| Projects | Name (title), Slug, Card Summary, Features (`Name: detail` lines), Flow (lines), Captions (lines, in image order), APK Note, Doorbell Access, Summary, Description, tech (comma-separated text), publication, Start/End Date, Current (checkbox → renders "Start – Present"), Category (select: Product/Tool/Research → grouped into subsections), Rank (number — manual order within a section, lower = higher), Lead (card lead paragraph), Story (narrative — paragraphs separated by blank lines), Problem/Approach/Outcome (meta panel lines), Illustration (select: flow/biometric/app/secure/tool/sync) |
+| Skills | Not read by the site. Skills come from Config |
 | Education | Degree (title), Institution, GPA, Location, Start/End Date |
-| Publications | Title (title), Publication (=venue), Date (date) |
+| Publications | Title (title), Publication (=venue), Date (date), URL |
 
 ### GitHub Actions
 
-- `deploy.yml` — triggers on push to `main`, builds and deploys to GitHub Pages
-- `sync-notion.yml` — runs daily at 6 AM UTC, commits updated `notion-data.json` to `main`, triggering a redeploy. Requires `NOTION_TOKEN` secret in repo settings.
+- `deploy.yml` — triggers on push to `main`, after the daily GitHub sync, or by hand. Fetches Notion, builds and deploys to GitHub Pages. Requires the `NOTION_TOKEN` secret. To publish a Notion edit right away, run it by hand.
+- `sync-github.yml` — runs daily at 6 AM UTC and commits `public/github-data.json`. Each run is followed by a deploy.
+- `theme.yml` — changes the default design. See `settings/README.md`.

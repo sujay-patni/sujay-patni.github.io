@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { Database, Code2, Server, Wrench, Cpu } from "lucide-react";
-import { workFocus } from "@/lib/skill-profile";
 import { usePortfolioData } from "@/lib/portfolio-data";
 import Reveal from "../Reveal";
 
@@ -19,7 +18,6 @@ function categoryIcon(category: string) {
 
 export default function SkillsOutput() {
   const { skills } = usePortfolioData();
-  const groups = skills.length ? skills : workFocus;
 
   return (
     <div className="text-base space-y-5">
@@ -29,9 +27,9 @@ export default function SkillsOutput() {
         <span className="h-px flex-1 bg-[var(--t-border)]" />
       </div>
 
-      <h1 className="text-2xl font-semibold text-[var(--t-text)]">{skills.length ? "Core skills" : "Work focus"}</h1>
+      <h1 className="text-2xl font-semibold text-[var(--t-text)]">Core skills</h1>
       <div className="grid gap-4 sm:grid-cols-2 max-w-4xl">
-        {groups.map((group, i) => (
+        {skills.map((group, i) => (
           <Reveal key={group.category} delay={i * 70}>
             <div className="home-card h-full rounded-xl border border-[var(--t-border)] bg-[var(--t-surface)]/45 p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--t-accent)] hover:bg-[var(--t-accent-dim)] hover:shadow-[0_8px_30px_rgba(var(--t-accent-rgb),0.12)]">
               <div className="mb-3 flex items-center gap-2.5">

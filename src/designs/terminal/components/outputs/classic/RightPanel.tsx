@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { workFocus } from "@/lib/skill-profile";
 import { usePortfolioData } from "@/lib/portfolio-data";
 import { useInView, useCountUp } from "../../../lib/use-animations";
 import Reveal from "../../Reveal";
@@ -122,16 +121,15 @@ function Heatmap({ data }: { data: GitHubData }) {
 
 function SkillsPanel() {
   const { skills } = usePortfolioData();
-  const groups = skills.length ? skills : workFocus;
   let n = 0;
   return (
     <div className="panel">
       <div className="panel-bar">
         <span className="pdot bg-emerald-500" />
-        <span className="ttl">{skills.length ? "~/skills · core skills" : "~/skills · work focus"}</span>
+        <span className="ttl">~/skills · core skills</span>
       </div>
       <div className="panel-body">
-        {groups.map((group) => (
+        {skills.map((group) => (
           <div className="stack-group" key={group.category}>
             <div className="stack-cat">{group.category}</div>
             <div className="chips">

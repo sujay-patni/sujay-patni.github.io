@@ -272,7 +272,7 @@ function ExperienceStoryCard({
 }
 
 export default function ExperienceOutput() {
-  const { experience } = usePortfolioData();
+  const { experience, copy } = usePortfolioData();
   const [expanded, setExpanded] = useState<number | null>(null);
 
   return (
@@ -282,15 +282,13 @@ export default function ExperienceOutput() {
     >
       <header className="border-b border-[var(--t-border)] pb-5">
         <p className="terminal-code text-sm text-[var(--t-muted-3)]">
-          {experience.length} {experience.length === 1 ? "role" : "roles"} · backend, AI, systems
+          {experience.length} {experience.length === 1 ? "role" : "roles"} · {copy.experienceTopics}
         </p>
         <h1 className="mt-2 text-2xl font-semibold leading-tight text-[var(--t-text)] sm:text-3xl">
           Where I&apos;ve worked
         </h1>
         <p className="mt-3 max-w-[78ch] text-[var(--t-muted-1)] leading-relaxed">
-          Backend systems at OfBusiness, a stint on search and performance, and energy-aware
-          scheduling research at IISc &mdash; plus the early internships that taught me to care
-          about quality.
+          {copy.experienceIntro}
         </p>
       </header>
 

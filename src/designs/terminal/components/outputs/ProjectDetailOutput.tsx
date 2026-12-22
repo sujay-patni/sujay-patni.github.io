@@ -85,11 +85,10 @@ export default function ProjectDetailOutput({ slug }: { slug?: string }) {
   const summary = project.cardSummary || project.summary || project.lead || project.description;
   const overview = project.lead || project.description;
   const apkBaseUrl = process.env.NEXT_PUBLIC_PORTFOLIO_APK_BASE_URL;
-  const connections = [
-    { slug: "orbit", name: "Orbit", detail: "Check permitted balances and transactions." },
-    { slug: "quill", name: "Quill", detail: "Find the current book and reading progress." },
-    { slug: "routine-manager", name: "Rise", detail: "Read the day’s plan and habit history." },
-  ].filter((item) => (slug === "doorbell" || item.slug === slug) && projects.some((p) => p.slug === item.slug));
+  const connections = projects
+    .filter((item) => item.doorbellAccess && (slug === "doorbell" || item.slug === slug))
+    .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
+    .map((item) => ({ slug: item.slug, name: item.name.split(/ [—(]/)[0], detail: item.doorbellAccess }));
   const facts = [
     { label: "Problem", value: project.problem },
     { label: "Approach", value: project.approach },

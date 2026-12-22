@@ -67,27 +67,22 @@ function Projects() {
 }
 
 function Bio() {
+  const { copy } = usePortfolioData();
+  const links = new Map(copy.personalBioLinks.map(({ text, href }) => [text, href]));
+  // Splitting on a captured group keeps the linked words in the result.
+  const words = new RegExp(`(${[...links.keys()].map((text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`);
   return (
     <section className="folio-section">
       <h2>About me</h2>
       <div className="folio-bio">
-        <p>
-          At OfBusiness, I build backend systems for B2B commerce. My work in
-          applied AI includes a multilingual customer assistant and AI agents
-          that help engineers write, test and review code.
-        </p>
-        <p>
-          I also develop offline-first Android applications, including{" "}
-          <Link href="/projects/quill/">Quill</Link> for reading ebooks and{" "}
-          <Link href="/projects/orbit/">Orbit</Link> for managing personal
-          finances. Both keep data on the device and work without an account.
-        </p>
-        <p>
-          I hold a dual degree in Computer Science and Economics from{" "}
-          <Link href="/education/">BITS Pilani</Link> and have published{" "}
-          <Link href="/publications/">research</Link> on energy-efficient
-          computing and biometric authentication.
-        </p>
+        {copy.personalBio.map((paragraph) => (
+          <p key={paragraph}>
+            {(links.size ? paragraph.split(words) : [paragraph]).map((part, i) => {
+              const href = links.get(part);
+              return href ? <Link key={i} href={href}>{part}</Link> : part;
+            })}
+          </p>
+        ))}
       </div>
     </section>
   );

@@ -11,7 +11,8 @@ on:
         default: Terminal
         options:
           - Terminal
-          - Classic Terminal
+          - Terminal 2.0
+          - Neo Terminal
           - Personal
 
 permissions:
@@ -32,8 +33,9 @@ jobs:
         shell: bash
         run: |
           case "$THEME" in
-            Terminal) design=terminal ;;
-            "Classic Terminal") design=classic ;;
+            Terminal) design=classic ;;
+            "Terminal 2.0") design=terminal2 ;;
+            "Neo Terminal") design=terminal ;;
             Personal) design=personal ;;
             *) echo "Unknown theme" >&2; exit 1 ;;
           esac

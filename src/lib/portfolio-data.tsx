@@ -12,6 +12,7 @@ const emptyData: PortfolioData = {
     resume_path: "",
     resume_download_name: "",
   },
+  copy: { neoBio: [], neoProjects: [], personalBio: [], personalBioLinks: [], experienceIntro: "", experienceTopics: "", contactIntro: "" },
   personal: {
     name: "",
     title: "",

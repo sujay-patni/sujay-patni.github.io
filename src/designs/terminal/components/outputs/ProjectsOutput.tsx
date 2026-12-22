@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { ArrowUpRight, FileText } from "lucide-react";
 import { usePortfolioData } from "@/lib/portfolio-data";
-import { getPublicationUrl } from "@/lib/publication-links";
 import { getProjectRoute } from "@/lib/routes";
 import type { ProjectCategory, ProjectItem, PublicationItem } from "@/types/portfolio";
 import ProjectMark from "../ProjectMark";
@@ -42,7 +41,7 @@ function ProjectTile({ project }: { project: ProjectItem }) {
 }
 
 function PaperTile({ paper }: { paper: PublicationItem }) {
-  const url = getPublicationUrl(paper);
+  const url = paper.url;
   const content = (
     <>
       <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-[var(--t-border)] text-[var(--t-accent-2)]" aria-hidden="true">

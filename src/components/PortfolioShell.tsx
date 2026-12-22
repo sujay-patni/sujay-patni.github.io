@@ -8,6 +8,7 @@ import TerminalDesign from "@/designs/terminal/index";
 import { builtDesign, designs, isDesign as valid, key, siteKey, themeUrl, type Design } from "@/lib/design";
 
 const PersonalDesign = dynamic(() => import("@/designs/personal"));
+const Terminal2Design = dynamic(() => import("@/designs/terminal2"));
 const manageUrl =
   "https://github.com/sujay-patni/sujay-patni.github.io/actions/workflows/theme.yml";
 
@@ -30,6 +31,7 @@ function preference(storageKey: string) {
 // Start downloading the visitor's own layout before React hydrates the page.
 if (typeof window !== "undefined") {
   const wanted = preference(key) ?? preference(siteKey) ?? builtDesign;
+  if (wanted === "terminal2") void import("@/designs/terminal2").catch(() => {});
   if (wanted === "personal") void import("@/designs/personal").catch(() => {});
   if (wanted === "classic") {
     void import("@/designs/terminal/components/ClassicFrame").catch(() => {});
@@ -37,9 +39,13 @@ if (typeof window !== "undefined") {
   }
 }
 
+// Some page changes mount the shell again. Remembering the design avoids a render of
+// the default one in between, which would lose the scroll position. Null on first load.
+let remembered: Saved | null = null;
+
 export default function PortfolioShell(props: PortfolioView) {
   // Null until the browser's saved values are read, to match the static HTML.
-  const [saved, setSaved] = useState<Saved | null>(null);
+  const [saved, setSaved] = useState<Saved | null>(() => remembered);
   const choice = saved?.choice ?? null;
   // Read by the fetch below, which can finish before React applies the saved choice.
   const picked = useRef<Design | null>(null);
@@ -49,6 +55,7 @@ export default function PortfolioShell(props: PortfolioView) {
   // The boot script hides any layout that does not match this attribute.
   // Leave the script's value alone until the saved layout has rendered.
   useLayoutEffect(() => {
+    remembered = saved;
     if (saved) document.documentElement.dataset.design = design;
   }, [saved, design]);
 
@@ -122,8 +129,10 @@ export default function PortfolioShell(props: PortfolioView) {
 
   return (
     <PortfolioDataProvider>
-      {!props.initialPage && <HiddenA11yContent />}
-      {design === "personal" ? (
+      {!props.initialPage && design !== "terminal2" && <HiddenA11yContent />}
+      {design === "terminal2" ? (
+        <Terminal2Design />
+      ) : design === "personal" ? (
         <PersonalDesign />
       ) : (
         <TerminalDesign

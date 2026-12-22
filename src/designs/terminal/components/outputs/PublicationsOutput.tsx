@@ -1,7 +1,6 @@
 "use client";
 
 import { ExternalLink } from "lucide-react";
-import { getPublicationUrl } from "@/lib/publication-links";
 import { usePortfolioData } from "@/lib/portfolio-data";
 import Reveal from "../Reveal";
 
@@ -21,7 +20,7 @@ export default function PublicationsOutput() {
 
       <div className="space-y-4 max-w-3xl">
         {publications.map((pub, i) => {
-          const url = getPublicationUrl(pub);
+          const { url } = pub;
           const card = (
             <div className="home-card group rounded-xl border border-[var(--t-border)] bg-[var(--t-surface)]/45 p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--t-accent)] hover:bg-[var(--t-accent-dim)] hover:shadow-[0_8px_30px_rgba(var(--t-accent-rgb),0.12)]">
               <div className="mb-2.5 flex flex-wrap items-center gap-2">

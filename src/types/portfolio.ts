@@ -69,6 +69,8 @@ export interface ProjectItem {
   logo?: string;
   features?: { name: string; detail: string }[];
   flow?: string[];
+  /** What agents can read from this app through Doorbell. */
+  doorbellAccess?: string;
   androidApk?: { file: string; version: string; bytes: number; sha256: string; note?: string };
   name: string;
   period: string;
@@ -128,6 +130,8 @@ export interface PublicationItem {
 }
 
 export interface ConfigData {
+  /** One-sentence introduction for Terminal 2.0. Falls back to the tagline. */
+  intro?: string;
   active_design: string;
   currently_doing: string;
   open_to_work: boolean;
@@ -135,8 +139,20 @@ export interface ConfigData {
   resume_download_name: string;
 }
 
+/** Text that only some designs show. From the Notion Config database. */
+export interface DesignCopy {
+  neoBio: string[];
+  neoProjects: { slug: string; note: string }[];
+  personalBio: string[];
+  personalBioLinks: { text: string; href: string }[];
+  experienceIntro: string;
+  experienceTopics: string;
+  contactIntro: string;
+}
+
 export interface PortfolioData {
   config: ConfigData;
+  copy: DesignCopy;
   personal: PersonalData;
   homeMetrics: HomeMetric[];
   homeCards: HomeCard[];
