@@ -9,7 +9,7 @@ import { byRank, Go, shortCompany, stackWords, topCrop } from "./parts";
 import { createStream, type Stream } from "./stream";
 
 const SEEN = "terminal2-intro-seen";
-const QUIET = ".say, h2, .names, .work li a, figcaption, .jobs li, .past, .note, .contact .row";
+const QUIET = ".say, h2, .names, .work li a, figcaption, .jobs li, .past, .note, .contact .reach, .contact .row";
 const days = github.weeks.flat();
 const mark = (n: number) => (n ? Math.min(n, 35).toString(36).toUpperCase() : "·");
 const longDate = (date: string) =>
@@ -112,7 +112,7 @@ export default function Home({ paused }: { paused: boolean }) {
             <p>{personal.title} at {personal.company}, {personal.location.split(",")[0]}</p>
             <div className="row">
               <Go className="act main" href="#projects">See projects</Go>
-              {config.resume_path && <Go className="act" href="/resume/">Read resume</Go>}
+              {config.resume_path && <Go className="act" href="/resume/">View resume</Go>}
             </div>
           </div>
         </div>
