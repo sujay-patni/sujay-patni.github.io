@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { getProjectRoute } from "@/lib/routes";
 import type { ProjectItem } from "@/types/portfolio";
 import { calm } from "./letters";
-import { Go, pictures, resized, Screen, shortName, summaryOf } from "./parts";
+import { Go, isShort, pictures, resized, Screen, shortName, summaryOf } from "./parts";
 
 // The app on show, kept so that Back from a project returns to it.
 let last: string | undefined;
@@ -23,6 +23,7 @@ export default function AppBrowser({ apps, onPicture, children }: {
   const reel = useRef<HTMLDivElement>(null);
   const start = useRef(shown.i);
   const picture = pictures(apps[shown.i])[0];
+  const captions = [...new Set(apps.flatMap((app) => pictures(app)[0]?.alt ?? []))];
 
   useLayoutEffect(() => {
     const el = reel.current;
@@ -41,6 +42,12 @@ export default function AppBrowser({ apps, onPicture, children }: {
   useEffect(() => { last = apps[shown.i]?.slug; }, [apps, shown.i]);
 
   const show = (i: number, animate: boolean) => setShown((now) => (now.i === i ? now : { i, animate }));
+  /** Pointing at a row picks its app, except right at its edge, where a small movement would flip between two apps. */
+  const point = (e: PointerEvent<HTMLElement>, i: number) => {
+    if (e.pointerType !== "mouse") return;
+    const { top, bottom } = e.currentTarget.getBoundingClientRect();
+    if (Math.min(e.clientY - top, bottom - e.clientY) >= 6) show(i, true);
+  };
   return (
     <div className="work">
       <div className="names" role="group" aria-label="Choose an app">
@@ -61,7 +68,8 @@ export default function AppBrowser({ apps, onPicture, children }: {
             <Go
               href={getProjectRoute(app.slug)}
               data-current={i === shown.i || undefined}
-              onPointerEnter={(e) => e.pointerType === "mouse" && show(i, true)}
+              onPointerEnter={(e) => point(e, i)}
+              onPointerMove={(e) => point(e, i)}
               onFocus={() => show(i, false)}
             >
               <b data-title>{shortName(app)}</b>
@@ -72,7 +80,7 @@ export default function AppBrowser({ apps, onPicture, children }: {
         ))}
       </ul>
       {picture && (
-        <Screen picture={picture} animate={shown.animate} onPicture={onPicture}>
+        <Screen picture={picture} captions={captions} animate={shown.animate} onPicture={onPicture}>
           <div
             className="reel"
             ref={reel}
@@ -87,7 +95,7 @@ export default function AppBrowser({ apps, onPicture, children }: {
               return (
                 <div key={app.slug}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- already resized */}
-                  {first && <img src={resized(first.src)} alt={first.alt ?? "App screenshot"} loading="lazy" draggable={false} />}
+                  {first && <img src={resized(first.src)} alt={first.alt ?? "App screenshot"} data-short={isShort(first)} loading="lazy" draggable={false} />}
                 </div>
               );
             })}

@@ -492,6 +492,9 @@ export function luminance(img: HTMLImageElement, crop: [number, number, number, 
   c.width = nx;
   c.height = ny;
   const ctx = c.getContext("2d", { willReadFrequently: true })!;
+  // White stands in for whatever is below a screenshot shorter than the frame.
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, nx, ny);
   ctx.drawImage(img, ...crop, 0, 0, nx, ny);
   const { data } = ctx.getImageData(0, 0, nx, ny);
   const out = new Float32Array(nx * ny);

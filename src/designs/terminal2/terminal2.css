@@ -141,9 +141,12 @@ html[data-design="terminal2"]::view-transition-new(root) {
   .work a[data-current] span { color: inherit; }
   .phone { position: relative; aspect-ratio: 1/2; overflow: hidden; border-radius: 22px; background: var(--surface); view-transition-name: t2-shot; }
   .phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .phone img[data-short] { object-fit: contain; background: #fff; }
   .phone canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   figcaption { margin-top: 12px; font-size: 15px; color: var(--soft); }
-  .screen figcaption { min-height: 3.2em; }
+  .screen figcaption { display: grid; }
+  .screen figcaption span { grid-area: 1 / 1; }
+  .screen figcaption span:not([data-current]) { visibility: hidden; }
   .names, .reel, .open { display: none; }
 
   /* Without a mouse to point with: names and a swipeable preview choose the app, and one card opens it. */

@@ -179,15 +179,21 @@ export function Clip({ clip, name }: { clip: NonNullable<ProjectItem["clip"]>; n
   );
 }
 
-/** The part of an image that `object-fit: cover; object-position: top` shows. */
+/** The part of a screenshot that a phone frame shows: its full width, from the top. */
 export function topCrop(img: HTMLImageElement, w: number, h: number): [number, number, number, number] {
-  const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight), sw = w / scale;
-  return [(img.naturalWidth - sw) / 2, 0, sw, h / scale];
+  return [0, 0, img.naturalWidth, (h / w) * img.naturalWidth];
+}
+
+/** Whether a screenshot ends before the 1:2 phone frame does. It keeps its full width, and white fills the rest. */
+export function isShort({ width = 1, height = 2 }: Picture) {
+  return height < width * 2 || undefined;
 }
 
 /** A phone screenshot. When the picture changes by pointer, it resolves out of characters. Children go inside the frame. */
-export function Screen({ picture, animate, onPicture, children }: {
+export function Screen({ picture, captions, animate, onPicture, children }: {
   picture: Picture;
+  /** Every caption that can appear here. The space for the longest is kept, so changing pictures moves nothing. */
+  captions: string[];
   animate: boolean;
   onPicture?: (img: HTMLImageElement, frame: HTMLElement) => void;
   children?: ReactNode;
@@ -249,11 +255,13 @@ export function Screen({ picture, animate, onPicture, children }: {
     <figure className="screen">
       <div className="phone" ref={frame}>
         {/* eslint-disable-next-line @next/next/no-img-element -- drawn into a canvas, and already resized */}
-        <img ref={img} src={src} alt={picture.alt ?? "App screenshot"} width={picture.width} height={picture.height} />
+        <img ref={img} src={src} alt={picture.alt ?? "App screenshot"} width={picture.width} height={picture.height} data-short={isShort(picture)} />
         <canvas ref={canvas} aria-hidden="true" />
         {children}
       </div>
-      <figcaption>{picture.alt}</figcaption>
+      <figcaption>
+        {captions.map((text) => <span key={text} data-current={text === picture.alt || undefined}>{text}</span>)}
+      </figcaption>
     </figure>
   );
 }
