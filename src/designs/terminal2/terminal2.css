@@ -245,8 +245,6 @@ html[data-design="terminal2"]::view-transition-new(root) {
   .detail ul li { padding-left: 4px; }
   .detail ul li + li { margin-top: 12px; }
   .detail ul li::marker { color: var(--accent); font-family: var(--mono); }
-  .detail summary { min-height: 44px; padding: 10px 0; text-decoration: underline; text-underline-offset: 0.25em; }
-  .detail details p { margin-top: 12px; }
 
   /* Command line */
   .dock { position: fixed; inset: auto 0 0; z-index: 6; padding: 0 var(--pad); background: linear-gradient(transparent, var(--bg) 40%); }

@@ -168,9 +168,6 @@ export function Experience({ entry }: { entry?: string }) {
               <div id={`${id}-detail`} className="detail" hidden={!shown}>
                 {job.lead && <p className="opening">{job.lead}</p>}
                 <ul>{job.bullets.map((text) => <li key={text}>{text}</li>)}</ul>
-                {!!job.expanded?.length && (
-                  <details><summary>Read the full story</summary>{job.expanded.map((text) => <p key={text}>{text}</p>)}</details>
-                )}
                 {job.publication && (job.publicationUrl
                   ? <a className="act" href={job.publicationUrl} target="_blank" rel="noopener">{job.publication}</a>
                   : <p>{job.publication}</p>)}
