@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Signature from "@/components/Signature";
 import { usePortfolioData } from "@/lib/portfolio-data";
 import github from "../../../public/github-data.json";
 import AppBrowser from "./AppBrowser";
@@ -106,7 +107,7 @@ export default function Home({ paused }: { paused: boolean }) {
       <canvas ref={canvas} className="stream" aria-hidden="true" />
       <main id="main">
         <div className="hero">
-          <h1>{personal.name}</h1>
+          <h1><Signature>{personal.name}</Signature></h1>
           <div className="say">
             <div>
               <p>{intro}</p>

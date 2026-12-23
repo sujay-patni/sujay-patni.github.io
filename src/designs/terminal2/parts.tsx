@@ -74,7 +74,8 @@ export function CharTitle({ text }: { text: string }) {
       // Eleven cells across each letter keeps long titles readable on phones.
       const wide = Math.min(w, h * 0.92 * text.length);
       cw = Math.min(7, Math.max(2.6, wide / text.length / 11));
-      ch = cw * 1.45;
+      // A whole number of rows, so the last one is not cut off.
+      ch = h / Math.round(h / (cw * 1.45));
       ctx.font = `700 ${cw * 1.22}px ${mono}`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";

@@ -46,7 +46,7 @@ export interface StreamParts {
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
-  const { root, lines, say, screen, rope, jobs, days } = parts;
+  const { root, say, screen, rope, jobs, days } = parts;
   const ctx = canvas.getContext("2d", { alpha: false })!;
   const mono = face(root);
   const chars = [...new Set(RAIN + parts.fill + "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·" + SHADES)];
@@ -83,6 +83,8 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
     {
       kind: "name",
       make() {
+        // One line on wide screens, one word per line on phones.
+        const lines = pageW > 820 ? [parts.lines.join(" ")] : parts.lines;
         const text = place(say), pad = text.x, gap = ch * 1.5, n = lines.length;
         const longest = Math.max(...lines.map((l) => l.length));
         const top = 60 + ch * 3, bottom = text.y - ch * 2;
@@ -193,7 +195,7 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
     W = canvas.clientWidth; H = canvas.clientHeight;
     if (!W || !H) return;
     dpr = Math.min(2, devicePixelRatio || 1, Math.sqrt(5.2e6 / (W * H)));
-    cw = W < 640 ? 6 : W < 1100 ? 8 : 9;
+    cw = W < 640 ? 5 : 7;
     ch = Math.round(cw * 1.45);
     cols = Math.ceil(W / cw);
     rows = Math.ceil(H / ch) + 1;
