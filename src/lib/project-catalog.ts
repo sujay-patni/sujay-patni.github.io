@@ -3,7 +3,7 @@ import type { ContentBlock, ProjectItem } from "@/types/portfolio";
 // Files, sizes and page order only. All project text comes from Notion, because
 // this repository is public.
 type ProjectImage = Extract<ContentBlock, { type: "image" }>;
-type CatalogEntry = Pick<ProjectItem, "logo" | "androidApk" | "rank"> & {
+type CatalogEntry = Pick<ProjectItem, "logo" | "androidApk" | "clip" | "rank"> & {
   slug: string;
   images?: ProjectImage[];
 };
@@ -15,11 +15,17 @@ function screenshot(file: string, width: number, height: number, extension = "pn
   return { type: "image", src: `/images/projects/${file}.${extension}`, width, height };
 }
 
+/** Screen recordings are made on an emulator with made-up data. */
+function recording(file: string): ProjectItem["clip"] {
+  return { src: `/clips/${file}.mp4`, poster: `/clips/${file}.webp`, width: 720, height: 1600 };
+}
+
 const catalog: CatalogEntry[] = [
   {
     slug: "quill",
     rank: 3,
     logo: "/images/projects/quill-logo.png",
+    clip: recording("quill"),
     androidApk: {
       file: "Quill-0.2.2.apk",
       version: "0.2.2",
@@ -36,6 +42,7 @@ const catalog: CatalogEntry[] = [
     slug: "orbit",
     rank: 2,
     logo: "/images/projects/orbit-logo.png",
+    clip: recording("orbit"),
     androidApk: {
       file: "orbit-0.8.0-16.apk",
       version: "0.8.0",
@@ -53,6 +60,7 @@ const catalog: CatalogEntry[] = [
     slug: "vault",
     rank: 5,
     logo: "/images/projects/vault-logo.png",
+    clip: recording("vault"),
     androidApk: {
       file: "pwm-v0.4.0.apk",
       version: "0.4.0",
@@ -68,6 +76,7 @@ const catalog: CatalogEntry[] = [
     slug: "routine-manager",
     rank: 4,
     logo: "/images/projects/rise-logo.png",
+    clip: recording("rise"),
     androidApk: {
       file: "rise-1.1.0-2.apk",
       version: "1.1.0",
@@ -92,6 +101,7 @@ const catalog: CatalogEntry[] = [
     slug: "doorbell",
     rank: 1,
     logo: "/images/projects/doorbell-logo.png",
+    clip: recording("doorbell"),
     androidApk: {
       file: "doorbell-0.8.0-3.apk",
       version: "0.8.0",

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { usePortfolioData } from "@/lib/portfolio-data";
 import type { ContentBlock, PortfolioData, ProjectItem } from "@/types/portfolio";
 import { calm, face, letters, spelling } from "./letters";
@@ -101,6 +101,46 @@ export function CharTitle({ text }: { text: string }) {
       <span>{text}</span>
       <canvas ref={canvas} aria-hidden="true" />
     </h1>
+  );
+}
+
+/** A silent recording. It loads and plays only while on screen, and waits to be started when motion is reduced. */
+export function Clip({ clip, name }: { clip: NonNullable<ProjectItem["clip"]>; name: string }) {
+  const video = useRef<HTMLVideoElement>(null), wanted = useRef(true);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    const el = video.current;
+    if (!el) return;
+    wanted.current = !calm();
+    const watching = new IntersectionObserver(([entry]) => {
+      // A browser that saves power may refuse. The Play button still works.
+      if (entry.isIntersecting && wanted.current) el.play().catch(() => {});
+      else el.pause();
+    }, { threshold: 0.25 });
+    watching.observe(el);
+    return () => watching.disconnect();
+  }, []);
+
+  function toggle() {
+    const el = video.current;
+    if (!el) return;
+    wanted.current = el.paused;
+    if (el.paused) el.play().catch(() => {});
+    else el.pause();
+  }
+  return (
+    <figure>
+      <video
+        ref={video} src={clip.src} poster={clip.poster} width={clip.width} height={clip.height}
+        aria-label={`Screen recording of ${name}`} muted loop playsInline preload="none" data-first=""
+        onClick={toggle} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+      />
+      <figcaption>
+        Recorded with sample data.
+        <button type="button" className="play" aria-label={`${playing ? "Pause" : "Play"} recording`} onClick={toggle}>{playing ? "Pause" : "Play"}</button>
+      </figcaption>
+    </figure>
   );
 }
 

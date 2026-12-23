@@ -6,7 +6,7 @@ import { usePortfolioData } from "@/lib/portfolio-data";
 import { getProjectRoute } from "@/lib/routes";
 import AppBrowser from "./AppBrowser";
 import RequestDemo from "./RequestDemo";
-import { byRank, CharTitle, Go, pictures, resized, shortCompany, shortName, summaryOf } from "./parts";
+import { byRank, CharTitle, Clip, Go, pictures, resized, shortCompany, shortName, summaryOf } from "./parts";
 
 function Papers() {
   const { publications } = usePortfolioData();
@@ -77,14 +77,15 @@ export function Project({ slug }: { slug: string }) {
         </div>
       </header>
 
-      {shots.length > 0 && (
+      {(project.clip || shots.length > 0) && (
         <ul className="shots" aria-label="Screenshots" tabIndex={0}>
+          {project.clip && <li><Clip clip={project.clip} name={shortName(project)} /></li>}
           {shots.map((shot, i) => (
             <li key={shot.src}>
               <figure>
                 <a href={shot.src} target="_blank" rel="noopener">
                   {/* eslint-disable-next-line @next/next/no-img-element -- already resized at build time */}
-                  <img src={resized(shot.src)} alt={shot.alt ?? "App screenshot"} width={shot.width} height={shot.height} loading={i > 2 ? "lazy" : undefined} data-first={i ? undefined : ""} />
+                  <img src={resized(shot.src)} alt={shot.alt ?? "App screenshot"} width={shot.width} height={shot.height} loading={i > 2 ? "lazy" : undefined} data-first={i || project.clip ? undefined : ""} />
                 </a>
                 <figcaption>{shot.alt}</figcaption>
               </figure>

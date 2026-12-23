@@ -213,7 +213,9 @@ html[data-design="terminal2"]::view-transition-new(root) {
   .shots { display: flex; gap: 28px; margin-top: 48px; padding: 4px var(--pad) 16px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: var(--pad); }
   .shots li { flex: none; scroll-snap-align: start; }
   .shots figure { width: min-content; }
-  .shots img { width: auto; max-width: none; height: clamp(400px, 66vh, 620px); border-radius: 22px; background: var(--surface); }
+  .shots :is(img, video) { width: auto; max-width: none; height: clamp(400px, 66vh, 620px); border-radius: 22px; background: var(--surface); }
+  .shots video { cursor: pointer; }
+  .play { display: block; min-height: 44px; font: 500 14px var(--mono); font-stretch: 87%; color: var(--text); text-decoration: underline; text-underline-offset: 0.3em; }
   .shots [data-first] { view-transition-name: t2-shot; }
 
   .split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 40px clamp(40px, 8vw, 120px); align-items: start; }
@@ -284,7 +286,7 @@ html[data-design="terminal2"]::view-transition-new(root) {
     .roles button { grid-template-columns: minmax(0, 1fr) 24px; }
     .roles time { grid-column: 1 / -1; }
     .gist, .detail { padding-left: 0; }
-    .shots img { height: 440px; }
+    .shots :is(img, video) { height: 440px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .pause { display: none !important; }
