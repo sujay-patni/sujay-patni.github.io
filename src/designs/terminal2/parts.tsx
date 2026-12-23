@@ -113,7 +113,7 @@ export function topCrop(img: HTMLImageElement, w: number, h: number): [number, n
   return [(img.naturalWidth - sw) / 2, 0, sw, h / scale];
 }
 
-/** A phone screenshot. When the picture changes by pointer, it resolves out of characters. */
+/** A phone screenshot. When the picture changes by pointer, it resolves out of characters. Children go inside the frame. */
 export function Screen({ picture, animate, onPicture, children }: {
   picture: Picture;
   animate: boolean;
@@ -179,9 +179,9 @@ export function Screen({ picture, animate, onPicture, children }: {
         {/* eslint-disable-next-line @next/next/no-img-element -- drawn into a canvas, and already resized */}
         <img ref={img} src={src} alt={picture.alt ?? "App screenshot"} width={picture.width} height={picture.height} />
         <canvas ref={canvas} aria-hidden="true" />
+        {children}
       </div>
       <figcaption>{picture.alt}</figcaption>
-      {children}
     </figure>
   );
 }

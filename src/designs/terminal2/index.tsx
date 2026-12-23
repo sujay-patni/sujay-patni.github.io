@@ -10,7 +10,7 @@ import Contact from "./Contact";
 import Dock, { COMMANDS } from "./Dock";
 import Home from "./Home";
 import { arrived } from "./navigate";
-import { About, Experience, Help, Project, Projects } from "./pages";
+import { About, Experience, Help, Project, Projects, Resume } from "./pages";
 import { restorePalette } from "./palette";
 import { Go } from "./parts";
 import "./terminal2.css";
@@ -34,6 +34,7 @@ function Page({ page, detail, paused }: { page: string; detail?: string; paused:
   if (page === "home") return <Home paused={paused} />;
   if (page === "projects") return detail ? <Project slug={getProjectSlug(detail) ?? detail} /> : <Projects />;
   if (page === "experience" || page === "timeline") return <Experience entry={detail} />;
+  if (page === "resume") return <Resume />;
   if (page === "help") return <Help commands={COMMANDS} />;
   return <About />;
 }
@@ -45,6 +46,8 @@ export default function Terminal2() {
   const root = useRef<HTMLDivElement>(null);
   const [menu, setMenu] = useState(false);
   const [paused, setPaused] = useState(stayPaused);
+  // The home page opens with the name in large letters, so the bar shows it only after those scroll away.
+  const [passed, setPassed] = useState(false);
   // Opening a role changes the address, not the page.
   const screen = page === "experience" ? page : pathname;
 
@@ -60,6 +63,16 @@ export default function Terminal2() {
     // Only when the page changes: opening a role must not move the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screen]);
+  useEffect(() => {
+    const title = page === "home" && root.current?.querySelector(".hero h1");
+    if (!title) return;
+    const watching = new IntersectionObserver(([entry]) => setPassed(!entry.isIntersecting), { rootMargin: "-72px 0px 0px" });
+    watching.observe(title);
+    return () => {
+      watching.disconnect();
+      setPassed(false);
+    };
+  }, [page]);
   useEffect(() => {
     if (!menu) return;
     const close = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
@@ -86,7 +99,7 @@ export default function Terminal2() {
       >
         Skip to content
       </a>
-      <header className="bar">
+      <header className="bar" data-unnamed={(page === "home" && !passed && !menu) || undefined}>
         <Signature>{personal.name}</Signature>
         <button type="button" className="menu" aria-expanded={menu} aria-controls="t2-nav" onClick={() => setMenu(!menu)}>
           {menu ? "Close" : "Menu"}
@@ -96,7 +109,7 @@ export default function Terminal2() {
           {TABS.map(({ href, label, pages }) => (
             <Go key={href} href={href} aria-current={pages.includes(page) ? "page" : undefined}>{label}</Go>
           ))}
-          {config.resume_path && <a href={config.resume_path} target="_blank" rel="noopener">Resume</a>}
+          {config.resume_path && <Go href="/resume/" aria-current={page === "resume" ? "page" : undefined}>Resume</Go>}
           <Go href="#contact">Contact</Go>
           {pause}
         </nav>

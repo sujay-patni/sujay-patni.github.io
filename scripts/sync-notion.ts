@@ -28,6 +28,8 @@ import type {
 } from "@notionhq/client/build/src/api-endpoints";
 import { writeFileSync, mkdirSync } from "fs";
 import { join } from "path";
+import { pdf } from "pdf-to-img";
+import sharp from "sharp";
 import { selectPortfolioProjects } from "../src/lib/project-catalog";
 import type { DesignCopy, ProjectCategory } from "../src/types/portfolio";
 
@@ -216,6 +218,19 @@ async function downloadFile(page: PageObjectResponse, key: string, path: string)
   writeFileSync(join(process.cwd(), "public", path), Buffer.from(await response.arrayBuffer()));
 }
 
+// Many phones download a PDF instead of showing it, so the site also has its pages as images.
+async function renderResume(path: string) {
+  const dir = join(process.cwd(), "public", "images", "notion");
+  mkdirSync(dir, { recursive: true });
+  const pages: { src: string; width: number; height: number }[] = [];
+  for await (const page of await pdf(join(process.cwd(), "public", path), { scale: 3 })) {
+    const src = `/images/notion/resume-${pages.length + 1}.webp`;
+    const { width, height } = await sharp(page).webp({ lossless: true }).toFile(join(process.cwd(), "public", src));
+    pages.push({ src, width, height });
+  }
+  return pages;
+}
+
 function parseJsonArray<T>(value: string | undefined, key: string): T[] {
   if (!value) return [];
 
@@ -388,6 +403,7 @@ async function main() {
     open_to_work: configMap["open_to_work"] === "true",
     resume_path: configMap["resume_path"] || "",
     resume_download_name: configMap["resume_download_name"] || "",
+    resume_pages: [] as { src: string; width: number; height: number }[],
   };
   const homeMetrics = parseJsonArray(configMap["home_metrics"], "home_metrics");
   const homeCards = parseJsonArray(configMap["home_cards"], "home_cards");
@@ -609,6 +625,7 @@ async function main() {
   }
   await downloadFile(personalPage, "Resume", config.resume_path);
   await downloadFile(personalPage, "Social Card", "og.png");
+  output.config.resume_pages = await renderResume(config.resume_path);
 
   const outPath = join(process.cwd(), "public", "notion-data.json");
   writeFileSync(outPath, JSON.stringify(output, null, 2));

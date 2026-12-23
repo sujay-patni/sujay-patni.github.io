@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { usePortfolioData } from "@/lib/portfolio-data";
 import { getProjectRoute } from "@/lib/routes";
 import AppBrowser from "./AppBrowser";
+import RequestDemo from "./RequestDemo";
 import { byRank, CharTitle, Go, pictures, resized, shortCompany, shortName, summaryOf } from "./parts";
 
 function Papers() {
@@ -108,7 +109,9 @@ export function Project({ slug }: { slug: string }) {
       {!!project.flow?.length && (
         <section>
           <h2>How it works</h2>
-          <ol className="steps">{project.flow.map((text) => <li key={text}>{text}</li>)}</ol>
+          {project.slug === "doorbell" && project.flow.length === 4
+            ? <RequestDemo flow={project.flow} />
+            : <ol className="steps">{project.flow.map((text) => <li key={text}>{text}</li>)}</ol>}
         </section>
       )}
       {!!project.features?.length && (
@@ -130,6 +133,57 @@ export function Project({ slug }: { slug: string }) {
       <section>
         <ul className="rows next"><li><Go href={getProjectRoute(next.slug)}><b data-title>{shortName(next)}</b><span>Next project. {summaryOf(next)}</span></Go></li></ul>
       </section>
+    </main>
+  );
+}
+
+/** The resume as images, because many phones download a PDF instead of showing it. */
+export function Resume() {
+  const { config, personal } = usePortfolioData();
+  const [zoom, setZoom] = useState(false);
+  const sheet = useRef<HTMLDivElement>(null), spot = useRef([0, 0]);
+  // Keeps the point that was tapped in view.
+  useLayoutEffect(() => {
+    const el = sheet.current, [x, y] = spot.current;
+    if (!el || !zoom) return;
+    const box = el.getBoundingClientRect();
+    el.scrollLeft = x * el.scrollWidth - el.clientWidth / 2;
+    window.scrollTo({ top: box.top + scrollY + y * el.scrollHeight - innerHeight / 2, behavior: "instant" });
+  }, [zoom]);
+  return (
+    <main id="main">
+      <header className="top">
+        <CharTitle text="Resume" />
+        <div className="row">
+          <a className="act main" href={config.resume_path} download={config.resume_download_name || true}>Download PDF</a>
+          <button
+            type="button"
+            className="act"
+            aria-pressed={zoom}
+            onClick={() => {
+              spot.current = [0, 0];
+              setZoom(!zoom);
+            }}
+          >
+            {zoom ? "Fit to screen" : "Zoom in"}
+          </button>
+        </div>
+      </header>
+      <div
+        className="sheet"
+        ref={sheet}
+        data-zoom={zoom || undefined}
+        onClick={(e) => {
+          const box = e.currentTarget.getBoundingClientRect();
+          spot.current = [(e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height];
+          setZoom(!zoom);
+        }}
+      >
+        {config.resume_pages?.map(({ src, width, height }, i) => (
+          // eslint-disable-next-line @next/next/no-img-element -- already sized by the sync
+          <img key={src} src={src} width={width} height={height} alt={`Resume of ${personal.name}, page ${i + 1}. The PDF has selectable text.`} />
+        ))}
+      </div>
     </main>
   );
 }

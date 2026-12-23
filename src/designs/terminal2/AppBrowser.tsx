@@ -1,17 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getProjectRoute } from "@/lib/routes";
 import type { ProjectItem } from "@/types/portfolio";
+import { calm } from "./letters";
 import { Go, pictures, resized, Screen, shortName, summaryOf } from "./parts";
 
-/** The list of apps with a live preview. Pointing at or focusing an app shows its screen. */
+// The app on show, kept so that Back from a project returns to it.
+let last: string | undefined;
+
+/**
+ * The apps with a live preview. With a mouse, pointing at an app in the list shows its
+ * screen. On touch screens, visitors swipe the preview or tap a name, and one card opens the app.
+ */
 export default function AppBrowser({ apps, onPicture }: {
   apps: ProjectItem[];
   onPicture?: (img: HTMLImageElement, frame: HTMLElement) => void;
 }) {
-  const [shown, setShown] = useState({ i: 0, animate: false });
+  const [shown, setShown] = useState(() => ({ i: Math.max(0, apps.findIndex((app) => app.slug === last)), animate: false }));
+  const reel = useRef<HTMLDivElement>(null);
+  const start = useRef(shown.i);
   const picture = pictures(apps[shown.i])[0];
+
+  useLayoutEffect(() => {
+    const el = reel.current;
+    if (el) el.scrollLeft = start.current * el.clientWidth;
+  }, []);
 
   // Fetch the other screenshots once the page is idle, so switching is instant.
   useEffect(() => {
@@ -22,12 +36,26 @@ export default function AppBrowser({ apps, onPicture }: {
     return () => window.clearTimeout(id);
   }, [apps]);
 
+  useEffect(() => { last = apps[shown.i]?.slug; }, [apps, shown.i]);
+
   const show = (i: number, animate: boolean) => setShown((now) => (now.i === i ? now : { i, animate }));
   return (
     <div className="work">
+      <div className="names" role="group" aria-label="Choose an app">
+        {apps.map((app, i) => (
+          <button
+            key={app.slug}
+            type="button"
+            aria-pressed={i === shown.i}
+            onClick={() => reel.current?.scrollTo({ left: i * reel.current.clientWidth, behavior: calm() ? "instant" : "smooth" })}
+          >
+            {shortName(app)}
+          </button>
+        ))}
+      </div>
       <ul>
         {apps.map((app, i) => (
-          <li key={app.slug}>
+          <li key={app.slug} data-current={i === shown.i || undefined}>
             <Go
               href={getProjectRoute(app.slug)}
               data-current={i === shown.i || undefined}
@@ -36,11 +64,34 @@ export default function AppBrowser({ apps, onPicture }: {
             >
               <b data-title>{shortName(app)}</b>
               <span>{summaryOf(app)}</span>
+              <span className="open">Open {shortName(app)}</span>
             </Go>
           </li>
         ))}
       </ul>
-      {picture && <Screen picture={picture} animate={shown.animate} onPicture={onPicture} />}
+      {picture && (
+        <Screen picture={picture} animate={shown.animate} onPicture={onPicture}>
+          <div
+            className="reel"
+            ref={reel}
+            onScroll={(e) => {
+              const { scrollLeft, clientWidth } = e.currentTarget;
+              const i = clientWidth ? Math.round(scrollLeft / clientWidth) : -1;
+              if (apps[i]) show(i, false);
+            }}
+          >
+            {apps.map((app) => {
+              const [first] = pictures(app);
+              return (
+                <div key={app.slug}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- already resized */}
+                  {first && <img src={resized(first.src)} alt={first.alt ?? "App screenshot"} loading="lazy" draggable={false} />}
+                </div>
+              );
+            })}
+          </div>
+        </Screen>
+      )}
     </div>
   );
 }

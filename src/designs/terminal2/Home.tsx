@@ -2,16 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePortfolioData } from "@/lib/portfolio-data";
-import { getProjectRoute } from "@/lib/routes";
 import github from "../../../public/github-data.json";
 import AppBrowser from "./AppBrowser";
 import Contact from "./Contact";
-import { calm } from "./letters";
-import { byRank, Go, shortCompany, shortName, stackWords, topCrop } from "./parts";
-import { createStream, HOP, type Stream } from "./stream";
+import { byRank, Go, shortCompany, stackWords, topCrop } from "./parts";
+import { createStream, type Stream } from "./stream";
 
 const SEEN = "terminal2-intro-seen";
-const QUIET = ".say, h2, .lead p, .work li a, figcaption, .path li, .jobs li, .past, .note, .contact .row";
+const QUIET = ".say, h2, .names, .work li a, figcaption, .jobs li, .past, .note, .contact .row";
 const days = github.weeks.flat();
 const mark = (n: number) => (n ? Math.min(n, 35).toString(36).toUpperCase() : "·");
 const longDate = (date: string) =>
@@ -76,12 +74,9 @@ export default function Home({ paused }: { paused: boolean }) {
   const { personal, projects, experience, config } = data;
   const intro = useIntro();
   const [apps] = useState(() => byRank(projects).filter((p) => p.category === "product"));
-  const doorbell = projects.find((p) => p.slug === "doorbell" && p.flow?.length === 4);
   const canvas = useRef<HTMLCanvasElement>(null);
   const stream = useRef<Stream | null>(null);
   const picture = useRef<Parameters<Stream["photo"]> | null>(null);
-  const [step, setStep] = useState(-1);
-  const timers = useRef<number[]>([]);
   const fill = stackWords(data);
 
   useEffect(() => {
@@ -91,30 +86,20 @@ export default function Home({ paused }: { paused: boolean }) {
     const live = createStream(el, {
       root, fill,
       lines: personal.name.toUpperCase().split(" "),
-      say: find(".say")!, screen: find(".phone"), wire: find(".wire"), rope: find(".rope"),
+      say: find(".say")!, screen: find(".phone"), rope: find(".rope"),
       jobs: find(".jobs"), days: find(".year"), mail: find(".mail"),
       quiet: QUIET,
       intro: firstVisit(),
     });
     stream.current = live;
     if (picture.current) live.photo(...picture.current);
-    const pending = timers;
     return () => {
       live.destroy();
       stream.current = null;
-      pending.current.forEach((id) => window.clearTimeout(id));
     };
   }, [fill, personal.name]);
 
   useEffect(() => stream.current?.pause(paused), [paused]);
-
-  function send() {
-    timers.current.forEach((id) => window.clearTimeout(id));
-    if (calm()) return setStep(4);
-    stream.current?.pulse();
-    setStep(0);
-    timers.current = [1, 2, 3, 4].map((n) => window.setTimeout(() => setStep(n), n * HOP));
-  }
 
   return (
     <>
@@ -127,7 +112,7 @@ export default function Home({ paused }: { paused: boolean }) {
             <p>{personal.title} at {personal.company}, {personal.location.split(",")[0]}</p>
             <div className="row">
               <Go className="act main" href="#projects">See projects</Go>
-              {config.resume_path && <a className="act" href={config.resume_path} target="_blank" rel="noopener">Read resume</a>}
+              {config.resume_path && <Go className="act" href="/resume/">Read resume</Go>}
             </div>
           </div>
         </div>
@@ -143,33 +128,6 @@ export default function Home({ paused }: { paused: boolean }) {
           />
           <p className="more"><Go className="act" href="/projects/">All projects and research</Go></p>
         </section>
-
-        {doorbell && (
-          <section id="doorbell">
-            <div className="lead">
-              <h2>How a {shortName(doorbell)} request works</h2>
-              <p>{doorbell.description}</p>
-              <div className="row">
-                <button type="button" className="act main" onClick={send}>Send a request</button>
-                <Go className="act" href={getProjectRoute(doorbell.slug)}>About {shortName(doorbell)}</Go>
-              </div>
-            </div>
-            <div className="run">
-              <div className="wire" aria-hidden="true" />
-              <ol className="path">
-                {doorbell.flow!.map((text, i) => {
-                  const [who, ...does] = text.split(" ");
-                  return (
-                    <li key={text} data-state={step === i ? "now" : step > i ? "done" : undefined}>
-                      <b>{who}</b> {does.join(" ")}
-                    </li>
-                  );
-                })}
-              </ol>
-              <p className="sr-only" role="status">{step === 4 ? "The request is complete." : ""}</p>
-            </div>
-          </section>
-        )}
 
         <section id="experience">
           <h2>Where I’ve worked</h2>

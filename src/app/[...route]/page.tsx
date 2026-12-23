@@ -16,6 +16,7 @@ const sectionTitles: Record<string, string> = {
   whoami: "About",
   skills: "Skills",
   publications: "Publications",
+  resume: "Resume",
 };
 
 export const dynamicParams = false;

@@ -6,28 +6,23 @@ import { calm, face, letters } from "./letters";
 export const RAIN = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789";
 const SHADES = ".:-=+*#%@";
 const INTRO = 1500;
-/** Time a Doorbell request spends on each step, in ms. */
-export const HOP = 600;
-
-/** Where a character rests in one scene. `f` is its place along the request path. */
+/** Where a character rests in one scene. */
 interface Spot {
   x: number;
   y: number;
   a: number;
   s: number;
   g: number;
-  f?: number;
 }
 interface Packed {
   x: Float32Array;
   y: Float32Array;
   a: Float32Array;
   s: Float32Array;
-  f: Float32Array;
   g: Uint16Array;
 }
 interface Scene {
-  kind: "name" | "shot" | "path" | "work" | "year" | "mail";
+  kind: "name" | "shot" | "work" | "year" | "mail";
   /** Element whose centre marks where the scene is settled. */
   at?: HTMLElement;
   /** Real content that takes over once the characters arrive. */
@@ -40,7 +35,6 @@ export interface StreamParts {
   fill: string;
   say: HTMLElement;
   screen?: HTMLElement | null;
-  wire?: HTMLElement | null;
   rope?: HTMLElement | null;
   jobs?: HTMLElement | null;
   days?: HTMLElement | null;
@@ -53,7 +47,7 @@ export interface StreamParts {
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
-  const { root, lines, say, screen, wire, rope, jobs, days, mail } = parts;
+  const { root, lines, say, screen, rope, jobs, days, mail } = parts;
   const ctx = canvas.getContext("2d", { alpha: false })!;
   const mono = face(root);
   const chars = [...new Set(RAIN + parts.fill + "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·" + SHADES)];
@@ -73,7 +67,7 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
   let packed: Packed[] = [], stops: number[] = [], quiet: { x: number; y: number; w: number; h: number }[] = [];
   let photo: { img: HTMLImageElement; crop: [number, number, number, number] } | null = null;
   let cur = 0, born = 0, paused = false, moving = false, ready = false, dead = false;
-  let pulseAt = -1e9, last = 0, tick = 0, lastY = 0, rush = 0, raf = 0;
+  let last = 0, tick = 0, lastY = 0, rush = 0, raf = 0;
   const mouse = { x: 0, y: 0, px: 0, py: 0, fresh: -1e9 };
   const ripples: { x: number; y: number; t: number; r: number; v: number }[] = [];
   const settled: number[] = [];
@@ -93,7 +87,7 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
         const text = place(say), pad = text.x, gap = ch * 1.5, n = lines.length;
         const longest = Math.max(...lines.map((l) => l.length));
         const top = 60 + ch * 3, bottom = text.y - ch * 2;
-        const lh = Math.min((bottom - top - gap * (n - 1)) / n, (pageW - pad * 2) / (longest * 0.72));
+        const lh = Math.min((bottom - top - gap * (n - 1)) / n, (pageW - pad * 2) / (longest * (pageW > 820 ? 0.72 : 0.56)));
         const w = Math.min(pageW - pad * 2, lh * longest * 0.94);
         const y0 = Math.max(top, bottom - lh * n - gap * (n - 1));
         return spell(lines.flatMap((line, i) =>
@@ -105,30 +99,12 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
     kind: "shot", at: screen, real: screen,
     make() {
       const r = place(screen), nx = Math.round(r.w / 7), ny = Math.round(r.h / 11);
-      const light = photo && luminance(photo.img, photo.crop, nx, ny);
+      const light = photo && nx && ny && luminance(photo.img, photo.crop, nx, ny);
       return Array.from({ length: nx * ny }, (_, i) => {
         const v = light ? light[i] : 0.5;
         return {
           x: r.x + ((i % nx) * r.w) / nx, y: r.y + (((i / nx) | 0) * r.h) / ny,
           a: 0.25 + v * 0.75, s: 7 / cw, g: index.get(SHADES[Math.min(8, (v * 10) | 0)]) ?? 0,
-        };
-      });
-    },
-  });
-  if (wire) scenes.push({
-    kind: "path", at: wire,
-    make() {
-      const r = place(wire), tall = r.h > r.w, len = tall ? r.h : r.w, wide = tall ? r.w : r.h;
-      return Array.from({ length: Math.min(M, tall ? 700 : 1500) }, (_, i) => {
-        // Two in five characters gather in a knot at each of the four steps.
-        const f = i % 5 < 2 ? (((i * 7) % 4) + 0.5 + (Math.random() + Math.random() - 1) * 0.3) / 4 : Math.random();
-        const near = Math.abs(((f * 4) % 1) - 0.5) * 2;
-        const thick = wide * (0.07 + 0.36 * Math.exp(-near * near * 22));
-        const side = (Math.random() + Math.random() - 1) * thick + Math.sin(f * Math.PI * 4) * wide * 0.1 + wide / 2;
-        const [x, y] = tall ? [side, f * len] : [f * len, side];
-        return {
-          x: r.x + Math.round(x / cw) * cw, y: r.y + Math.round(y / ch) * ch,
-          a: 0.45 + Math.random() * 0.5, s: 1, g: word[i % word.length], f,
         };
       });
     },
@@ -176,12 +152,12 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
     spots.sort((p, q) => p.x - q.x || Math.random() - 0.5);
     const o: Packed = {
       x: new Float32Array(M), y: new Float32Array(M), a: new Float32Array(M),
-      s: new Float32Array(M), f: new Float32Array(M), g: new Uint16Array(M),
+      s: new Float32Array(M), g: new Uint16Array(M),
     };
     let previous = -1;
     for (let k = 0; k < M; k++) {
       const i = Math.floor((k * spots.length) / M), p = spots[i];
-      o.x[k] = p.x; o.y[k] = p.y; o.s[k] = p.s; o.g[k] = p.g; o.f[k] = p.f ?? 0;
+      o.x[k] = p.x; o.y[k] = p.y; o.s[k] = p.s; o.g[k] = p.g;
       o.a[k] = i === previous ? 0 : p.a;
       previous = i;
     }
@@ -349,8 +325,7 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
     const A = packed[i], B = packed[i + 1] ?? A;
     const arrival = clamp((now - born) / INTRO), step = Math.min(dt, 40) / 16.7, drag = 0.84 ** step;
     const speed = Math.hypot(mouse.x - mouse.px, mouse.y - mouse.py), stir = !paused && now - mouse.fresh < 120;
-    const pulse = (now - pulseAt) / (HOP * 4), beat = Math.floor(now / 90);
-    const tall = !!wire && wire.clientHeight > wire.clientWidth;
+    const beat = Math.floor(now / 90);
     let resting = true;
 
     for (let k = 0; k < M; k++) {
@@ -371,13 +346,6 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
       const n = t < 0.5 ? i : i + 1, P = t < 0.5 ? A : B;
       // Skip hidden characters, and those the real content has replaced.
       if (a < 0.02 || y < -60 || y > H + 60 || (!flying && settled[n] && now - settled[n] > 420)) continue;
-      if (!flying && scenes[n]?.kind === "path") {
-        if (!paused) {
-          const sway = Math.sin(P.f[k] * 14 - now / 700) * 4;
-          if (tall) x += sway * 0.6; else y += sway;
-        }
-        if (pulse >= 0 && pulse <= 1.05 && Math.abs(P.f[k] - pulse) < 0.045) hot[k] = 1;
-      }
       const X = x + ox[k], Y = y + oy[k];
       if (stir) {
         const dx = X - mouse.x, dy = Y - mouse.y, d = Math.hypot(dx, dy);
@@ -426,7 +394,7 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
     if (document.hidden) return;
     const dt = Math.min(200, now - last || 16), moved = scrollY - lastY, to = goal();
     const busy = Math.abs(to - cur) > 0.0005 || moved || moving || ripples.length || now - mouse.fresh < 900 ||
-      now - born < INTRO + 100 || now - pulseAt < HOP * 4 + 500 || settled.some((t) => now - t < 500);
+      now - born < INTRO + 100 || settled.some((t) => now - t < 500);
     // At rest only the rain moves, so there is no need to draw every frame.
     if (!busy && (paused || now - tick < 45)) return;
     last = now;
@@ -506,7 +474,6 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
 
   return {
     pause(value: boolean) { paused = value; },
-    pulse() { pulseAt = performance.now(); },
     /** Sets the screenshot that the characters form. */
     photo(img: HTMLImageElement, crop: [number, number, number, number]) {
       photo = { img, crop };
