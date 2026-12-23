@@ -2,13 +2,13 @@
 
 import { usePortfolioData } from "@/lib/portfolio-data";
 
-export default function Contact({ large = false }: { large?: boolean }) {
+export default function Contact() {
   const { personal, config } = usePortfolioData();
   return (
-    <footer id="contact" className={large ? "contact large" : "contact"}>
+    <footer id="contact" className="contact">
       <h2>Talk to me</h2>
-      <a className="mail" href={`mailto:${personal.email}`}>{personal.email}</a>
       <p className="reach">
+        <a href={`mailto:${personal.email}`}>{personal.email}</a>
         {personal.phone && <a href={`tel:${personal.phone.replace(/[^+\d]/g, "")}`}>{personal.phone}</a>}
         {personal.location && <span>{personal.location}</span>}
       </p>

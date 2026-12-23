@@ -139,6 +139,8 @@ export interface ConfigData {
   open_to_work: boolean;
   resume_path: string;
   resume_download_name: string;
+  /** Chrome origin trial token for the tools in src/designs/terminal2/agent.ts. */
+  webmcp_token?: string;
 }
 
 /** Text that only some designs show. From the Notion Config database. */
@@ -153,6 +155,15 @@ export interface DesignCopy {
 }
 
 export interface PortfolioData {
+  _meta: {
+    synced_at: string;
+    /** Date of the newest Notion edit, per page. Used in the sitemap. */
+    edited: Record<string, string>;
+  };
+  /** Search descriptions by page, from the Config key "meta_descriptions". */
+  descriptions: Record<string, string>;
+  /** Other profiles of the same person, from the Config key "profiles". */
+  profiles: { label: string; href: string }[];
   config: ConfigData;
   copy: DesignCopy;
   personal: PersonalData;

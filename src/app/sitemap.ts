@@ -1,15 +1,20 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL, getAllRoutes, getCanonicalRoute } from "@/lib/routes";
+import { SITE_URL, getAllRoutes, getIndexedRoute } from "@/lib/routes";
+import data from "../../public/notion-data.json";
 
 export const dynamic = "force-static";
 
+const edited: Record<string, string> = data._meta.edited;
+
+/** Only pages with their own content. Dates come from Notion, so they change only when the text does. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    { url: `${SITE_URL}/` },
-    ...getAllRoutes()
-      .filter((segments) => !["home", "help"].includes(segments[0]) && getCanonicalRoute(segments) === segments)
-      .map((segments) => ({
-        url: `${SITE_URL}/${segments.join("/")}/`,
-      })),
-  ];
+  const paths = new Set(
+    getAllRoutes()
+      .filter(([section]) => section !== "home" && section !== "help")
+      .map((route) => getIndexedRoute(route).join("/")),
+  );
+  return ["", ...paths].map((path) => ({
+    url: `${SITE_URL}/${path && `${path}/`}`,
+    lastModified: edited[path.split("/").at(-1) || "home"] || undefined,
+  }));
 }

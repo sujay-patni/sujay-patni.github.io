@@ -183,7 +183,7 @@ export function Experience({ entry }: { entry?: string }) {
 }
 
 export function About() {
-  const { personal, skills, education } = usePortfolioData();
+  const { personal, skills, education, profiles } = usePortfolioData();
   return (
     <main id="main">
       <header className="top"><CharTitle text="About" /></header>
@@ -192,6 +192,12 @@ export function About() {
         <dl className="facts">
           <div><dt>Now</dt><dd>{personal.title} at {personal.company}</dd></div>
           <div><dt>Based in</dt><dd>{personal.location}</dd></div>
+          {profiles.length > 0 && (
+            <div>
+              <dt>Research profiles</dt>
+              {profiles.map(({ label, href }) => <dd key={href}><a href={href} target="_blank" rel="me noopener">{label}</a></dd>)}
+            </div>
+          )}
         </dl>
       </section>
       <section id="skills">

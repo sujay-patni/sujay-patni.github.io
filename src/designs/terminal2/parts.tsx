@@ -57,39 +57,73 @@ export function CharTitle({ text }: { text: string }) {
   useLayoutEffect(() => {
     const el = canvas.current, root = el?.closest(".t2");
     if (!el || !root) return;
-    let gone = false;
-    const mono = face(root);
-    function draw() {
+    let gone = false, raf = 0, cw = 7, ch = 10, accent = "", bright = "";
+    let cells: { x: number; y: number; at: number; hot: number }[] = [];
+    const mono = face(root), ctx = el.getContext("2d"), still = calm();
+    const born = performance.now() + 60, any = () => fill[(Math.random() * fill.length) | 0];
+
+    function layout() {
       const w = el!.clientWidth, h = el!.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
-      const ctx = el!.getContext("2d");
       if (gone || !ctx || !w || !h) return;
+      const css = getComputedStyle(root!);
+      accent = css.getPropertyValue("--accent");
+      bright = css.getPropertyValue("--text");
       el!.width = w * dpr;
       el!.height = h * dpr;
       ctx.scale(dpr, dpr);
       // Eleven cells across each letter keeps long titles readable on phones.
       const wide = Math.min(w, h * 0.92 * text.length);
-      const cw = Math.min(7, Math.max(2.6, wide / text.length / 11)), ch = cw * 1.45;
-      ctx.fillStyle = getComputedStyle(root!).getPropertyValue("--accent");
+      cw = Math.min(7, Math.max(2.6, wide / text.length / 11));
+      ch = cw * 1.45;
       ctx.font = `700 ${cw * 1.22}px ${mono}`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      letters(text.toUpperCase(), { x: 0, y: 0, w: wide, h }, cw, ch, `800 100px ${mono}`)
-        .forEach(({ x, y }, i) => {
-          ctx.globalAlpha = 0.16;
-          ctx.fillRect(x, y, cw, ch);
-          ctx.globalAlpha = 0.92;
-          ctx.fillText(fill[i % fill.length], x + cw / 2, y + ch * 0.54);
-        });
+      // Letters arrive from left to right, each cell a little early or late.
+      cells = letters(text.toUpperCase(), { x: 0, y: 0, w: wide, h }, cw, ch, `800 100px ${mono}`)
+        .map(({ x, y }) => ({ x, y, at: (x / wide) * 320 + Math.random() * 260, hot: 0 }));
+      draw(performance.now());
       el!.parentElement!.dataset.drawn = "";
     }
+    /** Draws the title: cells still arriving, or lit by the pointer, show a changing bright character. */
+    function draw(now: number) {
+      cancelAnimationFrame(raf);
+      if (!ctx) return;
+      let busy = false;
+      ctx.clearRect(0, 0, el!.clientWidth, el!.clientHeight);
+      cells.forEach((cell, i) => {
+        const age = still ? 1e9 : now - born - cell.at, lit = age < 150 || cell.hot > 0.3;
+        if (age < 150 || cell.hot > 0.02) busy = true;
+        cell.hot *= 0.92;
+        if (age < 0) return;
+        ctx.fillStyle = lit ? bright : accent;
+        ctx.globalAlpha = 0.16;
+        ctx.fillRect(cell.x, cell.y, cw, ch);
+        ctx.globalAlpha = 0.92;
+        ctx.fillText(lit ? any() : fill[i % fill.length], cell.x + cw / 2, cell.y + ch * 0.54);
+      });
+      if (busy && !gone) raf = requestAnimationFrame(draw);
+    }
+    function touch(e: PointerEvent) {
+      if (still) return;
+      const box = el!.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top;
+      for (const cell of cells) {
+        const near = 1 - Math.hypot(cell.x - x, cell.y - y) / 56;
+        if (near > cell.hot && Math.random() < 0.6) cell.hot = near;
+      }
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(draw);
+    }
     const font = `800 40px ${mono}`;
-    if (document.fonts.check(font)) draw();
-    else void document.fonts.load(font).catch(() => {}).then(draw);
-    const resizing = new ResizeObserver(draw), recolor = new MutationObserver(draw);
+    if (document.fonts.check(font)) layout();
+    else void document.fonts.load(font).catch(() => {}).then(layout);
+    el.addEventListener("pointermove", touch);
+    const resizing = new ResizeObserver(layout), recolor = new MutationObserver(layout);
     resizing.observe(el);
     recolor.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
     return () => {
       gone = true;
+      cancelAnimationFrame(raf);
+      el.removeEventListener("pointermove", touch);
       resizing.disconnect();
       recolor.disconnect();
     };

@@ -388,7 +388,10 @@ async function main() {
     open_to_work: configMap["open_to_work"] === "true",
     resume_path: configMap["resume_path"] || "",
     resume_download_name: configMap["resume_download_name"] || "",
+    webmcp_token: configMap["webmcp_token"] || "",
   };
+  const descriptions = Object.fromEntries(toPairs(configMap["meta_descriptions"]));
+  const profiles = toPairs(configMap["profiles"]).map(([label, href]) => ({ label, href }));
   const homeMetrics = parseJsonArray(configMap["home_metrics"], "home_metrics");
   const homeCards = parseJsonArray(configMap["home_cards"], "home_cards");
 
@@ -570,12 +573,25 @@ async function main() {
     })
   );
 
+  const newest = (...groups: PageObjectResponse[][]) =>
+    groups.flat().map((page) => page.last_edited_time).sort().at(-1)?.slice(0, 10) ?? "";
+  const edited = {
+    home: newest(personalPages, configPages, experiencePages, projectPages),
+    whoami: newest(personalPages, educationPages, publicationPages),
+    experience: newest(experiencePages),
+    projects: newest(projectPages, publicationPages),
+    ...Object.fromEntries(projectPages.map((page) => [getText(page, "Slug"), newest([page])])),
+  };
+
   const output = {
     _meta: {
       synced_at: new Date().toISOString(),
       source: "notion",
+      edited,
     },
     config,
+    descriptions,
+    profiles,
     copy,
     personal,
     homeMetrics,

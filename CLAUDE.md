@@ -56,13 +56,18 @@ The sync script auto-discovers databases by title via `notion.search()`. Propert
 
 | Database | Key properties |
 |---|---|
-| Config | Key (title) + Value (text) — key/value rows. Lists use one line per item: skills (`Group: skill, skill`), neo_bio, neo_projects (`slug: note`), personal_bio, personal_bio_links (`words: address`). Plain text: experience_intro, experience_topics, contact_intro, intro (optional, Terminal 2.0) |
+| Config | Key (title) + Value (text) — key/value rows. Lists use one line per item: skills (`Group: skill, skill`), neo_bio, neo_projects (`slug: note`), personal_bio, personal_bio_links (`words: address`). Plain text: experience_intro, experience_topics, contact_intro, intro (optional, Terminal 2.0). Search and AI: meta_descriptions (`page or project slug: text`), profiles (`label: address`), webmcp_token (optional Chrome trial token) |
 | Personal | Name (title), title, tagline, email, location, linkedin, github, Resume (file), Social Card (file) |
 | Experience | Title (title=role), Company, team, Location, bullets (newline-separated text), Start/End Date, Current (checkbox), Summary, Lead (list lead paragraph), Story (narrative — paragraphs separated by blank lines), Focus (meta scope line), Illustration (select: systems/search/research/quality) |
 | Projects | Name (title), Slug, Card Summary, Features (`Name: detail` lines), Flow (lines), Captions (lines, in image order), APK Note, Doorbell Access, Summary, Description, tech (comma-separated text), publication, Start/End Date, Current (checkbox → renders "Start – Present"), Category (select: Product/Tool/Research → grouped into subsections), Rank (number — manual order within a section, lower = higher), Lead (card lead paragraph), Story (narrative — paragraphs separated by blank lines), Problem/Approach/Outcome (meta panel lines), Illustration (select: flow/biometric/app/secure/tool/sync) |
 | Skills | Not read by the site. Skills come from Config |
 | Education | Degree (title), Institution, GPA, Location, Start/End Date |
 | Publications | Title (title), Publication (=venue), Date (date), URL |
+
+### Search engines and AI assistants
+
+- Page descriptions and profile links come from the Config keys above. `getIndexedRoute()` in `src/lib/routes.ts` decides which address search engines list, for the canonical link and the sitemap.
+- `/llms.txt` and the browser tools in `src/designs/terminal2/agent.ts` (WebMCP) share their text through `src/lib/profile-text.ts`.
 
 ### GitHub Actions
 

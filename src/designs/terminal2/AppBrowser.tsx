@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { getProjectRoute } from "@/lib/routes";
 import type { ProjectItem } from "@/types/portfolio";
 import { calm } from "./letters";
@@ -13,8 +13,10 @@ let last: string | undefined;
  * The apps with a live preview. With a mouse, pointing at an app in the list shows its
  * screen. On touch screens, visitors swipe the preview or tap a name, and one card opens the app.
  */
-export default function AppBrowser({ apps, onPicture }: {
+export default function AppBrowser({ apps, onPicture, children }: {
   apps: ProjectItem[];
+  /** Shown under the list. */
+  children?: ReactNode;
   onPicture?: (img: HTMLImageElement, frame: HTMLElement) => void;
 }) {
   const [shown, setShown] = useState(() => ({ i: Math.max(0, apps.findIndex((app) => app.slug === last)), animate: false }));
@@ -63,7 +65,7 @@ export default function AppBrowser({ apps, onPicture }: {
               onFocus={() => show(i, false)}
             >
               <b data-title>{shortName(app)}</b>
-              <span>{summaryOf(app)}</span>
+              <span>{summaryOf(app)}<small>{app.tech.slice(0, 4).join(", ")}</small></span>
               <span className="open">Open {shortName(app)}</span>
             </Go>
           </li>
@@ -92,6 +94,7 @@ export default function AppBrowser({ apps, onPicture }: {
           </div>
         </Screen>
       )}
+      {children}
     </div>
   );
 }

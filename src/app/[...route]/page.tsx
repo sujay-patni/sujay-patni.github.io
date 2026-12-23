@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
 import PortfolioShell from "@/components/PortfolioShell";
-import { getAllRoutes, getCanonicalRoute } from "@/lib/routes";
-import data from "../../../public/notion-data.json";
+import { shortName } from "@/lib/project-names";
+import { SITE_URL, getAllRoutes, getCanonicalRoute, getIndexedRoute } from "@/lib/routes";
+import type { PortfolioData } from "@/types/portfolio";
+import json from "../../../public/notion-data.json";
+
+const data = json as unknown as PortfolioData;
 
 type RouteParams = {
   route: string[];
@@ -16,6 +21,26 @@ const sectionTitles: Record<string, string> = {
   whoami: "About",
   skills: "Skills",
   publications: "Publications",
+};
+
+/** Lets Google show "Projects > Name" above a result. */
+const trail = (project: PortfolioData["projects"][number]) => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Projects", item: `${SITE_URL}/projects/` },
+    { "@type": "ListItem", position: 2, name: shortName(project), item: `${SITE_URL}/projects/${project.slug}/` },
+  ],
+});
+const papers = {
+  "@context": "https://schema.org",
+  "@graph": data.publications.map(({ title, venue, url }) => ({
+    "@type": "ScholarlyArticle",
+    headline: title,
+    url,
+    isPartOf: { "@type": "Periodical", name: venue },
+    author: { "@id": `${SITE_URL}/#person` },
+  })),
 };
 
 export const dynamicParams = false;
@@ -39,7 +64,7 @@ export async function generateMetadata({
   const label = project?.name ??
     (experience ? `${experience.role} at ${experience.company}` : sectionTitles[section]);
   const title = `${label} | ${data.personal.name}`;
-  const description = project?.summary || experience?.summary ||
+  const description = (!experience && data.descriptions[project?.slug ?? section]) || project?.summary || experience?.summary ||
     `${label} from the engineering portfolio of ${data.personal.name}.`;
   const url = `/${route.join("/")}/`;
   const image = project
@@ -49,8 +74,9 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: { canonical: url },
-    openGraph: { type: "website", url, title, description, images: [image] },
+    alternates: { canonical: `/${getIndexedRoute(route).join("/")}/` },
+    ...(section === "help" && { robots: { index: false } }),
+    openGraph: { type: "website", siteName: data.personal.name, url, title, description, images: [image] },
     twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
@@ -58,5 +84,12 @@ export async function generateMetadata({
 export default async function RoutePage({ params }: { params: Promise<RouteParams> }) {
   const [section, entry] = getCanonicalRoute((await params).route);
   const initialPage = section === "home" || section === "experience" || section === "projects" ? section : undefined;
-  return <PortfolioShell initialPage={initialPage} initialDetail={entry} />;
+  const project = section === "projects" && data.projects.find(({ slug }) => slug === entry);
+  return (
+    <>
+      {project && <JsonLd data={trail(project)} />}
+      {section === "whoami" && <JsonLd data={papers} />}
+      <PortfolioShell initialPage={initialPage} initialDetail={entry} />
+    </>
+  );
 }

@@ -6,7 +6,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Signature from "@/components/Signature";
 import { usePortfolioData } from "@/lib/portfolio-data";
 import { getCanonicalRoute, getProjectSlug } from "@/lib/routes";
+import { useAgentTools } from "./agent";
 import Contact from "./Contact";
+import { decodeHeadings } from "./decode";
 import Dock, { COMMANDS } from "./Dock";
 import Home from "./Home";
 import { arrived } from "./navigate";
@@ -43,6 +45,7 @@ export default function Terminal2() {
   const [page = "home", detail] = getCanonicalRoute(pathname.split("/").filter(Boolean));
   const { personal, config } = usePortfolioData();
   const root = useRef<HTMLDivElement>(null);
+  useAgentTools();
   const [menu, setMenu] = useState(false);
   const [paused, setPaused] = useState(stayPaused);
   // The home page opens with the name in large letters, so the bar shows it only after those scroll away.
@@ -62,6 +65,7 @@ export default function Terminal2() {
     // Only when the page changes: opening a role must not move the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screen]);
+  useEffect(() => (root.current && !stayPaused ? decodeHeadings(root.current) : undefined), [screen]);
   useEffect(() => {
     const title = page === "home" && root.current?.querySelector(".hero h1");
     if (!title) return;

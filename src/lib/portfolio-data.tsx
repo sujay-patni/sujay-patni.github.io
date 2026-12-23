@@ -5,6 +5,9 @@ import notionData from "../../public/notion-data.json";
 import type { PortfolioData } from "@/types/portfolio";
 
 const emptyData: PortfolioData = {
+  _meta: { synced_at: "", edited: {} },
+  descriptions: {},
+  profiles: [],
   config: {
     active_design: "terminal",
     currently_doing: "",

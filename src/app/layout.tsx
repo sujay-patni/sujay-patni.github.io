@@ -4,6 +4,7 @@ import notionData from "../../public/notion-data.json";
 import type { PortfolioData } from "@/types/portfolio";
 import { SITE_URL } from "@/lib/routes";
 import { bootScript, themeUrl } from "@/lib/design";
+import JsonLd from "@/components/JsonLd";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -27,7 +28,7 @@ const metadataSkills = portfolioData.skills
   .slice(0, 5);
 
 const siteTitle = [metadataName, metadataTitle].filter(Boolean).join(" - ");
-const siteDescription = [
+const siteDescription = portfolioData.descriptions.home || [
   "Personal portfolio of ",
   metadataName,
   metadataTitle ? `, ${metadataTitle}` : "",
@@ -45,7 +46,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: "/",
-    siteName: siteTitle,
+    siteName: metadataName,
     title: siteTitle,
     description: siteDescription,
     images: ["/og.png"],
@@ -65,10 +66,15 @@ const personJsonLd = {
   "@id": `${SITE_URL}/#person`,
   name: metadataName,
   jobTitle: metadataTitle,
-  url: SITE_URL,
+  description: siteDescription,
+  url: `${SITE_URL}/`,
   email: portfolioData.personal.email ? `mailto:${portfolioData.personal.email}` : undefined,
   worksFor: metadataCompany ? { "@type": "Organization", name: metadataCompany } : undefined,
-  sameAs: [portfolioData.personal.github, portfolioData.personal.linkedin].filter(Boolean),
+  sameAs: [
+    portfolioData.personal.github,
+    portfolioData.personal.linkedin,
+    ...portfolioData.profiles.map(({ href }) => href),
+  ].filter(Boolean),
   alumniOf: portfolioData.education.map((edu) => ({
     "@type": "EducationalOrganization",
     name: edu.institution,
@@ -89,13 +95,9 @@ export default function RootLayout({
     >
       <body className="h-full flex flex-col overflow-hidden">
         <link rel="preconnect" href={new URL(themeUrl).origin} crossOrigin="anonymous" />
+        {portfolioData.config.webmcp_token && <meta httpEquiv="origin-trial" content={portfolioData.config.webmcp_token} />}
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
-          }}
-        />
+        <JsonLd data={personJsonLd} />
         {children}
       </body>
     </html>

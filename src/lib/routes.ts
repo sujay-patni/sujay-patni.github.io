@@ -35,6 +35,15 @@ export function getCanonicalRoute(route: string[]): string[] {
   return route;
 }
 
+/** The page that search engines should list for a route. Skills, education and
+ *  publications are parts of About, and a role is part of Experience. */
+export function getIndexedRoute(route: string[]): string[] {
+  const [section, ...rest] = getCanonicalRoute(route);
+  if (["skills", "education", "publications"].includes(section)) return ["whoami"];
+  if (section === "timeline" || section === "experience") return ["experience"];
+  return [section, ...rest];
+}
+
 export function getProjectRoute(slug?: string): string {
   return slug ? `/projects/${slug}/` : "/projects/";
 }

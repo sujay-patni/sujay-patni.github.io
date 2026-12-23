@@ -22,7 +22,7 @@ interface Packed {
   g: Uint16Array;
 }
 interface Scene {
-  kind: "name" | "shot" | "work" | "year" | "mail";
+  kind: "name" | "shot" | "work" | "year";
   /** Element whose centre marks where the scene is settled. */
   at?: HTMLElement;
   /** Real content that takes over once the characters arrive. */
@@ -38,7 +38,6 @@ export interface StreamParts {
   rope?: HTMLElement | null;
   jobs?: HTMLElement | null;
   days?: HTMLElement | null;
-  mail?: HTMLElement | null;
   /** Selector for text that characters must stay dim behind. */
   quiet: string;
   intro: boolean;
@@ -47,7 +46,7 @@ export interface StreamParts {
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
-  const { root, lines, say, screen, rope, jobs, days, mail } = parts;
+  const { root, lines, say, screen, rope, jobs, days } = parts;
   const ctx = canvas.getContext("2d", { alpha: false })!;
   const mono = face(root);
   const chars = [...new Set(RAIN + parts.fill + "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·" + SHADES)];
@@ -88,7 +87,7 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
         const longest = Math.max(...lines.map((l) => l.length));
         const top = 60 + ch * 3, bottom = text.y - ch * 2;
         const lh = Math.min((bottom - top - gap * (n - 1)) / n, (pageW - pad * 2) / (longest * (pageW > 820 ? 0.72 : 0.56)));
-        const w = Math.min(pageW - pad * 2, lh * longest * 0.94);
+        const w = Math.min(pageW - pad * 2, lh * longest * 1.15);
         const y0 = Math.max(top, bottom - lh * n - gap * (n - 1));
         return spell(lines.flatMap((line, i) =>
           letters(line, { x: pad, y: y0 + i * (lh + gap), w: (w * line.length) / longest, h: lh }, cw, ch, `800 100px ${mono}`)));
@@ -133,15 +132,6 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
           a: Number((d as HTMLElement).style.opacity) || 1, s, g: index.get(d.textContent ?? "") ?? 0,
         };
       });
-    },
-  });
-  if (mail) scenes.push({
-    kind: "mail", at: mail, real: mail,
-    make() {
-      const r = place(mail), css = getComputedStyle(mail), pad = parseFloat(css.paddingLeft), size = parseFloat(css.fontSize);
-      const sx = Math.max(2.4, size / 11);
-      const box = { x: r.x + pad, y: r.y + r.h / 2 - size * 0.42, w: r.w - pad * 2, h: size * 0.95 };
-      return spell(letters(mail.textContent ?? "", box, sx, sx * 1.4, `600 100px ${mono}`), (sx / cw) * 1.15);
     },
   });
 
@@ -445,7 +435,7 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
   const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
     window.clearTimeout(waits.get(e.target));
     if (e.isIntersecting) waits.set(e.target, window.setTimeout(() => reveal(scenes.findIndex((s) => s.real === e.target)), 1400));
-  }), { threshold: 0.7 });
+  }), { threshold: 0.12 });
   const resized = new ResizeObserver(() => layout());
   const recolored = new MutationObserver(() => layout(true));
 

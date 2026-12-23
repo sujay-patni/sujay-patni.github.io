@@ -9,7 +9,7 @@ import { byRank, Go, shortCompany, stackWords, topCrop } from "./parts";
 import { createStream, type Stream } from "./stream";
 
 const SEEN = "terminal2-intro-seen";
-const QUIET = ".say, h2, .names, .work li a, figcaption, .jobs li, .past, .note, .contact .reach, .contact .row";
+const QUIET = ".say > *, h2, .names, .work li a, figcaption, .jobs li, .past, .note, .contact .reach, .contact .row";
 const days = github.weeks.flat();
 const mark = (n: number) => (n ? Math.min(n, 35).toString(36).toUpperCase() : "·");
 const longDate = (date: string) =>
@@ -52,7 +52,7 @@ function Year() {
         onPointerLeave={() => setDay(null)}
       >
         {days.map(({ date, count }, i) => (
-          <i key={date} data-i={i} style={{ opacity: count ? Math.min(1, 0.38 + count / 32) : 0.3 }}>{mark(count)}</i>
+          <i key={date} data-i={i} style={{ opacity: count ? Math.min(1, 0.38 + count / 32) : 0.3, animationDelay: `${Math.floor(i / 7) * 22}ms` }}>{mark(count)}</i>
         ))}
       </div>
       <p className="note">
@@ -87,7 +87,7 @@ export default function Home({ paused }: { paused: boolean }) {
       root, fill,
       lines: personal.name.toUpperCase().split(" "),
       say: find(".say")!, screen: find(".phone"), rope: find(".rope"),
-      jobs: find(".jobs"), days: find(".year"), mail: find(".mail"),
+      jobs: find(".jobs"), days: find(".year"),
       quiet: QUIET,
       intro: firstVisit(),
     });
@@ -108,8 +108,10 @@ export default function Home({ paused }: { paused: boolean }) {
         <div className="hero">
           <h1>{personal.name}</h1>
           <div className="say">
-            <p>{intro}</p>
-            <p>{personal.title} at {personal.company}, {personal.location.split(",")[0]}</p>
+            <div>
+              <p>{intro}</p>
+              <p>{personal.title} at {personal.company}, {personal.location.split(",")[0]}</p>
+            </div>
             <div className="row">
               <Go className="act main" href="#projects">See projects</Go>
               {config.resume_path && <a className="act" href={config.resume_path} target="_blank" rel="noopener">View resume</a>}
@@ -125,8 +127,9 @@ export default function Home({ paused }: { paused: boolean }) {
               picture.current = [img, topCrop(img, frame.clientWidth, frame.clientHeight)];
               stream.current?.photo(...picture.current);
             }}
-          />
-          <p className="more"><Go className="act" href="/projects/">All projects and research</Go></p>
+          >
+            <p className="more"><Go className="act" href="/projects/">All projects and research</Go></p>
+          </AppBrowser>
         </section>
 
         <section id="experience">
@@ -149,7 +152,7 @@ export default function Home({ paused }: { paused: boolean }) {
 
         <Year />
       </main>
-      <Contact large />
+      <Contact />
     </>
   );
 }
