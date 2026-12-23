@@ -21,6 +21,7 @@
     "react-dom": "19.2.4"
   },
   "devDependencies": {
+    "@fontsource/martian-mono": "^5.3.1",
     "@notionhq/client": "^5.17.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",

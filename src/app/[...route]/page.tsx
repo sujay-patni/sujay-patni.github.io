@@ -42,13 +42,16 @@ export async function generateMetadata({
   const description = project?.summary || experience?.summary ||
     `${label} from the engineering portfolio of ${data.personal.name}.`;
   const url = `/${route.join("/")}/`;
+  const image = project
+    ? { url: `/og/${project.slug}.png`, width: 1200, height: 630, alt: `${label}. ${description}` }
+    : "/og.png";
 
   return {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { type: "website", url, title, description, images: ["/og.png"] },
-    twitter: { card: "summary_large_image", title, description, images: ["/og.png"] },
+    openGraph: { type: "website", url, title, description, images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 

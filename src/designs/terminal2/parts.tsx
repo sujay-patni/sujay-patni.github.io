@@ -8,6 +8,8 @@ import { calm, face, letters, spelling } from "./letters";
 import { plainClick, useGo } from "./navigate";
 import { luminance } from "./stream";
 
+export { shortName, summaryOf } from "@/lib/project-names";
+
 export type Picture = Extract<ContentBlock, { type: "image" }>;
 
 /**
@@ -30,12 +32,7 @@ export function Go({ href, onClick, ...rest }: ComponentProps<typeof Link> & { h
   );
 }
 
-/** An app is known by the first word of its name. Tools keep their full name. */
-export function shortName(project: ProjectItem) {
-  return project.category === "product" ? project.name.split(/[\s—(]/)[0] : project.name;
-}
 export const shortCompany = (company: string) => company.split(" (")[0];
-export const summaryOf = (p: ProjectItem) => p.cardSummary || p.summary || p.description;
 export const byRank = (projects: ProjectItem[]) => [...projects].sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99));
 export const pictures = (project?: ProjectItem) =>
   (project?.content?.filter((block) => block.type === "image") ?? []) as Picture[];
