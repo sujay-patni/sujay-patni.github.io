@@ -95,7 +95,7 @@ export function Project({ slug }: { slug: string }) {
 
       <section className="split">
         <div className="prose">
-          <h2>Why I built it</h2>
+          <h2>Overview</h2>
           {opening !== summary && <p>{opening}</p>}
           {project.expanded?.map((text) => <p key={text}>{text}</p>)}
         </div>
@@ -116,7 +116,7 @@ export function Project({ slug }: { slug: string }) {
       )}
       {!!project.features?.length && (
         <section>
-          <h2>What it does</h2>
+          <h2>Features</h2>
           <dl className="features">{project.features.map((f) => <div key={f.name}><dt>{f.name}</dt><dd>{f.detail}</dd></div>)}</dl>
         </section>
       )}
