@@ -13,7 +13,7 @@ export const COMMANDS: [string, string][] = [
   ["projects", "See every project. Add a name to open one"],
   ["experience", "See every role. Add a number to open one"],
   ["about", "Read my story, skills and education"],
-  ["resume", "Read or download my resume"],
+  ["resume", "Open the PDF"],
   ["contact", "Go to my email and links"],
   ["theme", `Change the colors: ${THEMES.map((t) => t.id).join(", ")}`],
   ["design", "Switch to another design"],
@@ -21,14 +21,14 @@ export const COMMANDS: [string, string][] = [
 ];
 const PATHS: Record<string, string> = {
   home: "/", cd: "/", experience: "/experience/", exp: "/experience/", timeline: "/experience/",
-  resume: "/resume/", about: "/whoami/", whoami: "/whoami/", skills: "/skills/", sk: "/skills/",
+  about: "/whoami/", whoami: "/whoami/", skills: "/skills/", sk: "/skills/",
   education: "/education/", edu: "/education/", publications: "/publications/", pubs: "/publications/", pub: "/publications/",
   help: "/help/", contact: "#contact",
 };
 
 /** The working command line along the bottom of the page. */
 export default function Dock({ children }: { children: React.ReactNode }) {
-  const { projects, experience } = usePortfolioData();
+  const { projects, config, experience } = usePortfolioData();
   const go = useGo();
   const input = useRef<HTMLInputElement>(null);
   const [reply, setReply] = useState("");
@@ -56,6 +56,11 @@ export default function Dock({ children }: { children: React.ReactNode }) {
       if (found) setPalette(found.id);
       return setReply(found ? `Colors set to ${found.id}.` : `Type theme and one of these: ${THEMES.map((t) => t.id).join(", ")}`);
     }
+    if (name === "resume") {
+      if (config.resume_path) window.open(config.resume_path, "_blank", "noopener");
+      else setReply("The resume isn’t available right now.");
+      return;
+    }
     const app = (text: string) => projects.find((p) => p.slug === text || shortName(p).toLowerCase() === text);
     if (["projects", "project", "proj", "pj", "open"].includes(name)) {
       const found = arg ? app(arg) : undefined;
@@ -75,7 +80,10 @@ export default function Dock({ children }: { children: React.ReactNode }) {
   }
 
   // Shared links such as /?run=projects work in every terminal design.
-  const start = useEffectEvent(run);
+  const start = useEffectEvent((command: string) => {
+    if (command === "resume" && config.resume_path) window.location.replace(config.resume_path);
+    else run(command);
+  });
   useEffect(() => {
     const command = new URLSearchParams(window.location.search).get("run")?.trim();
     if (!command) return;

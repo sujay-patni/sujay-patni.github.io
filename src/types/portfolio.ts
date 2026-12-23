@@ -137,8 +137,6 @@ export interface ConfigData {
   open_to_work: boolean;
   resume_path: string;
   resume_download_name: string;
-  /** The pages of the resume as images, made by the sync. */
-  resume_pages?: { src: string; width: number; height: number }[];
 }
 
 /** Text that only some designs show. From the Notion Config database. */

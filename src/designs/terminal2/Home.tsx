@@ -112,7 +112,7 @@ export default function Home({ paused }: { paused: boolean }) {
             <p>{personal.title} at {personal.company}, {personal.location.split(",")[0]}</p>
             <div className="row">
               <Go className="act main" href="#projects">See projects</Go>
-              {config.resume_path && <Go className="act" href="/resume/">View resume</Go>}
+              {config.resume_path && <a className="act" href={config.resume_path} target="_blank" rel="noopener">View resume</a>}
             </div>
           </div>
         </div>

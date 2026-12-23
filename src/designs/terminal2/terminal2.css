@@ -216,12 +216,6 @@ html[data-design="terminal2"]::view-transition-new(root) {
   .shots img { width: auto; max-width: none; height: clamp(400px, 66vh, 620px); border-radius: 22px; background: var(--surface); }
   .shots [data-first] { view-transition-name: t2-shot; }
 
-  .sheet { max-width: 1000px; margin: 32px auto 0; overflow-x: auto; cursor: zoom-in; }
-  .sheet[data-zoom] { max-width: none; cursor: zoom-out; }
-  .sheet img { width: 100%; max-width: none; height: auto; }
-  .sheet img + img { margin-top: 12px; }
-  .sheet[data-zoom] img { width: max(230%, 900px); }
-
   .split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 40px clamp(40px, 8vw, 120px); align-items: start; }
   .prose { max-width: 68ch; }
   .prose p { margin-top: 18px; }

@@ -10,7 +10,7 @@ import Contact from "./Contact";
 import Dock, { COMMANDS } from "./Dock";
 import Home from "./Home";
 import { arrived } from "./navigate";
-import { About, Experience, Help, Project, Projects, Resume } from "./pages";
+import { About, Experience, Help, Project, Projects } from "./pages";
 import { restorePalette } from "./palette";
 import { Go } from "./parts";
 import "./terminal2.css";
@@ -34,7 +34,6 @@ function Page({ page, detail, paused }: { page: string; detail?: string; paused:
   if (page === "home") return <Home paused={paused} />;
   if (page === "projects") return detail ? <Project slug={getProjectSlug(detail) ?? detail} /> : <Projects />;
   if (page === "experience" || page === "timeline") return <Experience entry={detail} />;
-  if (page === "resume") return <Resume />;
   if (page === "help") return <Help commands={COMMANDS} />;
   return <About />;
 }
@@ -109,7 +108,7 @@ export default function Terminal2() {
           {TABS.map(({ href, label, pages }) => (
             <Go key={href} href={href} aria-current={pages.includes(page) ? "page" : undefined}>{label}</Go>
           ))}
-          {config.resume_path && <Go href="/resume/" aria-current={page === "resume" ? "page" : undefined}>Resume</Go>}
+          {config.resume_path && <a href={config.resume_path} target="_blank" rel="noopener">Resume</a>}
           <Go href="#contact">Contact</Go>
           {pause}
         </nav>

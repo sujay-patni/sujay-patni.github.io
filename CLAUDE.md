@@ -35,8 +35,6 @@ Notion databases
   → all output components + HiddenA11yContent
 ```
 
-The sync also saves each page of the resume PDF as an image (`config.resume_pages`) for `/resume/`, because many phones download a PDF instead of showing it.
-
 `src/lib/project-catalog.ts` holds only project files, image sizes and page order. The sync matches each entry to a Notion row by `Slug` and stops if one is missing. Projects without a catalog entry are left out.
 
 ### Design system

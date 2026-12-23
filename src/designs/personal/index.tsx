@@ -88,16 +88,6 @@ function Bio() {
   );
 }
 
-function Resume() {
-  const { config } = usePortfolioData();
-  return (
-    <section className="folio-section">
-      <h2>Résumé</h2>
-      <p><a href={config.resume_path}>Open the PDF ↗</a></p>
-    </section>
-  );
-}
-
 function Content({ page, detail }: { page: string; detail?: string }) {
   switch (page) {
     case "projects":
@@ -128,8 +118,6 @@ function Content({ page, detail }: { page: string; detail?: string }) {
       return <Skills />;
     case "whoami":
       return <Bio />;
-    case "resume":
-      return <Resume />;
     case "help":
       return <p>Use the links above to explore my work, or email me below.</p>;
     default:

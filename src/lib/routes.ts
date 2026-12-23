@@ -2,8 +2,8 @@ import portfolioData from "../../public/notion-data.json";
 
 export const SITE_URL = "https://sujay-patni.github.io";
 
-// `contact` is intentionally omitted: it is not a standalone page. In the older
-// designs, `resume` also appends its output at the end of the terminal.
+// `resume` and `contact` are intentionally omitted: they are not standalone
+// pages — they append their output at the end of the terminal when invoked.
 export const STATIC_COMMAND_ROUTES = [
   "home",
   "experience",
@@ -14,7 +14,6 @@ export const STATIC_COMMAND_ROUTES = [
   "whoami",
   "skills",
   "publications",
-  "resume",
 ];
 
 const LEGACY_PROJECT_ROUTES = [

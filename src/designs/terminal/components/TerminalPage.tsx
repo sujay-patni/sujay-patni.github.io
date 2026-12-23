@@ -140,7 +140,7 @@ function pathnameToCommand(pathname: string): string {
   if (page === "projects" || page === "experience") {
     return detail ? `${page} ${detail}` : page;
   }
-  if (ROUTED_COMMANDS.has(page) || page === "resume") return page;
+  if (ROUTED_COMMANDS.has(page)) return page;
 
   return "home";
 }

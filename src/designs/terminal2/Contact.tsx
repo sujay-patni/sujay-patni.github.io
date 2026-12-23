@@ -1,7 +1,6 @@
 "use client";
 
 import { usePortfolioData } from "@/lib/portfolio-data";
-import { Go } from "./parts";
 
 export default function Contact({ large = false }: { large?: boolean }) {
   const { personal, config } = usePortfolioData();
@@ -14,7 +13,7 @@ export default function Contact({ large = false }: { large?: boolean }) {
         {personal.location && <span>{personal.location}</span>}
       </p>
       <div className="row">
-        {config.resume_path && <Go className="act main" href="/resume/">View resume</Go>}
+        {config.resume_path && <a className="act main" href={config.resume_path} target="_blank" rel="noopener">View resume</a>}
         {config.resume_path && <a className="act" href={config.resume_path} download={config.resume_download_name || true}>Download resume</a>}
         <a className="act" href={personal.github}>GitHub</a>
         <a className="act" href={personal.linkedin}>LinkedIn</a>
