@@ -50,7 +50,7 @@ function Road() {
   const stops: Stop[] = [];
   for (const study of [...education].reverse()) {
     const [from, to] = ends(study.period);
-    stops.push({ place: city(study.location), from: from.split(" ").pop() ?? from, to: to?.split(" ").pop(), where: study.institution, what: study.degree, note: study.score, href: "/education/" });
+    stops.push({ place: city(study.location), from, to, where: study.institution, what: study.degree, note: study.score, href: "/education/" });
   }
   for (let i = experience.length - 1; i >= 0; i--) {
     const job = experience[i], where = shortCompany(job.company), [from, to = from] = ends(job.period);
