@@ -93,9 +93,8 @@ export default function Home({ paused }: { paused: boolean }) {
         {/* The name is drawn by the characters behind the page, in the space this heading keeps. */}
         <div className="hero">
           <h1><Signature>{personal.name}</Signature></h1>
-          <div className="say">
-            <p>{personal.title} at {personal.company}, {personal.location.split(",")[0]}</p>
-          </div>
+          {/* Empty: the falling characters place the name right above it. */}
+          <div className="say" />
         </div>
 
         <AboutMe />
