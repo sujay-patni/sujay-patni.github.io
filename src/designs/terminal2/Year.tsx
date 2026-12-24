@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import github from "../../../public/github-data.json";
 
 const days = github.weeks.flat();
@@ -11,6 +11,19 @@ const longDate = (date: string) =>
 /** A year of GitHub activity, one character per day. */
 export default function Year() {
   const [day, setDay] = useState<number | null>(null);
+  const grid = useRef<HTMLDivElement>(null);
+  // One pass of light runs over the days when they first come into view.
+  useEffect(() => {
+    const el = grid.current;
+    if (!el) return;
+    const watching = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      el.dataset.shown = "";
+      watching.disconnect();
+    }, { threshold: 0.5 });
+    watching.observe(el);
+    return () => watching.disconnect();
+  }, []);
   return (
     <section id="year">
       <h2 className="tally">
@@ -18,6 +31,7 @@ export default function Year() {
       </h2>
       <p className="past">{github.totalContributions.toLocaleString("en-US")} in the past year</p>
       <div
+        ref={grid}
         className="year"
         role="img"
         aria-label={`Daily GitHub contributions from ${longDate(days[0].date)} to ${longDate(days[days.length - 1].date)}`}
@@ -28,7 +42,7 @@ export default function Year() {
         onPointerLeave={() => setDay(null)}
       >
         {days.map(({ date, count }, i) => (
-          <i key={date} data-i={i} style={{ opacity: count ? Math.min(1, 0.38 + count / 32) : 0.3 }}>{mark(count)}</i>
+          <i key={date} data-i={i} style={{ opacity: count ? Math.min(1, 0.38 + count / 32) : 0.3, animationDelay: `${Math.floor(i / 7) * 22}ms` }}>{mark(count)}</i>
         ))}
       </div>
       <p className="note">

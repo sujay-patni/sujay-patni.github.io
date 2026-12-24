@@ -6,7 +6,6 @@ import { usePortfolioData } from "@/lib/portfolio-data";
 import { getProjectRoute } from "@/lib/routes";
 import AppBrowser from "./AppBrowser";
 import RequestDemo from "./RequestDemo";
-import Year from "./Year";
 import { byRank, CharTitle, Clip, Go, pictures, resized, shortCompany, shortName, summaryOf } from "./parts";
 
 function Papers() {
@@ -214,7 +213,6 @@ export function About() {
         </ul>
       </section>
       <section id="publications"><h2>Research</h2><Papers /></section>
-      <Year />
     </main>
   );
 }

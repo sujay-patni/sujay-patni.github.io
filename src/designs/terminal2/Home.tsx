@@ -10,6 +10,7 @@ import Contact from "./Contact";
 import LiveStrip from "./LiveStrip";
 import { byRank, Go, shortCompany, stackWords } from "./parts";
 import { createStream, type Stream } from "./stream";
+import Year from "./Year";
 
 const SEEN = "terminal2-intro-seen";
 
@@ -31,38 +32,72 @@ function useBio() {
   return { greeting, first, others: others.join(" ") };
 }
 
+// Where each of the numbers from Notion leads.
+const PAGES: [RegExp, string][] = [[/year/, "/experience/"], [/project/, "/projects/"], [/paper/, "/publications/"], [/skill/, "/skills/"]];
+
 function AboutMe() {
-  const { config, education, publications } = usePortfolioData();
+  const { config, homeMetrics } = usePortfolioData();
   const { greeting, first, others } = useBio();
-  const [study] = education;
   return (
     <section id="about">
-      <h2>{greeting}</h2>
-      <p className="lead">{first || config.intro}</p>
-      <dl className="facets">
-        {others && <div><dt>At work</dt><dd>{others}</dd></div>}
-        {publications.length > 0 && (
-          <div>
-            <dt>Research</dt>
-            {publications.map((paper) => (
-              <dd key={paper.title}>
-                {paper.url ? <a href={paper.url} target="_blank" rel="noopener">{paper.title}</a> : paper.title}
-                <small>{paper.date}</small>
-              </dd>
-            ))}
-          </div>
-        )}
-        {study && <div><dt>Studied</dt><dd>{study.degree}<small>{study.institution}</small><small>{study.period}</small></dd></div>}
-        {config.currently_doing && <div><dt>Right now</dt><dd>{config.currently_doing}</dd></div>}
-      </dl>
-      <p className="more"><Go className="act" href="/whoami/">More about me</Go></p>
+      <div className="words">
+        <h2>{greeting}</h2>
+        <p className="lead">{first || config.intro}</p>
+        {others && <p className="rest">{others}</p>}
+        {config.currently_doing && <p className="rest">{config.currently_doing}</p>}
+        <Go className="on" href="/whoami/">More about me</Go>
+      </div>
+      <ul className="numbers">
+        {homeMetrics.map(({ value, label }) => {
+          const [number, ...unit] = value.split(" ");
+          const body = <><b>{number}</b> <span>{unit.join(" ")}</span> <small>{label}</small></>;
+          const page = PAGES.find(([word]) => word.test(value))?.[1];
+          return <li key={value}>{page ? <Go href={page}>{body}</Go> : body}</li>;
+        })}
+      </ul>
+    </section>
+  );
+}
+
+const city = (location: string) => location.split(",")[0];
+const ends = (period: string) => period.split(/\s+–\s+/);
+
+/** From university to the current job, oldest first. Roles in a row at one company are one stop. */
+function Road() {
+  const { education, experience } = usePortfolioData();
+  const [study] = education;
+  const stops = study ? [{ place: city(study.location), from: ends(study.period)[0], to: ends(study.period)[1], where: study.institution, what: study.degree, href: "/education/" }] : [];
+  for (let i = experience.length - 1; i >= 0; i--) {
+    const job = experience[i], where = shortCompany(job.company), [from, to = from] = ends(job.period);
+    const before = stops[stops.length - 1], href = `/experience/${i + 1}/`;
+    if (before?.where === where) Object.assign(before, { to, href, what: `${before.what.split(" to ")[0]} to ${job.role}` });
+    else stops.push({ place: city(job.location), from, to, where, what: job.role, href });
+  }
+  return (
+    <section id="experience">
+      <div className="head">
+        <h2>The road here</h2>
+        <Go className="on" href="/experience/">All my work</Go>
+      </div>
+      <ol className="road">
+        {stops.map(({ place, from, to, where, what, href }) => (
+          <li key={where}>
+            <Go href={href}>
+              <time>{from} – {to}</time>
+              <b>{place}</b>
+              <span>{where}</span>
+              <span>{what}</span>
+            </Go>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
 
 export default function Home({ paused }: { paused: boolean }) {
   const data = usePortfolioData();
-  const { personal, projects, experience, config } = data;
+  const { personal, projects, config } = data;
   const [apps] = useState(() => byRank(projects).filter((p) => p.category === "product"));
   const canvas = useRef<HTMLCanvasElement>(null);
   const stream = useRef<Stream | null>(null);
@@ -107,19 +142,8 @@ export default function Home({ paused }: { paused: boolean }) {
 
         <AboutMe />
 
-        <section id="experience">
-          <h2>Where I’ve worked</h2>
-          <ol className="jobs">
-            {experience.map((job, i) => (
-              <li key={job.period}>
-                <Go href={`/experience/${i + 1}/`}>
-                  <span><b>{job.role}</b> {shortCompany(job.company)}</span>
-                  <time>{job.period}</time>
-                </Go>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <Year />
+        <Road />
 
         <section id="projects">
           <h2>Apps I built and use</h2>

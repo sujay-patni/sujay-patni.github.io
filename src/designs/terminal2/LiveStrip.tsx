@@ -33,7 +33,7 @@ export default function LiveStrip() {
       <p><small>Now in {personal.location.split(",")[0]}</small><b><time>{now}</time></b></p>
       <p>
         <small>GitHub, past year</small>
-        <Go href="/whoami/#year">{github.totalContributions.toLocaleString("en-US")} contributions</Go>
+        <Go href="#year">{github.totalContributions.toLocaleString("en-US")} contributions</Go>
       </p>
       <div role="group" aria-label="Colors">
         <small aria-hidden="true">Pick a color</small>
