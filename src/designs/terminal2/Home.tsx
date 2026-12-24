@@ -10,7 +10,7 @@ import { byRank, Go, shortCompany, stackWords, topCrop } from "./parts";
 import { createStream, type Stream } from "./stream";
 
 const SEEN = "terminal2-intro-seen";
-const QUIET = ".say > *, h2, .names, .work li a, figcaption, .jobs li, .past, .note, .contact .reach, .contact .row";
+const QUIET = ".say > *, h2, .names, .work li a, .jobs li, .past, .note, .contact .reach, .contact .row";
 const days = github.weeks.flat();
 const mark = (n: number) => (n ? Math.min(n, 35).toString(36).toUpperCase() : "·");
 const longDate = (date: string) =>
