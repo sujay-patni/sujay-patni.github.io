@@ -389,6 +389,7 @@ async function main() {
     resume_path: configMap["resume_path"] || "",
     resume_download_name: configMap["resume_download_name"] || "",
     webmcp_token: configMap["webmcp_token"] || "",
+    born: configMap["born"] || "",
   };
   const descriptions = Object.fromEntries(toPairs(configMap["meta_descriptions"]));
   const profiles = toPairs(configMap["profiles"]).map(([label, href]) => ({ label, href }));

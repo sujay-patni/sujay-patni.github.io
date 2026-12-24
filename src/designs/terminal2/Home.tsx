@@ -62,11 +62,17 @@ function AboutMe() {
 const city = (location: string) => location.split(",")[0];
 const ends = (period: string) => period.split(/\s+–\s+/);
 
-/** From university to the current job, oldest first. Roles in a row at one company are one stop. */
+/** From birth through school and university to the current job, oldest first. Roles in a row at one company are one stop. */
 function Road() {
-  const { education, experience } = usePortfolioData();
-  const [study] = education;
-  const stops = study ? [{ place: city(study.location), from: ends(study.period)[0], to: ends(study.period)[1], where: study.institution, what: study.degree, href: "/education/" }] : [];
+  const { education, experience, config } = usePortfolioData();
+  type Stop = { place: string; from: string; to?: string; where: string; what: string; note?: string; href: string };
+  const stops: Stop[] = [];
+  const [birthplace, birthday] = (config.born ?? "").split(/:\s*/);
+  if (birthplace && birthday) stops.push({ place: birthplace, from: birthday, where: "Born", what: "", href: "/whoami/" });
+  for (const study of [...education].reverse()) {
+    const [from, to] = ends(study.period);
+    stops.push({ place: city(study.location), from: from.split(" ").pop() ?? from, to: to?.split(" ").pop(), where: study.institution, what: study.degree, note: study.score, href: "/education/" });
+  }
   for (let i = experience.length - 1; i >= 0; i--) {
     const job = experience[i], where = shortCompany(job.company), [from, to = from] = ends(job.period);
     const before = stops[stops.length - 1], href = `/experience/${i + 1}/`;
@@ -80,13 +86,14 @@ function Road() {
         <Go className="on" href="/experience/">All my work</Go>
       </div>
       <ol className="road">
-        {stops.map(({ place, from, to, where, what, href }) => (
+        {stops.map(({ place, from, to, where, what, note, href }) => (
           <li key={where}>
             <Go href={href}>
-              <time>{from} – {to}</time>
+              <time>{to ? `${from} – ${to}` : from}</time>
               <b>{place}</b>
               <span>{where}</span>
-              <span>{what}</span>
+              {what && <span>{what}</span>}
+              {note && <span>{note}</span>}
             </Go>
           </li>
         ))}
