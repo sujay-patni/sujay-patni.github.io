@@ -402,6 +402,7 @@ async function main() {
   const copy: DesignCopy = {
     neoBio: toLines(configMap["neo_bio"]),
     neoProjects: toPairs(configMap["neo_projects"]).map(([slug, note]) => ({ slug, note })),
+    appLines: toPairs(configMap["app_lines"]).map(([slug, note]) => ({ slug, note })),
     personalBio: toLines(configMap["personal_bio"]),
     personalBioLinks: toPairs(configMap["personal_bio_links"]).map(([text, href]) => ({ text, href })),
     experienceIntro: configMap["experience_intro"] || "",

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { usePortfolioData } from "@/lib/portfolio-data";
 import { getProjectRoute } from "@/lib/routes";
 import AppBrowser from "./AppBrowser";
+import AskDemo, { asksAbout } from "./AskDemo";
 import RequestDemo from "./RequestDemo";
 import { byRank, CharTitle, Clip, Go, pictures, resized, shortCompany, shortName, summaryOf } from "./parts";
 
@@ -61,11 +62,11 @@ export function Project({ slug }: { slug: string }) {
   const next = ranked[(at + 1) % ranked.length], shots = pictures(project), apk = project.androidApk;
   const base = process.env.NEXT_PUBLIC_PORTFOLIO_APK_BASE_URL;
   const summary = summaryOf(project), opening = project.lead || project.description;
+  const apps = ranked.filter((p) => p.category === "product");
   const facts = [["Problem", project.problem], ["Approach", project.approach], ["Outcome", project.outcome]].filter(([, v]) => v);
   return (
     <main id="main">
       <header className="top">
-        <Go className="back" href="/projects/">All projects</Go>
         <CharTitle text={shortName(project)} />
         <p>{summary}</p>
         <div className="row">
@@ -85,7 +86,7 @@ export function Project({ slug }: { slug: string }) {
               <figure>
                 <a href={shot.src} target="_blank" rel="noopener">
                   {/* eslint-disable-next-line @next/next/no-img-element -- already resized at build time */}
-                  <img src={resized(shot.src)} alt={shot.alt ?? "App screenshot"} width={shot.width} height={shot.height} loading={i > 2 ? "lazy" : undefined} data-first={i || project.clip ? undefined : ""} />
+                  <img src={resized(shot.src)} alt={shot.alt ?? "App screenshot"} width={shot.width} height={shot.height} loading={i > 2 ? "lazy" : undefined} data-short={(shot.width ?? 0) > (shot.height ?? 0) * 0.5 || undefined} data-first={i || project.clip ? undefined : ""} />
                 </a>
                 <figcaption>{shot.alt}</figcaption>
               </figure>
@@ -114,6 +115,21 @@ export function Project({ slug }: { slug: string }) {
             ? <RequestDemo flow={project.flow} />
             : <ol className="steps">{project.flow.map((text) => <li key={text}>{text}</li>)}</ol>}
         </section>
+      )}
+      {project.slug === "doorbell" && (
+        <AskDemo
+          apps={apps}
+          title="One request, start to finish"
+          intro="Recorded on a test phone with sample data. Pick a question to see Claude ask it, Doorbell check the permission, and the app answer. This page does not connect to any phone."
+        />
+      )}
+      {project.slug && asksAbout(project.slug) && (
+        <AskDemo
+          apps={apps}
+          only={project.slug}
+          title="Works with Doorbell"
+          intro={`${project.doorbellAccess ? `${project.doorbellAccess} ` : ""}Through Doorbell, an AI agent such as Claude can ask ${shortName(project)} a question, but only after the phone's owner approves it. This example was recorded with sample data.`}
+        />
       )}
       {!!project.features?.length && (
         <section>
@@ -188,7 +204,8 @@ export function About() {
     <main id="main">
       <header className="top"><CharTitle text="About" /></header>
       <section className="split">
-        <div className="prose bio">{personal.tagline.split(/\n\s*\n/).filter(Boolean).map((text) => <p key={text}>{text}</p>)}</div>
+        {/* The first paragraph of the bio is a greeting, which the name in the bar already makes. */}
+        <div className="prose bio">{personal.tagline.split(/\n\s*\n/).filter(Boolean).slice(1).map((text) => <p key={text}>{text}</p>)}</div>
         <dl className="facts">
           <div><dt>Now</dt><dd>{personal.title} at {personal.company}</dd></div>
           <div><dt>Based in</dt><dd>{personal.location}</dd></div>
@@ -202,13 +219,24 @@ export function About() {
       </section>
       <section id="skills">
         <h2>Skills</h2>
-        <dl className="features">{skills.map((g) => <div key={g.category}><dt>{g.category}</dt><dd>{g.items.join(", ")}</dd></div>)}</dl>
+        <dl className="kit">
+          {skills.map((g) => (
+            <div key={g.category}>
+              <dt>{g.category}</dt>
+              {g.items.map((item) => <dd key={item}>{item}</dd>)}
+            </div>
+          ))}
+        </dl>
       </section>
       <section id="education">
         <h2>Education</h2>
-        <ul className="rows">
+        <ul className="schools">
           {education.map((e) => (
-            <li key={e.institution}><div><b>{e.institution}</b><span>{e.degree}. {[e.score, e.period].filter(Boolean).join(", ")}</span></div></li>
+            <li key={e.institution}>
+              <b>{e.institution}</b>
+              <span>{e.degree}</span>
+              <p>{e.score && <strong>{e.score}</strong>}<time>{e.period}</time></p>
+            </li>
           ))}
         </ul>
       </section>
