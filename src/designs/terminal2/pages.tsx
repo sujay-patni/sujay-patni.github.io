@@ -232,20 +232,13 @@ export function About() {
       <section id="education">
         <h2>Education</h2>
         <ul className="schools">
-          {education.map((e) => {
-            // A score is either a bare value or "Label: value".
-            const [label, value] = e.score.includes(":") ? e.score.split(/:\s*/) : ["", e.score];
-            return (
-              <li key={e.institution}>
-                {value && <p className="grade"><b>{value}</b>{label && <small>{label}</small>}</p>}
-                <div>
-                  <b>{e.institution}</b>
-                  <span>{e.degree}</span>
-                  <time>{e.period}</time>
-                </div>
-              </li>
-            );
-          })}
+          {education.map((e) => (
+            <li key={e.institution}>
+              <b>{e.institution}</b>
+              <span>{e.degree}</span>
+              <p>{e.score && <strong>{e.score}</strong>}<time>{e.period}</time></p>
+            </li>
+          ))}
         </ul>
       </section>
       <section id="publications"><h2>Research</h2><Papers /></section>

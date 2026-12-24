@@ -99,7 +99,6 @@ export default function Home({ paused }: { paused: boolean }) {
 
         <AboutMe />
         <Year />
-        <Road />
 
         <section id="projects">
           <h2>Apps I built and use</h2>
@@ -107,6 +106,8 @@ export default function Home({ paused }: { paused: boolean }) {
           <AppBrowser apps={apps}>{all}</AppBrowser>
           <AppStories apps={apps} paused={paused}>{all}</AppStories>
         </section>
+
+        <Road />
       </main>
       <Contact />
     </>

@@ -313,14 +313,12 @@ html[data-design="terminal2"]::view-transition-new(root) {
     .kit dt { position: absolute; left: 0; top: 6px; margin: 0; }
   }
 
-  /* Education: the grade large, as on the home page numbers. */
-  .schools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 0 48px; margin-top: 28px; }
-  .schools li { display: flex; gap: 28px; align-items: flex-start; padding: 16px 0; }
-  .grade { flex: none; width: 3.9em; font: clamp(30px, 2.8vw, 40px) var(--mono); }
-  .grade b { display: block; font-size: inherit; font-weight: 800; line-height: 1; letter-spacing: -0.06em; color: var(--accent); }
-  .grade small { display: block; margin-top: 8px; font-size: 13px; color: var(--soft); }
-  .schools div > * { display: block; }
-  .schools div > span { margin-top: 2px; color: var(--soft); }
+  /* Education: the grade in accent beside the dates, no larger than them. */
+  .schools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 24px 48px; margin-top: 28px; }
+  .schools li > * { display: block; }
+  .schools span { margin-top: 2px; color: var(--soft); }
+  .schools p { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: 2px; }
+  .schools strong { font: 600 14px/1.9 var(--mono); font-stretch: 87%; color: var(--accent); }
   .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 32px clamp(32px, 6vw, 88px); margin-top: 28px; }
   .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 24px; margin-top: 28px; counter-reset: step; }
   .steps li { counter-increment: step; font-weight: 500; }
