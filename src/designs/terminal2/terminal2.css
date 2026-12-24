@@ -102,11 +102,8 @@ html[data-design="terminal2"]::view-transition-new(root) {
     .pause:hover { color: var(--accent); }
   }
 
-  /* Home. The opening fills the first screen, with the falling characters behind it. */
-  .hero {
-    position: relative; display: flex; flex-direction: column; justify-content: flex-end;
-    min-height: calc(100svh - var(--bar)); padding: 48px var(--edge) calc(var(--dock) + 36px);
-  }
+  /* Home. The opening sits near the top, with the falling characters behind it. */
+  .hero { position: relative; padding: clamp(40px, 7vh, 72px) var(--edge) 24px; }
   .hero::after { content: ""; position: absolute; inset: auto 0 0; z-index: -1; height: 96px; background: linear-gradient(transparent, var(--bg)); }
   .hero h1 { height: min(13vw, 190px); font-size: min(12vw, 168px); font-weight: 800; line-height: 1; color: var(--accent); }
   /* The canvas draws the name. The button stays on top of it, so holding the name still opens Appearance. */
@@ -132,7 +129,7 @@ html[data-design="terminal2"]::view-transition-new(root) {
   .dots [data-theme="latte"] { --dot: #4a5ed8; }
 
   /* The sections cover the falling characters, so they are read on a plain background. */
-  .home { --gap: clamp(112px, 18vh, 168px); }
+  .home { --gap: clamp(96px, 14vh, 136px); }
   .home > section, .home ~ .contact { background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); }
   .home ~ .contact { clip-path: inset(0 -100vmax -100px); }
   .home h2 { font-size: clamp(20px, 1.9vw, 26px); }
@@ -164,27 +161,23 @@ html[data-design="terminal2"]::view-transition-new(root) {
 
   .stories { display: none; }
 
-  .ask { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 80px); align-items: center; padding: 20px 20px 20px clamp(28px, 4vw, 60px); border-radius: 32px;
-    background: radial-gradient(90% 120% at 0% 100%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 62%), var(--surface);
-  }
+  .ask { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
   .questions { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 32px; }
   .questions button { min-height: 48px; padding: 0 20px; border-radius: 24px; font-size: 15px; text-align: left; box-shadow: inset 0 0 0 1px var(--line); }
-  @media (hover: hover) { .questions button:hover { background: var(--bg); } }
+  @media (hover: hover) { .questions button:hover { background: var(--surface); } }
   .questions [aria-pressed="true"] { background: var(--accent) !important; color: var(--on-accent); box-shadow: none; }
-  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 0 36px; height: 500px; padding: 48px 48px 0 40px; overflow: hidden; border-radius: 20px; background: var(--bg); }
-  .stage .handset { height: 480px; box-shadow: 0 0 0 6px var(--surface), 0 0 0 7px var(--line); transition: opacity 260ms var(--out); }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 0 36px; align-items: center; }
+  .stage .handset { height: 420px; box-shadow: 0 0 0 6px var(--surface), 0 0 0 7px var(--line); transition: opacity 260ms var(--out); }
   .stage [data-waiting] { opacity: 0.25; }
   .bubble { width: fit-content; margin-left: auto; padding: 12px 18px; border-radius: 18px 18px 4px; background: var(--surface); font-size: 15px; line-height: 1.45; }
   .hops { display: flex; align-items: center; gap: 10px; margin: 30px 0; font: 500 14px var(--mono); font-stretch: 87%; }
   .hops .icon { width: 26px; height: 26px; }
   .hops span { display: flex; align-items: center; gap: 8px; transition: opacity 200ms var(--out); }
   .hops i { flex: 1; min-width: 12px; height: 2px; background: linear-gradient(90deg, var(--accent) 50%, var(--line) 50%) 0 0 / 200% 100%; transition: background-position 480ms var(--out); }
-  .hops[data-step="0"] i, .hops[data-step="1"] i:last-of-type, .hops[data-refused] i:last-of-type { background-position: 100% 0; }
-  .hops[data-step="0"] span:not(:first-child), .hops[data-step="1"] span:last-child, .hops[data-refused] span:last-child { opacity: 0.4; }
+  .hops[data-step="0"] i, .hops[data-step="1"] i:last-of-type { background-position: 100% 0; }
+  .hops[data-step="0"] span:not(:first-child), .hops[data-step="1"] span:last-child { opacity: 0.4; }
   .answer { font-size: 17px; line-height: 1.5; text-wrap: pretty; }
   .answer small { display: block; margin-top: 12px; font-size: 14px; color: var(--soft); }
-  .locked { display: grid; justify-items: center; align-content: center; gap: 14px; height: 80%; font: 500 15px var(--mono); color: var(--soft); }
-  .locked .icon { width: 56px; height: 56px; }
 
   section { max-width: 1440px; margin: auto; padding: var(--gap) var(--pad) 0; scroll-margin-top: calc(30px - var(--gap)); }
 
@@ -254,6 +247,8 @@ html[data-design="terminal2"]::view-transition-new(root) {
   .road b { display: block; margin: 4px 0 10px; font: 600 clamp(18px, 1.6vw, 22px)/1.2 var(--mono); letter-spacing: -0.03em; }
   .road span { display: block; line-height: 1.5; text-wrap: pretty; }
   .road span + span { margin-top: 2px; color: var(--soft); }
+  .road strong, .rows strong { font: 600 15px/1.5 var(--mono); font-stretch: 87%; color: var(--accent); }
+  .road strong { display: block; margin-top: 6px; }
   @media (hover: hover) {
     .rows a:hover, .roles button:hover { background: var(--accent); color: var(--on-accent); }
     .rows a:hover :is(b, span, time), .roles button:hover :is(b, span, time, i) { color: inherit; }
@@ -261,8 +256,6 @@ html[data-design="terminal2"]::view-transition-new(root) {
 
   /* What the number means sits beside it. */
   #year { display: grid; grid-template: "tally note" auto "past note" auto "days days" auto / auto minmax(0, 1fr); gap: 0 clamp(40px, 8vw, 120px); }
-  /* The year sits on a band of its own, across the whole window. */
-  .home > #year { --band: color-mix(in srgb, var(--surface) 62%, var(--bg)); padding-block: clamp(72px, 11vh, 104px); background: var(--band); box-shadow: 0 0 0 100vmax var(--band); scroll-margin-top: -20px; }
   .year {
     grid-area: days; display: grid; grid-template: repeat(7, auto) / repeat(53, minmax(0, 1fr)); grid-auto-flow: column; margin-top: 32px;
     font: 600 clamp(8px, 1.25vw, 17px)/1.5 var(--mono); text-align: center; color: var(--accent); cursor: default;
@@ -285,9 +278,9 @@ html[data-design="terminal2"]::view-transition-new(root) {
   }
   .contact h2 { width: 100%; }
   .contact .row { margin-top: 14px; }
-  .home ~ .contact { padding-block: var(--gap) 72px; --gap: clamp(112px, 18vh, 168px); }
-  .home ~ .contact h2 { font-size: clamp(32px, 4.4vw, 60px); font-weight: 800; line-height: 1; letter-spacing: -0.06em; color: var(--accent); }
-  .home ~ .contact :is(.reach, .row) { margin-top: 32px; }
+  .home ~ .contact { padding-block: clamp(96px, 14vh, 136px) 72px; }
+  .home ~ .contact h2 { font-size: clamp(20px, 1.9vw, 26px); }
+  .home ~ .contact :is(.reach, .row) { margin-top: 24px; }
   .reach { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; margin-top: 14px; color: var(--soft); }
   .reach a { display: inline-flex; align-items: center; min-height: 44px; font: 500 16px var(--mono); font-stretch: 87%; color: var(--text); }
   @media (hover: hover) { .reach a:hover { color: var(--accent); } }
@@ -372,8 +365,8 @@ html[data-design="terminal2"]::view-transition-new(root) {
     .bar nav a { min-height: 52px; padding: 8px 0; font-size: 22px; }
     .bar nav .pause { display: block; margin-top: 12px; text-align: left; }
     --gap: clamp(72px, 10vh, 92px);
-    .home { --gap: 104px; }
-    .hero { padding-bottom: 40px; }
+    .home { --gap: 88px; }
+    .hero { padding-top: 32px; }
     .hero h1 { height: min(68vw, 34svh); font-size: min(18vw, 12svh); line-height: 1.2; }
     .say { display: block; }
     .say .row { margin-top: 18px; }
@@ -389,19 +382,16 @@ html[data-design="terminal2"]::view-transition-new(root) {
     .stories .more { margin-top: 32px; }
     .peek { height: 250px; margin: 14px 0 18px; padding-top: 24px; overflow: hidden; border-radius: 20px; background: var(--surface); }
     .peek .handset { width: 180px; margin: auto; border-radius: 24px; box-shadow: 0 0 0 5px var(--bg), 0 0 0 6px var(--line); view-transition-name: t2-shot; }
-    .ask { grid-template-columns: minmax(0, 1fr); gap: 26px; margin: 0 -8px; padding: 26px 8px 8px; border-radius: 26px; }
-    .ask > div:first-child { padding: 0 14px; }
+    .ask { grid-template-columns: minmax(0, 1fr); gap: 26px; }
     .questions { gap: 8px; margin-top: 22px; }
     .questions button { min-height: 44px; padding: 0 16px; font-size: 16px; }
-    .stage { grid-template-columns: minmax(0, 1fr) 104px; gap: 0 20px; height: auto; min-height: 350px; padding: 20px 24px 0 20px; }
-    .stage .talk { padding-bottom: 22px; }
-    .stage .handset { align-self: end; height: 236px; border-radius: 18px 18px 0 0; box-shadow: 0 0 0 4px var(--surface), 0 0 0 5px var(--line); }
+    .stage { grid-template-columns: minmax(0, 1fr) 104px; gap: 0 20px; min-height: 236px; }
+    .stage .handset { height: 236px; border-radius: 18px; box-shadow: 0 0 0 4px var(--surface), 0 0 0 5px var(--line); }
     .bubble { font-size: 16px; padding: 10px 14px; }
     .hops { gap: 7px; margin: 20px 0; font-size: 13px; }
     .hops b { display: none; }
     .answer { font-size: 16px; }
     #year, .contact { display: block; }
-    .home > #year { padding-block: 64px; }
     .note { justify-self: start; margin-top: 14px; }
     .contact .row { margin-top: 22px; }
     .rows li > *, .split { grid-template-columns: minmax(0, 1fr); }

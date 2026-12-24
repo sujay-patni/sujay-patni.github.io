@@ -10,7 +10,6 @@ const QUESTIONS = [
   { slug: "routine-manager", ask: "What is planned for today?", answer: "Four things: stretch for 10 minutes, water the plants, practise guitar and read a chapter." },
   { slug: "orbit", ask: "How much of the budget is left?", answer: "$485.30 of this month’s $600.00." },
   { slug: "quill", ask: "Which books are on the shelf?", answer: "Nine of them, including A Map of the Quiet Coast and Letters to the Moon." },
-  { slug: "vault", ask: "What is the bank password?", answer: "I can’t see that. Vault doesn’t connect to Doorbell, so no agent can read it.", refused: true },
 ];
 const HOP = 520;
 
@@ -34,7 +33,7 @@ export default function AskDemo({ apps }: { apps: ProjectItem[] }) {
     return app ? [{ ...q, app }] : [];
   });
   if (!bell || !asked.length) return null;
-  const { app, ask, answer, refused } = asked[picked];
+  const { app, ask, answer } = asked[picked];
 
   function choose(i: number) {
     stop();
@@ -59,17 +58,16 @@ export default function AskDemo({ apps }: { apps: ProjectItem[] }) {
         <div className="stage">
           <div className="talk">
             <p className="bubble">{ask}</p>
-            <div className="hops" data-step={step} data-refused={refused || undefined}>
+            <div className="hops" data-step={step}>
               <span>Claude</span><i /><span><Icon app={bell} /><b>{shortName(bell)}</b></span><i /><span><Icon app={app} /><b>{shortName(app)}</b></span>
             </div>
             <div role="status">
-              {step === 3 && <p className="answer">{answer}<small>{refused ? "Not shared" : "Sample data, allowed by Doorbell"}</small></p>}
+              {step === 3 && <p className="answer">{answer}<small>Sample data, allowed by Doorbell</small></p>}
             </div>
           </div>
           <span className="handset" data-waiting={step < 3 || undefined}>
             {/* eslint-disable-next-line @next/next/no-img-element -- already small */}
-            {app.clip && !refused && <img key={app.slug} src={app.clip.poster} alt={`${shortName(app)} with sample data`} width={app.clip.width} height={app.clip.height} loading="lazy" />}
-            {refused && <span className="locked"><Icon app={app} />Locked</span>}
+            {app.clip && <img key={app.slug} src={app.clip.poster} alt={`${shortName(app)} with sample data`} width={app.clip.width} height={app.clip.height} loading="lazy" />}
           </span>
         </div>
       </div>

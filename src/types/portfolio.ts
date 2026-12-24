@@ -141,8 +141,6 @@ export interface ConfigData {
   resume_download_name: string;
   /** Chrome origin trial token for the tools in src/designs/terminal2/agent.ts. */
   webmcp_token?: string;
-  /** Birthplace and date, as place: date. The first stop of the home page timeline. */
-  born?: string;
 }
 
 /** Text that only some designs show. From the Notion Config database. */

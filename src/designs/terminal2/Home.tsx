@@ -62,13 +62,11 @@ function AboutMe() {
 const city = (location: string) => location.split(",")[0];
 const ends = (period: string) => period.split(/\s+–\s+/);
 
-/** From birth through school and university to the current job, oldest first. Roles in a row at one company are one stop. */
+/** From school and university to the current job, oldest first. Roles in a row at one company are one stop. */
 function Road() {
-  const { education, experience, config } = usePortfolioData();
+  const { education, experience } = usePortfolioData();
   type Stop = { place: string; from: string; to?: string; where: string; what: string; note?: string; href: string };
   const stops: Stop[] = [];
-  const [birthplace, birthday] = (config.born ?? "").split(/:\s*/);
-  if (birthplace && birthday) stops.push({ place: birthplace, from: birthday, where: "Born", what: "", href: "/whoami/" });
   for (const study of [...education].reverse()) {
     const [from, to] = ends(study.period);
     stops.push({ place: city(study.location), from: from.split(" ").pop() ?? from, to: to?.split(" ").pop(), where: study.institution, what: study.degree, note: study.score, href: "/education/" });
@@ -93,7 +91,7 @@ function Road() {
               <b>{place}</b>
               <span>{where}</span>
               {what && <span>{what}</span>}
-              {note && <span>{note}</span>}
+              {note && <strong>{note}</strong>}
             </Go>
           </li>
         ))}

@@ -208,7 +208,7 @@ export function About() {
         <h2>Education</h2>
         <ul className="rows">
           {education.map((e) => (
-            <li key={e.institution}><div><b>{e.institution}</b><span>{e.degree}. {[e.score, e.period].filter(Boolean).join(", ")}</span></div></li>
+            <li key={e.institution}><div><b>{e.institution}</b><span>{e.degree}{e.score && <>. <strong>{e.score}</strong></>}. {e.period}</span></div></li>
           ))}
         </ul>
       </section>
