@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePortfolioData } from "@/lib/portfolio-data";
 import { getProjectRoute } from "@/lib/routes";
 import type { ProjectItem } from "@/types/portfolio";
@@ -56,8 +56,8 @@ function Preview({ app, paused }: { app: ProjectItem; paused: boolean }) {
   );
 }
 
-/** One line per app. The open one shows its summary, a link and its screen. */
-export default function AppStories({ apps, paused }: { apps: ProjectItem[]; paused: boolean }) {
+/** The apps on narrow screens, one line each. The open one shows its summary, a link and the top of its screen. */
+export default function AppStories({ apps, paused, children }: { apps: ProjectItem[]; paused: boolean; children?: ReactNode }) {
   const [open, setOpen] = useState(() => Math.max(0, apps.findIndex((app) => app.slug === last)));
   const lines = useLines(apps);
   useEffect(() => { last = apps[open]?.slug; }, [apps, open]);
@@ -81,7 +81,7 @@ export default function AppStories({ apps, paused }: { apps: ProjectItem[]; paus
           </li>
         ))}
       </ul>
-      <div className="beside"><Preview key={apps[open].slug} app={apps[open]} paused={paused} /></div>
+      {children}
     </div>
   );
 }

@@ -137,7 +137,7 @@ html[data-design="terminal2"]::view-transition-new(root) {
   .home ~ .contact { clip-path: inset(0 -100vmax -100px); }
   .home h2 { font-size: clamp(24px, 2.3vw, 32px); }
   .home h2 + .soft { max-width: 34em; margin-top: 14px; font-size: 18px; line-height: 1.5; text-wrap: pretty; }
-  .home .more { margin-top: 40px; }
+  .home #about .more { margin-top: 40px; }
   .icon { flex: none; border-radius: 24%; box-shadow: 0 0 0 1px color-mix(in srgb, var(--line) 55%, transparent); }
 
   .lead { max-width: 24em; margin-top: 28px; font-size: clamp(26px, 3vw, 44px); line-height: 1.36; letter-spacing: -0.022em; text-wrap: pretty; }
@@ -152,15 +152,7 @@ html[data-design="terminal2"]::view-transition-new(root) {
   .handset { display: block; aspect-ratio: 9/20; overflow: hidden; border-radius: 34px; background: var(--surface); box-shadow: 0 0 0 7px var(--surface), 0 0 0 8px var(--line); }
   .handset :is(img, video) { display: block; width: 100%; height: auto; }
 
-  .stories { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: clamp(48px, 8vw, 130px); align-items: center; margin-top: 36px; padding-right: 8px; }
-  .stories h3 button { display: flex; align-items: center; gap: 0.45em; width: 100%; padding: 13px 0; font-size: clamp(26px, 3vw, 44px); line-height: 1.2; letter-spacing: -0.025em; text-align: left; color: var(--soft); transition: color 160ms var(--out); }
-  .stories h3 .icon { width: 1em; height: 1em; }
-  .stories [data-open] h3 button { color: var(--text); }
-  @media (hover: hover) { .stories h3 button:hover { color: var(--accent); } }
-  .stories li p { max-width: 34em; padding: 2px 0 16px; font-size: 18px; line-height: 1.5; color: var(--soft); }
-  .stories li p a { display: inline-block; color: var(--accent); text-decoration: underline; text-underline-offset: 0.3em; }
-  .beside .handset { view-transition-name: t2-shot; }
-  .peek { display: none; }
+  .stories { display: none; }
 
   .ask { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
   .questions { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 32px; }
@@ -364,12 +356,16 @@ html[data-design="terminal2"]::view-transition-new(root) {
     .say .row { margin-top: 18px; }
     .live { flex-wrap: wrap; gap: 14px 32px; margin-top: 28px; }
     .live > div { width: 100%; margin: 0; }
-    .stories { display: block; padding: 0; }
-    .beside { display: none; }
-    .stories h3 button { padding: 12px 0; font-size: 25px; }
-    .stories li p { padding-bottom: 6px; font-size: 16px; }
-    .peek { display: block; height: 250px; margin: 14px 0 18px; padding-top: 24px; overflow: hidden; border-radius: 20px; background: var(--surface); }
-    .peek .handset { width: 180px; margin: auto; border-radius: 24px; box-shadow: 0 0 0 5px var(--bg), 0 0 0 6px var(--line); }
+    .home .work { display: none; }
+    .stories { display: block; margin-top: 18px; }
+    .stories h3 button { display: flex; align-items: center; gap: 0.45em; width: 100%; padding: 12px 0; font-size: 25px; line-height: 1.2; letter-spacing: -0.025em; text-align: left; color: var(--soft); }
+    .stories h3 .icon { width: 1em; height: 1em; }
+    .stories [data-open] h3 button { color: var(--text); }
+    .stories li p { padding: 2px 0 6px; line-height: 1.5; color: var(--soft); text-wrap: pretty; }
+    .stories li p a { display: inline-block; color: var(--accent); text-decoration: underline; text-underline-offset: 0.3em; }
+    .stories .more { margin-top: 32px; }
+    .peek { height: 250px; margin: 14px 0 18px; padding-top: 24px; overflow: hidden; border-radius: 20px; background: var(--surface); }
+    .peek .handset { width: 180px; margin: auto; border-radius: 24px; box-shadow: 0 0 0 5px var(--bg), 0 0 0 6px var(--line); view-transition-name: t2-shot; }
     .ask { grid-template-columns: minmax(0, 1fr); gap: 28px; }
     .questions { gap: 8px; margin-top: 22px; }
     .questions button { min-height: 44px; padding: 0 16px; font-size: 16px; }

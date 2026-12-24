@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Signature from "@/components/Signature";
 import { usePortfolioData } from "@/lib/portfolio-data";
+import AppBrowser from "./AppBrowser";
 import AppStories from "./AppStories";
 import AskDemo from "./AskDemo";
 import Contact from "./Contact";
@@ -22,27 +23,24 @@ function firstVisit() {
   }
 }
 
-/** The bio from Notion: a greeting, a paragraph on work, then one on projects. Each is split after its first sentence. */
+/** The bio from Notion: a greeting, then a paragraph on work, split after its first sentence. */
 function useBio() {
   const { personal } = usePortfolioData();
   const [greeting = "", ...rest] = personal.tagline.split(/\n\s*\n/).filter(Boolean);
-  const [work, own] = rest.map((text) => {
-    const [first, ...others] = text.split(/(?<=[.!?])\s/);
-    return { first, others: others.join(" ") };
-  });
-  return { greeting, work, own };
+  const [first, ...others] = (rest[0] ?? "").split(/(?<=[.!?])\s/);
+  return { greeting, first, others: others.join(" ") };
 }
 
 function AboutMe() {
   const { config, education, publications } = usePortfolioData();
-  const { greeting, work } = useBio();
+  const { greeting, first, others } = useBio();
   const [study] = education;
   return (
     <section id="about">
       <h2>{greeting}</h2>
-      <p className="lead">{work?.first ?? config.intro}</p>
+      <p className="lead">{first || config.intro}</p>
       <dl className="facets">
-        {work?.others && <div><dt>At work</dt><dd>{work.others}</dd></div>}
+        {others && <div><dt>At work</dt><dd>{others}</dd></div>}
         {publications.length > 0 && (
           <div>
             <dt>Research</dt>
@@ -65,7 +63,6 @@ function AboutMe() {
 export default function Home({ paused }: { paused: boolean }) {
   const data = usePortfolioData();
   const { personal, projects, experience, config } = data;
-  const { own } = useBio();
   const [apps] = useState(() => byRank(projects).filter((p) => p.category === "product"));
   const canvas = useRef<HTMLCanvasElement>(null);
   const stream = useRef<Stream | null>(null);
@@ -91,6 +88,7 @@ export default function Home({ paused }: { paused: boolean }) {
 
   useEffect(() => stream.current?.pause(paused), [paused]);
 
+  const all = <p className="more"><Go className="act" href="/projects/">All projects and research</Go></p>;
   return (
     <>
       <canvas ref={canvas} className="stream" aria-hidden="true" />
@@ -125,9 +123,9 @@ export default function Home({ paused }: { paused: boolean }) {
 
         <section id="projects">
           <h2>Apps I built and use</h2>
-          {own && <p className="soft">{own.first}</p>}
-          <AppStories apps={apps} paused={paused} />
-          <p className="more"><Go className="act" href="/projects/">All projects and research</Go></p>
+          {/* Wide screens show the list beside a phone. Narrow ones have no room for both. */}
+          <AppBrowser apps={apps}>{all}</AppBrowser>
+          <AppStories apps={apps} paused={paused}>{all}</AppStories>
         </section>
 
         <AskDemo apps={apps} />
