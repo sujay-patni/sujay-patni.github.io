@@ -1,43 +1,18 @@
-// One stream of characters behind the home page. It forms the name, then flows
-// into each scene as the visitor scrolls. Positions depend only on the scroll
-// offset, so scrolling back runs the same path in reverse.
+// Characters behind the opening of the home page. They form the name, then fall
+// away as the visitor scrolls. Positions depend only on the scroll offset, so
+// scrolling back rebuilds the name. The sections below cover the canvas.
 import { calm, face, letters } from "./letters";
 
 export const RAIN = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789";
-const SHADES = ".:-=+*#%@";
 const INTRO = 1500;
-/** Where a character rests in one scene. */
-interface Spot {
-  x: number;
-  y: number;
-  a: number;
-  s: number;
-  g: number;
-}
-interface Packed {
-  x: Float32Array;
-  y: Float32Array;
-  a: Float32Array;
-  s: Float32Array;
-  g: Uint16Array;
-}
-interface Scene {
-  kind: "name" | "shot" | "work" | "year";
-  /** Element whose centre marks where the scene is settled. */
-  at?: HTMLElement;
-  /** Real content that takes over once the characters arrive. */
-  real?: HTMLElement;
-  make: () => Spot[];
-}
 export interface StreamParts {
   root: HTMLElement;
   lines: string[];
   fill: string;
+  /** The opening. Nothing is drawn once it has scrolled away. */
+  hero: HTMLElement;
+  /** The words under the name, which stands right above them. */
   say: HTMLElement;
-  screen?: HTMLElement | null;
-  rope?: HTMLElement | null;
-  jobs?: HTMLElement | null;
-  days?: HTMLElement | null;
   /** Selector for text that characters must stay dim behind. */
   quiet: string;
   intro: boolean;
@@ -46,10 +21,10 @@ export interface StreamParts {
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
-  const { root, say, screen, rope, jobs, days } = parts;
+  const { root, hero, say } = parts;
   const ctx = canvas.getContext("2d", { alpha: false })!;
   const mono = face(root);
-  const chars = [...new Set(RAIN + parts.fill + "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·" + SHADES)];
+  const chars = [...new Set(RAIN + parts.fill + "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")];
   const index = new Map(chars.map((c, i) => [c, i]));
   const word = [...parts.fill].map((c) => index.get(c) ?? 0);
   const off = new AbortController();
@@ -63,97 +38,30 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
   // Travelling characters.
   let M = 0, delay = new Float32Array(0), seed = new Uint16Array(0), hot = new Float32Array(0);
   let ox = new Float32Array(0), oy = new Float32Array(0), vx = new Float32Array(0), vy = new Float32Array(0);
-  let packed: Packed[] = [], stops: number[] = [], quiet: { x: number; y: number; w: number; h: number }[] = [];
-  let photo: { img: HTMLImageElement; crop: [number, number, number, number] } | null = null;
-  let cur = 0, born = 0, paused = false, moving = false, ready = false, dead = false;
+  let px = new Float32Array(0), py = new Float32Array(0), glyphs = new Uint16Array(0), end = 0;
+  let quiet: { x: number; y: number; w: number; h: number }[] = [];
+  let born = 0, paused = false, moving = false, ready = false, dead = false;
   let last = 0, tick = 0, lastY = 0, rush = 0, raf = 0;
   const mouse = { x: 0, y: 0, px: 0, py: 0, fresh: -1e9 };
   const ripples: { x: number; y: number; t: number; r: number; v: number }[] = [];
-  const settled: number[] = [];
 
   const pick = () => (Math.random() * RAIN.length) | 0;
   const place = (el: Element) => {
     const r = el.getBoundingClientRect();
     return { x: r.left, y: r.top + scrollY, w: r.width, h: r.height };
   };
-  const spell = (cells: { x: number; y: number; a?: number }[], s = 1): Spot[] =>
-    cells.map((c, i) => ({ x: c.x, y: c.y, a: c.a ?? 0.92, s, g: word[i % word.length] }));
-
-  const scenes: Scene[] = [
-    {
-      kind: "name",
-      make() {
-        // One line on wide screens, one word per line on phones.
-        const lines = pageW > 820 ? [parts.lines.join(" ")] : parts.lines;
-        const text = place(say), pad = text.x, gap = ch * 1.5, n = lines.length;
-        const longest = Math.max(...lines.map((l) => l.length));
-        const top = 60 + ch * 3, bottom = text.y - ch * 2;
-        const lh = Math.min((bottom - top - gap * (n - 1)) / n, (pageW - pad * 2) / (longest * (pageW > 820 ? 0.72 : 0.56)));
-        const w = Math.min(pageW - pad * 2, lh * longest * 1.15);
-        const y0 = Math.max(top, bottom - lh * n - gap * (n - 1));
-        return spell(lines.flatMap((line, i) =>
-          letters(line, { x: pad, y: y0 + i * (lh + gap), w: (w * line.length) / longest, h: lh }, cw, ch, `800 100px ${mono}`)));
-      },
-    },
-  ];
-  if (screen) scenes.push({
-    kind: "shot", at: screen, real: screen,
-    make() {
-      const r = place(screen), nx = Math.round(r.w / 7), ny = Math.round(r.h / 11);
-      const light = photo && nx && ny && luminance(photo.img, photo.crop, nx, ny);
-      return Array.from({ length: nx * ny }, (_, i) => {
-        const v = light ? light[i] : 0.5;
-        return {
-          x: r.x + ((i % nx) * r.w) / nx, y: r.y + (((i / nx) | 0) * r.h) / ny,
-          a: 0.25 + v * 0.75, s: 7 / cw, g: index.get(SHADES[Math.min(8, (v * 10) | 0)]) ?? 0,
-        };
-      });
-    },
-  });
-  if (rope && jobs) scenes.push({
-    kind: "work", at: rope,
-    make() {
-      const r = place(rope), full = Math.floor(r.w / cw), cells: { x: number; y: number; a: number }[] = [];
-      const tops = [...jobs.children].map((job) => place(job).y + 14), end = Math.max(...tops) - r.y;
-      for (let y = 0; y <= end + ch; y += ch) {
-        const knot = tops.some((t) => Math.abs(t - r.y - y) < ch * 1.1);
-        const n = knot ? full : Math.max(1, Math.round(full * 0.5 * (1 - (y / r.h) * 0.6)));
-        for (let x = 0; x < n; x++) cells.push({ x: r.x + x * cw, y: r.y + y, a: knot ? 1 : 0.5 });
-      }
-      return spell(cells);
-    },
-  });
-  if (days) scenes.push({
-    kind: "year", at: days, real: days,
-    make() {
-      const s = parseFloat(getComputedStyle(days).fontSize) / (cw * 1.22);
-      return [...days.children].filter((d) => (d as HTMLElement).offsetParent).map((d) => {
-        const r = place(d);
-        return {
-          x: r.x + r.w / 2 - (cw * s) / 2, y: r.y + r.h / 2 - (ch * s) / 2,
-          a: Number((d as HTMLElement).style.opacity) || 1, s, g: index.get(d.textContent ?? "") ?? 0,
-        };
-      });
-    },
-  });
-
-  // Gives every character one spot per scene in left-to-right order, so columns
-  // fall instead of tangling. Spare characters share a spot and stay hidden.
-  function pack(spots: Spot[]): Packed {
-    if (!spots.length) spots = [{ x: 0, y: 0, a: 0, s: 1, g: 0 }];
-    spots.sort((p, q) => p.x - q.x || Math.random() - 0.5);
-    const o: Packed = {
-      x: new Float32Array(M), y: new Float32Array(M), a: new Float32Array(M),
-      s: new Float32Array(M), g: new Uint16Array(M),
-    };
-    let previous = -1;
-    for (let k = 0; k < M; k++) {
-      const i = Math.floor((k * spots.length) / M), p = spots[i];
-      o.x[k] = p.x; o.y[k] = p.y; o.s[k] = p.s; o.g[k] = p.g;
-      o.a[k] = i === previous ? 0 : p.a;
-      previous = i;
-    }
-    return o;
+  /** The grid cells that the name covers. */
+  function name() {
+    // One line on wide screens, one word per line on phones.
+    const lines = pageW > 820 ? [parts.lines.join(" ")] : parts.lines;
+    const text = place(say), pad = text.x, gap = ch * 1.5, n = lines.length;
+    const longest = Math.max(...lines.map((l) => l.length));
+    const top = 60 + ch * 3, bottom = text.y - ch * 2;
+    const lh = Math.min((bottom - top - gap * (n - 1)) / n, (pageW - pad * 2) / (longest * (pageW > 820 ? 0.72 : 0.56)));
+    const w = Math.min(pageW - pad * 2, lh * longest * 1.15);
+    const y0 = Math.max(top, bottom - lh * n - gap * (n - 1));
+    return lines.flatMap((line, i) =>
+      letters(line, { x: pad, y: y0 + i * (lh + gap), w: (w * line.length) / longest, h: lh }, cw, ch, `800 100px ${mono}`));
   }
 
   function populate(count: number) {
@@ -169,21 +77,12 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
 
   function measure() {
     pageW = document.documentElement.clientWidth;
-    packed = scenes.map((scene, i) => {
-      const spots = scene.make();
-      if (!i) {
-        const count = Math.max(spots.length, pageW < 640 ? 1000 : 1900);
-        if (count !== M) populate(count);
-      }
-      return pack(spots);
-    });
-    const max = document.documentElement.scrollHeight - innerHeight;
-    let previous = -200;
-    stops = scenes.map(({ at }) => {
-      if (!at) return (previous = 0);
-      const r = place(at);
-      return (previous = Math.min(max, Math.max(r.y + r.h / 2 - innerHeight / 2, previous + 160)));
-    });
+    const cells = name(), box = place(hero);
+    if (cells.length !== M) populate(cells.length);
+    px = Float32Array.from(cells, (c) => c.x);
+    py = Float32Array.from(cells, (c) => c.y);
+    glyphs = Uint16Array.from(cells, (_, i) => word[i % word.length]);
+    end = box.y + box.h;
     quiet = [...root.querySelectorAll(parts.quiet)].map(place);
   }
 
@@ -249,30 +148,12 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
     }
   }
 
-  /** The scene position for the current scroll offset: 1.5 is halfway from scene 1 to 2. */
-  function goal() {
-    const y = scrollY, n = stops.length - 1;
-    if (y >= stops[n] - 2) return n;
-    for (let i = 0; i < n; i++) {
-      if (y >= stops[i + 1]) continue;
-      const gap = stops[i + 1] - stops[i];
-      const from = stops[i] + Math.min(i ? innerHeight * 0.2 : 24, gap * 0.25);
-      const to = stops[i + 1] - Math.min(innerHeight * 0.12, gap * 0.2);
-      return i + clamp((y - from) / (to - from));
-    }
-    return n;
-  }
+  /** How far the name has fallen apart: 0 at the top of the page, 1 when the opening has almost gone. */
+  const gone = () => clamp((scrollY - 24) / (end * 0.7));
 
-  function reveal(i: number) {
-    const el = scenes[i]?.real;
-    if (!el || settled[i]) return;
-    settled[i] = performance.now();
-    el.dataset.shown = "";
-  }
-
-  function glyph(i: number, x: number, y: number, s: number, a: number, bright = false) {
+  function glyph(i: number, x: number, y: number, a: number, bright = false) {
     ctx.globalAlpha = a;
-    ctx.drawImage(atlas, i * aw, bright ? ah : 0, aw, ah, x, y, cw * s, ch * s);
+    ctx.drawImage(atlas, i * aw, bright ? ah : 0, aw, ah, x, y, cw, ch);
   }
 
   function clear() {
@@ -282,17 +163,13 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
     ctx.fillRect(0, 0, W, H);
   }
 
-  /** Reduced motion: each drawing simply sits where it belongs. */
+  /** Reduced motion: the name simply sits where it belongs. */
   function drawStill() {
     clear();
-    scenes.forEach((scene, i) => {
-      if (scene.real) return reveal(i);
-      const p = packed[i];
-      for (let k = 0; k < M; k++) {
-        const y = p.y[k] - scrollY;
-        if (p.a[k] && y > -20 && y < H) glyph(p.g[k], p.x[k], y, p.s[k], p.a[k]);
-      }
-    });
+    for (let k = 0; k < M; k++) {
+      const y = py[k] - scrollY;
+      if (y > -20 && y < H) glyph(glyphs[k], px[k], y, 0.92);
+    }
   }
 
   function push(k: number, dx: number, dy: number, d: number, force: number, glow: number) {
@@ -310,35 +187,22 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
       if (v <= 0.03) continue;
       let y = ((i / cols) | 0) * ch - up;
       if (y < -ch) y += span;
-      glyph(rainGlyph[i], (i % cols) * cw, y, 1, v > 0.93 ? 0.75 : v * 0.42, v > 0.93);
+      glyph(rainGlyph[i], (i % cols) * cw, y, v > 0.93 ? 0.75 : v * 0.42, v > 0.93);
     }
 
-    const i = Math.max(0, Math.min(scenes.length - 2, Math.floor(cur))), u = cur - i;
-    const A = packed[i], B = packed[i + 1] ?? A;
+    const fall = gone();
     const arrival = clamp((now - born) / INTRO), step = Math.min(dt, 40) / 16.7, drag = 0.84 ** step;
     const speed = Math.hypot(mouse.x - mouse.px, mouse.y - mouse.py), stir = !paused && now - mouse.fresh < 120;
     const beat = Math.floor(now / 90);
     let resting = true;
 
     for (let k = 0; k < M; k++) {
-      const t = clamp((u - delay[k] * 0.5) / 0.5);
-      let x: number, y: number, a: number, s: number, flying: boolean;
-      if (arrival < 1 && i === 0) {
-        const f = clamp((arrival - delay[k] * 0.55) / 0.45), e = 1 - (1 - f) ** 2;
-        x = A.x[k]; a = A.a[k]; s = A.s[k]; flying = f < 1;
-        y = A.y[k] - (1 - e) * (A.y[k] + 80 + delay[k] * 260) - top;
-      } else {
-        const e = t * t * (3 - 2 * t), ex = 1 - (1 - t) ** 3;
-        flying = t > 0 && t < 1;
-        x = A.x[k] + (B.x[k] - A.x[k]) * ex;
-        y = A.y[k] + (B.y[k] - A.y[k]) * e - top;
-        s = A.s[k] + (B.s[k] - A.s[k]) * e;
-        a = A.a[k] + (B.a[k] - A.a[k]) * (B.a[k] ? e : e ** 4);
-      }
-      const n = t < 0.5 ? i : i + 1, P = t < 0.5 ? A : B;
-      // Skip hidden characters, and those the real content has replaced.
-      if (a < 0.02 || y < -60 || y > H + 60 || (!flying && settled[n] && now - settled[n] > 420)) continue;
-      const X = x + ox[k], Y = y + oy[k];
+      const arriving = clamp((arrival - delay[k] * 0.55) / 0.45), leaving = clamp((fall - delay[k] * 0.5) / 0.5);
+      const flying = arriving < 1 || leaving > 0;
+      const a = 0.92 * (1 - leaving);
+      const y = py[k] - (1 - arriving) ** 2 * (py[k] + 80 + delay[k] * 260) + leaving ** 2 * H * 0.6 - top;
+      if (a < 0.02 || y < -60 || y > H + 60) continue;
+      const X = px[k] + ox[k], Y = y + oy[k];
       if (stir) {
         const dx = X - mouse.x, dy = Y - mouse.y, d = Math.hypot(dx, dy);
         if (d < 96) push(k, dx, dy, d, (1 - d / 96) * Math.min(5, 0.5 + speed * 0.12) * step, 1.15 - d / 96);
@@ -356,17 +220,17 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
         else ox[k] = oy[k] = vx[k] = vy[k] = 0;
       }
       hot[k] = hot[k] > 0.02 ? hot[k] * 0.93 ** step : 0;
-      const g = flying || hot[k] > 0.6 ? (seed[k] + beat + k) % RAIN.length : P.g[k];
-      if (!flying && n === 0) {
+      const g = flying || hot[k] > 0.6 ? (seed[k] + beat + k) % RAIN.length : glyphs[k];
+      if (!flying) {
         ctx.globalAlpha = 0.16;
         ctx.fillStyle = accent;
         ctx.fillRect(X, Y, cw, ch);
       }
       if (flying && k % 3 === 0) { // a short tail
-        glyph((g + 7) % RAIN.length, X, Y - ch * s, s, a * 0.4);
-        glyph((g + 19) % RAIN.length, X, Y - ch * 2 * s, s, a * 0.18);
+        glyph((g + 7) % RAIN.length, X, Y - ch, a * 0.4);
+        glyph((g + 19) % RAIN.length, X, Y - ch * 2, a * 0.18);
       }
-      glyph(g, X, Y, s, Math.min(1, a + hot[k] * 0.4), hot[k] > 0.35 || (flying && k % 9 === 0));
+      glyph(g, X, Y, Math.min(1, a + hot[k] * 0.4), hot[k] > 0.35 || (flying && k % 9 === 0));
     }
     if (resting) moving = false;
 
@@ -377,23 +241,19 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
       const y = r.y - top;
       if (y < H && y + r.h > 0) ctx.fillRect(r.x - 10, y - 6, r.w + 20, r.h + 12);
     }
-    const near = Math.round(cur);
-    if (Math.abs(cur - near) < 0.07) reveal(near);
   }
 
   function frame(now: number) {
     raf = requestAnimationFrame(frame);
-    if (document.hidden) return;
-    const dt = Math.min(200, now - last || 16), moved = scrollY - lastY, to = goal();
-    const busy = Math.abs(to - cur) > 0.0005 || moved || moving || ripples.length || now - mouse.fresh < 900 ||
-      now - born < INTRO + 100 || settled.some((t) => now - t < 500);
+    if (document.hidden || scrollY > end) return;
+    const dt = Math.min(200, now - last || 16), moved = scrollY - lastY;
+    const busy = moved || moving || ripples.length || now - mouse.fresh < 900 ||
+      now - born < INTRO + 100;
     // At rest only the rain moves, so there is no need to draw every frame.
     if (!busy && (paused || now - tick < 45)) return;
     last = now;
     lastY = scrollY;
     rush += (clamp(Math.abs(moved) / dt / 3) - rush) * 0.2;
-    cur += (to - cur) * (1 - Math.exp(-dt / 110));
-    if (Math.abs(to - cur) < 0.0005) cur = to;
     if (paused) ripples.length = 0;
     else {
       if (now - tick > 400) tick = now - 400;
@@ -432,12 +292,6 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
     still();
   }
 
-  // Real content also appears if a visitor lingers before the characters settle.
-  const waits = new Map<Element, number>();
-  const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
-    window.clearTimeout(waits.get(e.target));
-    if (e.isIntersecting) waits.set(e.target, window.setTimeout(() => reveal(scenes.findIndex((s) => s.real === e.target)), 1400));
-  }), { threshold: 0.12 });
   const resized = new ResizeObserver(() => layout());
   const recolored = new MutationObserver(() => layout(true));
 
@@ -446,9 +300,7 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
     if (dead) return;
     layout();
     ready = true;
-    cur = goal();
     born = parts.intro && scrollY < 60 ? performance.now() : -1e9;
-    scenes.forEach(({ real }) => real && seen.observe(real));
     resized.observe(document.body);
     recolored.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
     addEventListener("resize", () => layout(), listen);
@@ -466,20 +318,12 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
 
   return {
     pause(value: boolean) { paused = value; },
-    /** Sets the screenshot that the characters form. */
-    photo(img: HTMLImageElement, crop: [number, number, number, number]) {
-      photo = { img, crop };
-      const i = scenes.findIndex((s) => s.kind === "shot");
-      if (ready && i > 0) packed[i] = pack(scenes[i].make());
-    },
     destroy() {
       dead = true;
       cancelAnimationFrame(raf);
       off.abort();
-      seen.disconnect();
       resized.disconnect();
       recolored.disconnect();
-      waits.forEach((id) => window.clearTimeout(id));
       delete root.dataset.live;
     },
   };

@@ -147,6 +147,8 @@ export interface ConfigData {
 export interface DesignCopy {
   neoBio: string[];
   neoProjects: { slug: string; note: string }[];
+  /** What each app does for its owner, in a few words after its name. Falls back to the tagline. */
+  appLines?: { slug: string; note: string }[];
   personalBio: string[];
   personalBioLinks: { text: string; href: string }[];
   experienceIntro: string;

@@ -3,18 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import Signature from "@/components/Signature";
 import { usePortfolioData } from "@/lib/portfolio-data";
-import github from "../../../public/github-data.json";
-import AppBrowser from "./AppBrowser";
+import AppStories from "./AppStories";
+import AskDemo from "./AskDemo";
 import Contact from "./Contact";
-import { byRank, Go, shortCompany, stackWords, topCrop } from "./parts";
+import LiveStrip from "./LiveStrip";
+import { byRank, Go, shortCompany, stackWords } from "./parts";
 import { createStream, type Stream } from "./stream";
 
 const SEEN = "terminal2-intro-seen";
-const QUIET = ".say > *, h2, .names, .work li a, .jobs li, .past, .note, .contact .reach, .contact .row";
-const days = github.weeks.flat();
-const mark = (n: number) => (n ? Math.min(n, 35).toString(36).toUpperCase() : "·");
-const longDate = (date: string) =>
-  new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
 function firstVisit() {
   try {
@@ -26,46 +22,42 @@ function firstVisit() {
   }
 }
 
-/** The introduction set in Notion, or the first sentence of the bio after its greeting. */
-function useIntro() {
-  const { config, personal } = usePortfolioData();
-  if (config.intro) return config.intro;
-  const paragraphs = personal.tagline.split(/\n\s*\n/).filter(Boolean);
-  return (paragraphs[1] ?? paragraphs[0] ?? "").split(/(?<=[.!?])\s/)[0];
+/** The bio from Notion: a greeting, a paragraph on work, then one on projects. Each is split after its first sentence. */
+function useBio() {
+  const { personal } = usePortfolioData();
+  const [greeting = "", ...rest] = personal.tagline.split(/\n\s*\n/).filter(Boolean);
+  const [work, own] = rest.map((text) => {
+    const [first, ...others] = text.split(/(?<=[.!?])\s/);
+    return { first, others: others.join(" ") };
+  });
+  return { greeting, work, own };
 }
 
-function Year() {
-  const [day, setDay] = useState<number | null>(null);
+function AboutMe() {
+  const { config, education, publications } = usePortfolioData();
+  const { greeting, work } = useBio();
+  const [study] = education;
   return (
-    <section id="year">
-      <h2 className="tally">
-        <b>{github.totalContributionsAllTime.toLocaleString("en-US")}</b> GitHub contributions
-      </h2>
-      <p className="past">{github.totalContributions.toLocaleString("en-US")} in the past year</p>
-      <div
-        className="year"
-        role="img"
-        aria-label={`Daily GitHub contributions from ${longDate(days[0].date)} to ${longDate(days[days.length - 1].date)}`}
-        onPointerOver={(e) => {
-          const i = (e.target as HTMLElement).dataset.i;
-          if (i) setDay(Number(i));
-        }}
-        onPointerLeave={() => setDay(null)}
-      >
-        {days.map(({ date, count }, i) => (
-          <i key={date} data-i={i} style={{ opacity: count ? Math.min(1, 0.38 + count / 32) : 0.3, animationDelay: `${Math.floor(i / 7) * 22}ms` }}>{mark(count)}</i>
-        ))}
-      </div>
-      <p className="note">
-        {day === null ? (
-          <>
-            Each character is one day on GitHub, and the character is the count. After 9 it continues with A for 10, B
-            for 11, up to Z for 35 or more.<span className="half"> This grid shows the last six months.</span>
-          </>
-        ) : (
-          `${days[day].count} ${days[day].count === 1 ? "contribution" : "contributions"} on ${longDate(days[day].date)}`
+    <section id="about">
+      <h2>{greeting}</h2>
+      <p className="lead">{work?.first ?? config.intro}</p>
+      <dl className="facets">
+        {work?.others && <div><dt>At work</dt><dd>{work.others}</dd></div>}
+        {publications.length > 0 && (
+          <div>
+            <dt>Research</dt>
+            {publications.map((paper) => (
+              <dd key={paper.title}>
+                {paper.url ? <a href={paper.url} target="_blank" rel="noopener">{paper.title}</a> : paper.title}
+                <small>{paper.date}</small>
+              </dd>
+            ))}
+          </div>
         )}
-      </p>
+        {study && <div><dt>Studied</dt><dd>{study.degree}<small>{study.institution}</small><small>{study.period}</small></dd></div>}
+        {config.currently_doing && <div><dt>Right now</dt><dd>{config.currently_doing}</dd></div>}
+      </dl>
+      <p className="more"><Go className="act" href="/whoami/">More about me</Go></p>
     </section>
   );
 }
@@ -73,27 +65,24 @@ function Year() {
 export default function Home({ paused }: { paused: boolean }) {
   const data = usePortfolioData();
   const { personal, projects, experience, config } = data;
-  const intro = useIntro();
+  const { own } = useBio();
   const [apps] = useState(() => byRank(projects).filter((p) => p.category === "product"));
   const canvas = useRef<HTMLCanvasElement>(null);
   const stream = useRef<Stream | null>(null);
-  const picture = useRef<Parameters<Stream["photo"]> | null>(null);
   const fill = stackWords(data);
 
   useEffect(() => {
     const el = canvas.current, root = el?.closest<HTMLElement>(".t2");
     if (!el || !root) return;
-    const find = (selector: string) => root.querySelector<HTMLElement>(selector);
     const live = createStream(el, {
       root, fill,
       lines: personal.name.toUpperCase().split(" "),
-      say: find(".say")!, screen: find(".phone"), rope: find(".rope"),
-      jobs: find(".jobs"), days: find(".year"),
-      quiet: QUIET,
+      hero: root.querySelector<HTMLElement>(".hero")!,
+      say: root.querySelector<HTMLElement>(".say")!,
+      quiet: ".say > *, .live > *",
       intro: firstVisit(),
     });
     stream.current = live;
-    if (picture.current) live.photo(...picture.current);
     return () => {
       live.destroy();
       stream.current = null;
@@ -105,53 +94,43 @@ export default function Home({ paused }: { paused: boolean }) {
   return (
     <>
       <canvas ref={canvas} className="stream" aria-hidden="true" />
-      <main id="main">
+      <main id="main" className="home">
         <div className="hero">
           <h1><Signature>{personal.name}</Signature></h1>
           <div className="say">
-            <div>
-              <p>{intro}</p>
-              <p>{personal.title} at {personal.company}, {personal.location.split(",")[0]}</p>
-            </div>
+            <p>{personal.title} at {personal.company}, {personal.location.split(",")[0]}</p>
             <div className="row">
               <Go className="act main" href="#projects">See projects</Go>
               {config.resume_path && <a className="act" href={config.resume_path} target="_blank" rel="noopener">View resume</a>}
             </div>
           </div>
+          <LiveStrip />
         </div>
 
-        <section id="projects">
-          <h2>Apps I built and use</h2>
-          <AppBrowser
-            apps={apps}
-            onPicture={(img, frame) => {
-              picture.current = [img, topCrop(img, frame.clientWidth, frame.clientHeight)];
-              stream.current?.photo(...picture.current);
-            }}
-          >
-            <p className="more"><Go className="act" href="/projects/">All projects and research</Go></p>
-          </AppBrowser>
-        </section>
+        <AboutMe />
 
         <section id="experience">
           <h2>Where I’ve worked</h2>
-          <div className="career">
-            <div className="rope" aria-hidden="true" />
-            <ol className="jobs">
-              {experience.map((job, i) => (
-                <li key={job.period}>
-                  <Go href={`/experience/${i + 1}/`}>
-                    <time>{job.period}</time>
-                    <span><b>{job.role}</b>{shortCompany(job.company)}</span>
-                    <span>{job.summary}</span>
-                  </Go>
-                </li>
-              ))}
-            </ol>
-          </div>
+          <ol className="jobs">
+            {experience.map((job, i) => (
+              <li key={job.period}>
+                <Go href={`/experience/${i + 1}/`}>
+                  <span><b>{job.role}</b> {shortCompany(job.company)}</span>
+                  <time>{job.period}</time>
+                </Go>
+              </li>
+            ))}
+          </ol>
         </section>
 
-        <Year />
+        <section id="projects">
+          <h2>Apps I built and use</h2>
+          {own && <p className="soft">{own.first}</p>}
+          <AppStories apps={apps} paused={paused} />
+          <p className="more"><Go className="act" href="/projects/">All projects and research</Go></p>
+        </section>
+
+        <AskDemo apps={apps} />
       </main>
       <Contact />
     </>
