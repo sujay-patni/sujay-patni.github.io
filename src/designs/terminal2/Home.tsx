@@ -1,35 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Signature from "@/components/Signature";
 import { usePortfolioData } from "@/lib/portfolio-data";
 import AppBrowser from "./AppBrowser";
 import AppStories from "./AppStories";
-import AskDemo from "./AskDemo";
 import Contact from "./Contact";
-import LiveStrip from "./LiveStrip";
-import { byRank, Go, shortCompany, stackWords } from "./parts";
-import { createStream, type Stream } from "./stream";
+import { byRank, Go, shortCompany } from "./parts";
 import Year from "./Year";
 
-const SEEN = "terminal2-intro-seen";
-
-function firstVisit() {
-  try {
-    const first = !sessionStorage.getItem(SEEN);
-    sessionStorage.setItem(SEEN, "true");
-    return first;
-  } catch {
-    return true;
-  }
-}
-
-/** The bio from Notion: a greeting, then a paragraph on work, split after its first sentence. */
+/** The paragraph on work from the Notion bio. Its first paragraph is a greeting, which the name above already makes. */
 function useBio() {
   const { personal } = usePortfolioData();
-  const [greeting = "", ...rest] = personal.tagline.split(/\n\s*\n/).filter(Boolean);
-  const [first, ...others] = (rest[0] ?? "").split(/(?<=[.!?])\s/);
-  return { greeting, first, others: others.join(" ") };
+  return personal.tagline.split(/\n\s*\n/).filter(Boolean)[1] ?? "";
 }
 
 // Where each of the numbers from Notion leads.
@@ -37,14 +20,12 @@ const PAGES: [RegExp, string][] = [[/year/, "/experience/"], [/project/, "/proje
 
 function AboutMe() {
   const { config, homeMetrics } = usePortfolioData();
-  const { greeting, first, others } = useBio();
+  const bio = useBio();
   return (
     <section id="about">
       <div className="words">
-        <h2>{greeting}</h2>
-        <p className="lead">{first || config.intro}</p>
-        {others && <p className="rest">{others}</p>}
-        {config.currently_doing && <p className="rest">{config.currently_doing}</p>}
+        <p>{bio || config.intro}</p>
+        {config.currently_doing && <p>{config.currently_doing}</p>}
         <Go className="on" href="/whoami/">More about me</Go>
       </div>
       <ul className="numbers">
@@ -101,52 +82,21 @@ function Road() {
 }
 
 export default function Home({ paused }: { paused: boolean }) {
-  const data = usePortfolioData();
-  const { personal, projects, config } = data;
+  const { personal, projects } = usePortfolioData();
   const [apps] = useState(() => byRank(projects).filter((p) => p.category === "product"));
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const stream = useRef<Stream | null>(null);
-  const fill = stackWords(data);
-
-  useEffect(() => {
-    const el = canvas.current, root = el?.closest<HTMLElement>(".t2");
-    if (!el || !root) return;
-    const live = createStream(el, {
-      root, fill,
-      lines: personal.name.toUpperCase().split(" "),
-      hero: root.querySelector<HTMLElement>(".hero")!,
-      say: root.querySelector<HTMLElement>(".say")!,
-      quiet: ".say > *, .live > *",
-      intro: firstVisit(),
-    });
-    stream.current = live;
-    return () => {
-      live.destroy();
-      stream.current = null;
-    };
-  }, [fill, personal.name]);
-
-  useEffect(() => stream.current?.pause(paused), [paused]);
-
   const all = <p className="more"><Go className="act" href="/projects/">All projects and research</Go></p>;
   return (
     <>
-      <canvas ref={canvas} className="stream" aria-hidden="true" />
       <main id="main" className="home">
+        {/* The name is drawn by the characters behind the page, in the space this heading keeps. */}
         <div className="hero">
           <h1><Signature>{personal.name}</Signature></h1>
           <div className="say">
             <p>{personal.title} at {personal.company}, {personal.location.split(",")[0]}</p>
-            <div className="row">
-              <Go className="act main" href="#projects">See projects</Go>
-              {config.resume_path && <a className="act" href={config.resume_path} target="_blank" rel="noopener">View resume</a>}
-            </div>
           </div>
-          <LiveStrip />
         </div>
 
         <AboutMe />
-
         <Year />
         <Road />
 
@@ -156,8 +106,6 @@ export default function Home({ paused }: { paused: boolean }) {
           <AppBrowser apps={apps}>{all}</AppBrowser>
           <AppStories apps={apps} paused={paused}>{all}</AppStories>
         </section>
-
-        <AskDemo apps={apps} />
       </main>
       <Contact />
     </>

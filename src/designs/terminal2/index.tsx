@@ -14,7 +14,8 @@ import Home from "./Home";
 import { arrived } from "./navigate";
 import { About, Experience, Help, Project, Projects } from "./pages";
 import { restorePalette } from "./palette";
-import { Go } from "./parts";
+import { Go, stackWords } from "./parts";
+import { createStream, type Stream } from "./stream";
 import "./terminal2.css";
 
 // Not preloaded, so the other designs never download it.
@@ -32,6 +33,22 @@ const PARTS = ["skills", "education", "publications"];
 // Remembered while the visitor moves between pages.
 let stayPaused = false;
 
+const SEEN = "terminal2-intro-seen";
+
+/** The name forms from falling characters only on the first visit to the home page in a session. */
+function firstVisit() {
+  try {
+    const first = !sessionStorage.getItem(SEEN);
+    sessionStorage.setItem(SEEN, "true");
+    return first;
+  } catch {
+    return true;
+  }
+}
+
+// Text that the falling characters stay dim behind, so it reads clearly.
+const QUIET = ".say > *, .top > *, main :is(p, h2, h3, dl, ol, ul, .year, .stage), .contact > *";
+
 function Page({ page, detail, paused }: { page: string; detail?: string; paused: boolean }) {
   if (page === "home") return <Home paused={paused} />;
   if (page === "projects") return detail ? <Project slug={getProjectSlug(detail) ?? detail} /> : <Projects />;
@@ -43,8 +60,12 @@ function Page({ page, detail, paused }: { page: string; detail?: string; paused:
 export default function Terminal2() {
   const pathname = usePathname();
   const [page = "home", detail] = getCanonicalRoute(pathname.split("/").filter(Boolean));
-  const { personal, config } = usePortfolioData();
+  const data = usePortfolioData();
+  const { personal, config } = data;
+  const fill = stackWords(data);
   const root = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const stream = useRef<Stream | null>(null);
   useAgentTools();
   const [menu, setMenu] = useState(false);
   const [paused, setPaused] = useState(stayPaused);
@@ -66,6 +87,26 @@ export default function Terminal2() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screen]);
   useEffect(() => (root.current && !stayPaused ? decodeHeadings(root.current) : undefined), [screen]);
+  // Rebuilt for each page, because only the home page has a name to form.
+  useEffect(() => {
+    const el = canvas.current, at = root.current;
+    if (!el || !at) return;
+    const hero = at.querySelector<HTMLElement>(".hero");
+    const live = createStream(el, {
+      root: at, fill, hero,
+      lines: personal.name.toUpperCase().split(" "),
+      say: hero?.querySelector<HTMLElement>(".say") ?? null,
+      quiet: QUIET,
+      intro: !!hero && firstVisit(),
+    });
+    live.pause(stayPaused);
+    stream.current = live;
+    return () => {
+      live.destroy();
+      stream.current = null;
+    };
+  }, [screen, fill, personal.name]);
+  useEffect(() => stream.current?.pause(paused), [paused]);
   useEffect(() => {
     const title = page === "home" && root.current?.querySelector(".hero h1");
     if (!title) return;
@@ -83,7 +124,7 @@ export default function Terminal2() {
     return () => window.removeEventListener("keydown", close);
   }, [menu]);
 
-  const pause = page === "home" && (
+  const pause = (
     <button type="button" className="pause" aria-pressed={paused} onClick={() => setPaused((stayPaused = !paused))}>
       {paused ? "Resume motion" : "Pause motion"}
     </button>
@@ -117,6 +158,7 @@ export default function Terminal2() {
           {pause}
         </nav>
       </header>
+      <canvas ref={canvas} className="stream" aria-hidden="true" />
       <Page key={screen} page={page} detail={detail} paused={paused} />
       {page !== "home" && <Contact />}
       <Dock>{pause}</Dock>

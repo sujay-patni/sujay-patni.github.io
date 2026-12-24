@@ -35,7 +35,6 @@ const catalog: CatalogEntry[] = [
     images: [
       screenshot("quill-demo-shelf", 447, 1000),
       screenshot("quill-demo-reader", 447, 1000, "webp"),
-      screenshot("quill-doorbell", 1240, 2772),
     ],
   },
   {
@@ -53,7 +52,6 @@ const catalog: CatalogEntry[] = [
       screenshot("orbit-sample-accounts", 360, 640),
       screenshot("orbit-amount-entry", 360, 640),
       screenshot("orbit-categories", 360, 640),
-      screenshot("orbit-doorbell", 1240, 2772),
     ],
   },
   {
@@ -86,7 +84,6 @@ const catalog: CatalogEntry[] = [
     images: [
       screenshot("rise-habit-editor", 447, 1000),
       screenshot("rise-settings", 358, 800),
-      screenshot("rise-doorbell", 1240, 2772),
     ],
   },
   {

@@ -1,6 +1,6 @@
-// Characters behind the opening of the home page. They form the name, then fall
-// away as the visitor scrolls. Positions depend only on the scroll offset, so
-// scrolling back rebuilds the name. The sections below cover the canvas.
+// Characters falling behind every page. On the home page they also form the name,
+// which falls away as the visitor scrolls. Positions depend only on the scroll
+// offset, so scrolling back rebuilds the name.
 import { calm, face, letters } from "./letters";
 
 export const RAIN = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789";
@@ -9,10 +9,10 @@ export interface StreamParts {
   root: HTMLElement;
   lines: string[];
   fill: string;
-  /** The opening. Nothing is drawn once it has scrolled away. */
-  hero: HTMLElement;
+  /** The home page opening, which holds the name. Other pages have none. */
+  hero: HTMLElement | null;
   /** The words under the name, which stands right above them. */
-  say: HTMLElement;
+  say: HTMLElement | null;
   /** Selector for text that characters must stay dim behind. */
   quiet: string;
   intro: boolean;
@@ -52,6 +52,7 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
   };
   /** The grid cells that the name covers. */
   function name() {
+    if (!say) return [];
     // One line on wide screens, one word per line on phones.
     const lines = pageW > 820 ? [parts.lines.join(" ")] : parts.lines;
     const text = place(say), pad = text.x, gap = ch * 1.5, n = lines.length;
@@ -77,7 +78,7 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
 
   function measure() {
     pageW = document.documentElement.clientWidth;
-    const cells = name(), box = place(hero);
+    const cells = name(), box = hero ? place(hero) : { y: 0, h: 0 };
     if (cells.length !== M) populate(cells.length);
     px = Float32Array.from(cells, (c) => c.x);
     py = Float32Array.from(cells, (c) => c.y);
@@ -149,7 +150,7 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
   }
 
   /** How far the name has fallen apart: 0 at the top of the page, 1 when the opening has almost gone. */
-  const gone = () => clamp((scrollY - 24) / (end * 0.7));
+  const gone = () => (end ? clamp((scrollY - 24) / (end * 0.7)) : 1);
 
   function glyph(i: number, x: number, y: number, a: number, bright = false) {
     ctx.globalAlpha = a;
@@ -245,7 +246,7 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
 
   function frame(now: number) {
     raf = requestAnimationFrame(frame);
-    if (document.hidden || scrollY > end) return;
+    if (document.hidden) return;
     const dt = Math.min(200, now - last || 16), moved = scrollY - lastY;
     const busy = moved || moving || ripples.length || now - mouse.fresh < 900 ||
       now - born < INTRO + 100;
