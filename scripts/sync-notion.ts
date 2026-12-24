@@ -206,11 +206,15 @@ function toPairs(value?: string): [string, string][] {
   });
 }
 
-async function downloadFile(page: PageObjectResponse, key: string, path: string) {
+function getFileUrl(page: PageObjectResponse, key: string): string | undefined {
   const prop = page.properties[key];
   const file = prop?.type === "files" ? prop.files[0] : undefined;
-  const url = file && ("file" in file ? file.file.url : "external" in file ? file.external.url : undefined);
-  if (!url) throw new Error(`Add a file to "${key}" in the Personal database.`);
+  return file && ("file" in file ? file.file.url : "external" in file ? file.external.url : undefined);
+}
+
+async function downloadFile(page: PageObjectResponse, key: string, path: string) {
+  const url = getFileUrl(page, key);
+  if (!url) throw new Error(`Add a file to "${key}" in Notion.`);
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Could not download "${key}": ${response.statusText}`);
   writeFileSync(join(process.cwd(), "public", path), Buffer.from(await response.arrayBuffer()));
@@ -490,9 +494,14 @@ async function main() {
         .filter((b): b is { type: "paragraph"; text: string } => b.type === "paragraph")
         .map((b) => b.text)
         .join(" ");
+      const slug = getText(page, "Slug") || undefined;
+      // The how-to-use PDF is optional. The project page shows a button only when there is one.
+      const guide = slug && getFileUrl(page, "Guide") ? `/${slug}-user-guide.pdf` : undefined;
+      if (guide) await downloadFile(page, "Guide", guide);
       return {
         name: getText(page, "Name"),
-        slug: getText(page, "Slug") || undefined,
+        slug,
+        guide,
         period: projectPeriod(page),
         summary: getText(page, "Summary") || undefined,
         description: paragraphText || getText(page, "Description"),

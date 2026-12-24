@@ -72,6 +72,8 @@ export interface ProjectItem {
   /** What agents can read from this app through Doorbell. */
   doorbellAccess?: string;
   androidApk?: { file: string; version: string; bytes: number; sha256: string; note?: string };
+  /** Address of the how-to-use PDF, when Notion has one. */
+  guide?: string;
   /** A short, silent screen recording of the app. */
   clip?: { src: string; poster: string; width: number; height: number };
   name: string;

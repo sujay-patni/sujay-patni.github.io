@@ -17,6 +17,7 @@ export const projectText = (p: ProjectItem) => join([
   ...(p.expanded ?? []),
   p.features?.length && join(["Features:", ...p.features.map((f) => `- ${f.name}: ${f.detail}`)]),
   `Built with: ${p.tech.join(", ")}`,
+  p.guide && `How to use (PDF): ${SITE_URL}${p.guide}`,
   p.repoUrl && `Source code: ${p.repoUrl}`,
   `Page: ${projectUrl(p)}`,
 ] as (string | undefined)[]);

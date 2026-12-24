@@ -70,6 +70,7 @@ export function Project({ slug }: { slug: string }) {
         <p>{summary}</p>
         <div className="row">
           {apk && base && <a className="act main" href={`${base}/${apk.file}`} download>Download for Android, v{apk.version}</a>}
+          {project.guide && <a className="act" href={project.guide} target="_blank" rel="noopener">How to use (PDF)</a>}
           {project.repoUrl && <a className="act" href={project.repoUrl}>Source code</a>}
           {project.publication && (project.publicationUrl
             ? <a className="act" href={project.publicationUrl}>{project.publication}</a>
