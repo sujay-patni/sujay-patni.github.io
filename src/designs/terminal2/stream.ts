@@ -58,7 +58,8 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
     const text = place(say), pad = text.x, gap = ch * 1.5, n = lines.length;
     const longest = Math.max(...lines.map((l) => l.length));
     const top = 60 + ch * 3, bottom = text.y - ch * 2;
-    const lh = Math.min((bottom - top - gap * (n - 1)) / n, (pageW - pad * 2) / (longest * (pageW > 820 ? 0.72 : 0.56)));
+    // On phones each word fills the width, so the height is held near the letter width to keep the letters from stretching.
+    const lh = Math.min((bottom - top - gap * (n - 1)) / n, (pageW - pad * 2) / (longest * (pageW > 820 ? 0.72 : 0.76)));
     const w = Math.min(pageW - pad * 2, lh * longest * 1.15);
     const y0 = Math.max(top, bottom - lh * n - gap * (n - 1));
     return lines.flatMap((line, i) =>
@@ -223,7 +224,8 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
       hot[k] = hot[k] > 0.02 ? hot[k] * 0.93 ** step : 0;
       const g = flying || hot[k] > 0.6 ? (seed[k] + beat + k) % RAIN.length : glyphs[k];
       if (!flying) {
-        ctx.globalAlpha = 0.16;
+        // Phones draw the letters small, so their shape needs a stronger tint to read.
+        ctx.globalAlpha = W < 640 ? 0.3 : 0.16;
         ctx.fillStyle = accent;
         ctx.fillRect(X, Y, cw, ch);
       }
