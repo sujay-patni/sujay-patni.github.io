@@ -265,7 +265,7 @@ html[data-design="terminal2"]::view-transition-new(root) {
   @media (hover: hover) { .reach a:hover { color: var(--accent); } }
 
   /* Inner pages */
-  .top { max-width: 1440px; margin: auto; padding: 12px var(--pad) 0; }
+  .top { max-width: 1440px; margin: auto; padding: 36px var(--pad) 0; }
   .top > p { max-width: 60ch; margin-top: 20px; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.45; text-wrap: pretty; }
   .top ~ section { padding-top: clamp(64px, 11vh, 112px); scroll-margin-top: 0; }
   .t2-title { position: relative; height: clamp(46px, 6.4vw, 88px); view-transition-name: t2-name; }
@@ -273,7 +273,6 @@ html[data-design="terminal2"]::view-transition-new(root) {
   .t2-title canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .t2-title[data-drawn] span { opacity: 0; }
   .t2-title.plain { height: auto; max-width: 20ch; font-size: clamp(26px, 3vw, 40px); font-weight: 700; line-height: 1.1; letter-spacing: -0.04em; color: var(--accent); }
-  .back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 8px; font: 14px var(--mono); font-stretch: 87%; text-decoration: underline; text-underline-offset: 0.3em; }
 
   .rows { margin-top: 24px; }
   .rows li > * { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4px 40px; margin: 0 -16px; padding: 16px; }

@@ -67,7 +67,6 @@ export function Project({ slug }: { slug: string }) {
   return (
     <main id="main">
       <header className="top">
-        <Go className="back" href="/projects/">All projects</Go>
         <CharTitle text={shortName(project)} />
         <p>{summary}</p>
         <div className="row">
