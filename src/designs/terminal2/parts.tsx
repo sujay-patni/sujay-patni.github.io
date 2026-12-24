@@ -190,10 +190,8 @@ export function isShort({ width = 1, height = 2 }: Picture) {
 }
 
 /** A phone screenshot. When the picture changes by pointer, it resolves out of characters. Children go inside the frame. */
-export function Screen({ picture, captions, animate, onPicture, children }: {
+export function Screen({ picture, animate, onPicture, children }: {
   picture: Picture;
-  /** Every caption that can appear here. The space for the longest is kept, so changing pictures moves nothing. */
-  captions: string[];
   animate: boolean;
   onPicture?: (img: HTMLImageElement, frame: HTMLElement) => void;
   children?: ReactNode;
@@ -259,9 +257,6 @@ export function Screen({ picture, captions, animate, onPicture, children }: {
         <canvas ref={canvas} aria-hidden="true" />
         {children}
       </div>
-      <figcaption>
-        {captions.map((text) => <span key={text} data-current={text === picture.alt || undefined}>{text}</span>)}
-      </figcaption>
     </figure>
   );
 }

@@ -11,7 +11,7 @@ let last: string | undefined;
 
 /**
  * The apps with a live preview. With a mouse, pointing at an app in the list shows its
- * screen. On touch screens, visitors swipe the preview or tap a name, and one card opens the app.
+ * screen. On touch screens, visitors swipe the preview or tap a name, and a link opens the app.
  */
 export default function AppBrowser({ apps, onPicture, children }: {
   apps: ProjectItem[];
@@ -23,7 +23,6 @@ export default function AppBrowser({ apps, onPicture, children }: {
   const reel = useRef<HTMLDivElement>(null);
   const start = useRef(shown.i);
   const picture = pictures(apps[shown.i])[0];
-  const captions = [...new Set(apps.flatMap((app) => pictures(app)[0]?.alt ?? []))];
 
   useLayoutEffect(() => {
     const el = reel.current;
@@ -80,7 +79,7 @@ export default function AppBrowser({ apps, onPicture, children }: {
         ))}
       </ul>
       {picture && (
-        <Screen picture={picture} captions={captions} animate={shown.animate} onPicture={onPicture}>
+        <Screen picture={picture} animate={shown.animate} onPicture={onPicture}>
           <div
             className="reel"
             ref={reel}
