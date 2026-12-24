@@ -43,7 +43,7 @@ function AboutMe() {
 const city = (location: string) => location.split(",")[0];
 const ends = (period: string) => period.split(/\s+–\s+/);
 
-/** From school and university to the current job, oldest first. Roles in a row at one company are one stop. */
+/** From school and university to the current job, oldest first, through the places lived in. Roles in a row at one company are one stop. */
 function Road() {
   const { education, experience } = usePortfolioData();
   type Stop = { place: string; from: string; to?: string; where: string; what: string; note?: string; href: string };
@@ -54,6 +54,8 @@ function Road() {
   }
   for (let i = experience.length - 1; i >= 0; i--) {
     const job = experience[i], where = shortCompany(job.company), [from, to = from] = ends(job.period);
+    // The road follows places, so remote work stays on the Experience page only.
+    if (/^remote$/i.test(job.location.trim())) continue;
     const before = stops[stops.length - 1], href = `/experience/${i + 1}/`;
     if (before?.where === where) Object.assign(before, { to, href, what: `${before.what.split(" to ")[0]} to ${job.role}` });
     else stops.push({ place: city(job.location), from, to, where, what: job.role, href });
