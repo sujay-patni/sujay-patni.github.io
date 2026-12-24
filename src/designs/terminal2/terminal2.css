@@ -103,13 +103,13 @@ html[data-design="terminal2"]::view-transition-new(root) {
   }
 
   /* Home. The opening sits near the top, with the falling characters behind it. */
-  /* Home. The name sits right under the bar, with the falling characters behind it. */
-  .hero { position: relative; padding: 4px var(--edge) 0; }
-  .hero h1 { height: min(11vw, 156px); font-size: min(10vw, 140px); font-weight: 800; line-height: 1; color: var(--accent); }
+  /* Home. The name has room above and below it, with the falling characters behind it. */
+  .hero { position: relative; padding: clamp(48px, 8vh, 88px) var(--edge) 0; }
+  .hero h1 { height: min(12.5vw, 180px); font-size: min(11vw, 156px); font-weight: 800; line-height: 1; color: var(--accent); }
   /* The canvas draws the name. The button stays on top of it, so holding the name still opens Appearance. */
   .hero .signature { width: 100%; height: 100%; font: inherit; text-align: left; touch-action: manipulation; -webkit-touch-callout: none; user-select: none; }
   &[data-live] .hero h1 { color: transparent; overflow: hidden; }
-  .say { padding-top: 4px; }
+  .say { padding-top: 28px; }
   .say p { font-size: clamp(16px, 1.4vw, 20px); line-height: 1.4; text-wrap: pretty; }
 
   .home { --gap: clamp(88px, 13vh, 128px); }
@@ -123,10 +123,12 @@ html[data-design="terminal2"]::view-transition-new(root) {
   .icon { flex: none; border-radius: 24%; box-shadow: 0 0 0 1px color-mix(in srgb, var(--line) 55%, transparent); }
 
   /* Words on the left, numbers on the right. */
-  #about { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px clamp(48px, 8vw, 128px); align-items: center; padding-top: 48px; }
+  #about { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px clamp(48px, 8vw, 128px); align-items: stretch; padding-top: 48px; }
+  /* The words start on the same line as the numbers, and the link ends level with the last row. */
+  .words { display: flex; flex-direction: column; align-items: flex-start; border-top: 1px solid var(--line); padding-top: 22px; }
   .words p { max-width: 38em; font-size: 17px; line-height: 1.65; text-wrap: pretty; }
   .words p + p { margin-top: 16px; }
-  .words .on { margin-top: 20px; }
+  .words .on { margin-top: auto; padding-top: 20px; }
   .numbers { display: grid; grid-template-columns: 1fr 1fr; }
   .numbers li { border-top: 1px solid var(--line); }
   .numbers li:nth-child(odd) { margin-right: 28px; }
@@ -368,7 +370,9 @@ html[data-design="terminal2"]::view-transition-new(root) {
     .bar nav .pause { display: block; margin-top: 12px; text-align: left; }
     --gap: clamp(72px, 10vh, 92px);
     .home { --gap: 88px; }
-    .hero h1 { height: min(56vw, 28svh); font-size: min(18vw, 12svh); line-height: 1.2; }
+    .hero { padding-top: 36px; }
+    .hero h1 { height: min(62vw, 31svh); font-size: min(18vw, 12svh); line-height: 1.2; }
+    .say { padding-top: 20px; }
     .home .work { display: none; }
     .stories { display: block; margin-top: 18px; }
     .stories h3 button { display: flex; align-items: center; gap: 0.45em; width: 100%; padding: 12px 0; font-size: 25px; line-height: 1.2; letter-spacing: -0.025em; text-align: left; color: var(--soft); }
