@@ -153,9 +153,10 @@ export default function ProjectDetailOutput({ slug }: { slug?: string }) {
             </ul>
           </div>
         )}
-        {(project.publication || project.repoUrl) && (
+        {(project.guide || project.publication || project.repoUrl) && (
           <div className="space-y-2">
             <h2 className="terminal-code text-sm text-[var(--t-muted-1)]">Links</h2>
+            {project.guide && <PublicationLink label="How to use (PDF)" url={project.guide} />}
             {project.publication && <PublicationLink label={project.publication} url={project.publicationUrl} />}
             {project.repoUrl && <PublicationLink label="GitHub repository" url={project.repoUrl} />}
           </div>
