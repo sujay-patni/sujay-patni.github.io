@@ -60,10 +60,10 @@ const catalog: CatalogEntry[] = [
     logo: "/images/projects/vault-logo.png",
     clip: recording("vault"),
     androidApk: {
-      file: "pwm-v0.4.0.apk",
-      version: "0.4.0",
-      bytes: 51693995,
-      sha256: "41c945230f54f907043a522d6b7e95b63e24c2d26f6a65e4f918c62a3a06cd5a",
+      file: "vault-0.5.0.apk",
+      version: "0.5.0",
+      bytes: 53679324,
+      sha256: "0d7af04e38dc8fc9618655d66c5c0d2f22e7cc4c8d9da0f1e9177ec1b2cb9db8",
     },
     images: [
       screenshot("vault-list", 824, 1784),
