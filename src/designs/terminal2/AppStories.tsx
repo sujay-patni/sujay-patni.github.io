@@ -23,8 +23,11 @@ function useLines(apps: ProjectItem[]) {
   });
 }
 
-/** A silent recording of the app, or its first screenshot. It plays only while on screen. */
-function Preview({ app, paused }: { app: ProjectItem; paused: boolean }) {
+/**
+ * A silent recording of the app, or its first screenshot. It plays only while on screen, again and again.
+ * `onEnd` runs when it finishes, and returns true if another app takes over.
+ */
+export function Preview({ app, paused, onEnd }: { app: ProjectItem; paused: boolean; onEnd?: () => boolean }) {
   const video = useRef<HTMLVideoElement>(null);
   const [first] = pictures(app);
   useEffect(() => {
@@ -46,7 +49,8 @@ function Preview({ app, paused }: { app: ProjectItem; paused: boolean }) {
       {app.clip ? (
         <video
           ref={video} src={app.clip.src} poster={app.clip.poster} width={app.clip.width} height={app.clip.height}
-          aria-label={`${shortName(app)} with sample data`} muted loop playsInline preload="none"
+          aria-label={`${shortName(app)} with sample data`} muted loop={!onEnd} playsInline preload="none"
+          onEnded={(e) => { if (!onEnd?.()) e.currentTarget.play().catch(() => {}); }}
         />
       ) : first && (
         // eslint-disable-next-line @next/next/no-img-element -- already resized at build time
@@ -56,31 +60,59 @@ function Preview({ app, paused }: { app: ProjectItem; paused: boolean }) {
   );
 }
 
-/** The apps on narrow screens, one line each. The open one shows its summary, a link and the top of its screen. */
+/** The apps as icons in a row, like on a phone. */
+export function Launcher({ apps, open, onOpen }: { apps: ProjectItem[]; open: number; onOpen: (i: number) => void }) {
+  return (
+    <div className="launcher" role="group" aria-label="Choose an app">
+      {apps.map((app, i) => (
+        <button key={app.slug} type="button" aria-pressed={i === open} onClick={() => onOpen(i)}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a small icon */}
+          {app.logo && <img className="icon" src={app.logo} alt="" width={52} height={52} />}
+          {shortName(app)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** The apps on the home page. The chosen one shows what it does beside its screen. */
 export default function AppStories({ apps, paused, children }: { apps: ProjectItem[]; paused: boolean; children?: ReactNode }) {
   const [open, setOpen] = useState(() => Math.max(0, apps.findIndex((app) => app.slug === last)));
+  // The apps take turns, one recording each, until the visitor chooses one.
+  const [turns, setTurns] = useState(true);
+  const box = useRef<HTMLDivElement>(null);
   const lines = useLines(apps);
   useEffect(() => { last = apps[open]?.slug; }, [apps, open]);
-  if (!apps.length) return null;
+  const app = apps[open], after = (open + 1) % apps.length, next = apps[after];
+  if (!app) return null;
+  const choose = (i: number) => {
+    setTurns(false);
+    setOpen(i);
+  };
+  function advance() {
+    // Not while someone is at the icons or the words.
+    if (box.current?.querySelector(":is(.launcher, .story > div):hover, :focus-visible")) return false;
+    setOpen(after);
+    return apps.length > 1;
+  }
   return (
-    <div className="stories">
-      <ul>
-        {apps.map((app, i) => (
-          <li key={app.slug} data-open={i === open || undefined}>
-            <h3>
-              <button type="button" aria-expanded={i === open} aria-controls={`story-${app.slug}`} onClick={() => setOpen(i)}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- a small icon */}
-                {app.logo && <img className="icon" src={app.logo} alt="" width={48} height={48} />}
-                <span>{shortName(app)}{lines[i]}</span>
-              </button>
-            </h3>
-            <div id={`story-${app.slug}`} hidden={i !== open}>
-              <p>{summaryOf(app)} <Go href={getProjectRoute(app.slug)}>Open {shortName(app)}</Go></p>
-              <div className="peek"><Preview app={app} paused={paused} /></div>
-            </div>
-          </li>
-        ))}
-      </ul>
+    <div className="stories" ref={box}>
+      <Launcher apps={apps} open={open} onOpen={choose} />
+      <div className="story" key={app.slug}>
+        <div>
+          <h3>{shortName(app)}{lines[open]}</h3>
+          <p>{summaryOf(app)}</p>
+          <small>{app.tech.slice(0, 4).join(", ")}</small>
+          <Go className="on" href={getProjectRoute(app.slug)}>Open {shortName(app)}</Go>
+        </div>
+        <Preview app={app} paused={paused} onEnd={turns ? advance : undefined} />
+        {/* Wide screens have room for the next app, waiting beside this one. */}
+        {next !== app && (
+          <button type="button" className="waiting" aria-label={`Show ${shortName(next)}`} onClick={() => choose(after)}>
+            <Preview app={next} paused />
+          </button>
+        )}
+      </div>
       {children}
     </div>
   );
