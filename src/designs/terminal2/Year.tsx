@@ -48,8 +48,11 @@ export default function Year() {
       <p className="note">
         {day === null ? (
           <>
-            Each character is one day on GitHub, and the character is the count. After 9 it continues with A for 10, B
-            for 11, up to Z for 35 or more.<span className="half"> This grid shows the last six months.</span>
+            <span className="whole">
+              Each character is one day on GitHub, and the character is the count. After 9 it continues with A for 10, B
+              for 11, up to Z for 35 or more.
+            </span>
+            <span className="half">The last six months, one character a day. It is the day’s count, with A for 10 up to Z for 35 or more.</span>
           </>
         ) : (
           `${days[day].count} ${days[day].count === 1 ? "contribution" : "contributions"} on ${longDate(days[day].date)}`

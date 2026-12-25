@@ -3,10 +3,10 @@
 import { useState } from "react";
 import Signature from "@/components/Signature";
 import { usePortfolioData } from "@/lib/portfolio-data";
-import AppBrowser from "./AppBrowser";
 import AppStories from "./AppStories";
 import Contact from "./Contact";
-import { byRank, Go, shortCompany } from "./parts";
+import Lit from "./Lit";
+import { byRank, Go, opening, shortCompany } from "./parts";
 import Year from "./Year";
 
 /** The paragraph on work from the Notion bio. Its first paragraph is a greeting, which the name above already makes. */
@@ -20,12 +20,15 @@ const PAGES: [RegExp, string][] = [[/year/, "/experience/"], [/project/, "/proje
 
 function AboutMe() {
   const { config, homeMetrics } = usePortfolioData();
-  const bio = useBio();
+  const bio = useBio() || config.intro || "";
+  const [lead, rest] = opening(bio);
   return (
     <section id="about">
       <div className="words">
-        <p>{bio || config.intro}</p>
-        {config.currently_doing && <p>{config.currently_doing}</p>}
+        <p className="lead">{lead}</p>
+        {/* Phones leave this to the About page. */}
+        {rest && <p className="rest"><Lit>{rest}</Lit></p>}
+        {config.currently_doing && <p><Lit>{config.currently_doing}</Lit></p>}
         <Go className="on" href="/whoami/">More about me</Go>
       </div>
       <ul className="numbers">
@@ -41,6 +44,11 @@ function AboutMe() {
 }
 
 const city = (location: string) => location.split(",")[0];
+/** A date whose month shortens to three letters on phones. */
+function Month({ date }: { date: string }) {
+  const [, start, tail, rest] = date.match(/^([A-Z][a-z]{2})([a-z]+)( \d{4})$/) ?? [];
+  return start ? <>{start}<span className="tail">{tail}</span>{rest}</> : date;
+}
 const ends = (period: string) => period.split(/\s+–\s+/);
 
 /** From school and university to the current job, oldest first, through the places lived in. Roles in a row at one company are one stop. */
@@ -70,7 +78,7 @@ function Road() {
         {stops.map(({ place, from, to, where, what, note, href }) => (
           <li key={where}>
             <Go href={href}>
-              <time>{to ? `${from} – ${to}` : from}</time>
+              <time><Month date={from} />{to && <> – <Month date={to} /></>}</time>
               <b>{place}</b>
               <span>{where}</span>
               {what && <span>{what}</span>}
@@ -98,15 +106,13 @@ export default function Home({ paused }: { paused: boolean }) {
         </div>
 
         <AboutMe />
-        <Year />
 
         <section id="projects">
           <h2>Apps I built and use</h2>
-          {/* Wide screens show the list beside a phone. Narrow ones have no room for both. */}
-          <AppBrowser apps={apps}>{all}</AppBrowser>
           <AppStories apps={apps} paused={paused}>{all}</AppStories>
         </section>
 
+        <Year />
         <Road />
       </main>
       <Contact />

@@ -33,6 +33,11 @@ export function Go({ href, onClick, ...rest }: ComponentProps<typeof Link> & { h
 }
 
 export const shortCompany = (company: string) => company.split(" (")[0];
+/** A text's first sentence, and what follows it. */
+export function opening(text: string): [string, string | undefined] {
+  const [, first = text, rest] = text.match(/^(.+?[.!?])\s+([^]+)$/) ?? [];
+  return [first, rest];
+}
 export const byRank = (projects: ProjectItem[]) => [...projects].sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99));
 export const pictures = (project?: ProjectItem) =>
   (project?.content?.filter((block) => block.type === "image") ?? []) as Picture[];
@@ -190,15 +195,12 @@ export function isShort({ width = 1, height = 2 }: Picture) {
 }
 
 /** A phone screenshot. When the picture changes by pointer, it resolves out of characters. Children go inside the frame. */
-export function Screen({ picture, animate, onPicture, children }: {
+export function Screen({ picture, animate, children }: {
   picture: Picture;
   animate: boolean;
-  onPicture?: (img: HTMLImageElement, frame: HTMLElement) => void;
   children?: ReactNode;
 }) {
   const img = useRef<HTMLImageElement>(null), canvas = useRef<HTMLCanvasElement>(null), frame = useRef<HTMLDivElement>(null);
-  const report = useRef(onPicture);
-  useEffect(() => { report.current = onPicture; }, [onPicture]);
   const src = resized(picture.src);
 
   useEffect(() => {
@@ -207,7 +209,6 @@ export function Screen({ picture, animate, onPicture, children }: {
     let raf = 0, gone = false;
     function start() {
       if (gone || !image!.naturalWidth) return;
-      report.current?.(image!, box!);
       const w = overlay!.clientWidth, h = overlay!.clientHeight, ctx = overlay!.getContext("2d");
       if (!animate || calm() || !ctx || !w) return;
       const dpr = Math.min(2, devicePixelRatio || 1), nx = Math.round(w / 7), ny = Math.round(h / 11), cw = w / nx, ch = h / ny;

@@ -5,9 +5,11 @@ import { usePathname } from "next/navigation";
 import { usePortfolioData } from "@/lib/portfolio-data";
 import { getProjectRoute } from "@/lib/routes";
 import AppBrowser from "./AppBrowser";
+import AppSwitcher from "./AppSwitcher";
 import AskDemo, { asksAbout } from "./AskDemo";
+import Lit from "./Lit";
 import RequestDemo from "./RequestDemo";
-import { byRank, CharTitle, Clip, Go, pictures, resized, shortCompany, shortName, summaryOf } from "./parts";
+import { byRank, CharTitle, Clip, Go, opening as sentences, pictures, resized, shortCompany, shortName, summaryOf } from "./parts";
 
 function Papers() {
   const { publications } = usePortfolioData();
@@ -22,7 +24,7 @@ function Papers() {
   );
 }
 
-export function Projects() {
+export function Projects({ paused }: { paused: boolean }) {
   const { projects, publications } = usePortfolioData();
   const [ranked] = useState(() => byRank(projects));
   const [apps] = useState(() => ranked.filter((p) => p.category === "product"));
@@ -30,11 +32,11 @@ export function Projects() {
   return (
     <main id="main">
       <header className="top"><CharTitle text="Projects" /></header>
-      <section><h2>Apps</h2><AppBrowser apps={apps} /></section>
+      <section className="apps"><h2>Apps</h2><AppBrowser apps={apps} paused={paused} /><AppSwitcher apps={apps} paused={paused} /></section>
       {others.length > 0 && (
         <section>
           <h2>Developer tools</h2>
-          <ul className="rows">
+          <ul className="rows tools">
             {others.map((p) => (
               <li key={p.slug}>
                 <Go href={getProjectRoute(p.slug)}><b data-title>{shortName(p)}</b><span>{summaryOf(p)}</span></Go>
@@ -68,7 +70,7 @@ export function Project({ slug }: { slug: string }) {
     <main id="main">
       <header className="top">
         <CharTitle text={shortName(project)} />
-        <p>{summary}</p>
+        <p className="lead">{summary}</p>
         <div className="row">
           {apk && base && <a className="act main" href={`${base}/${apk.file}`} download>Download for Android, v{apk.version}</a>}
           {project.guide && <a className="act" href={project.guide} target="_blank" rel="noopener">How to use (PDF)</a>}
@@ -99,11 +101,11 @@ export function Project({ slug }: { slug: string }) {
       <section className="split">
         <div className="prose">
           <h2>Overview</h2>
-          {opening !== summary && <p>{opening}</p>}
-          {project.expanded?.map((text) => <p key={text}>{text}</p>)}
+          {opening !== summary && <p><Lit self={slug}>{opening}</Lit></p>}
+          {project.expanded?.map((text) => <p key={text}><Lit self={slug}>{text}</Lit></p>)}
         </div>
         <dl className="facts">
-          {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+          {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd><Lit self={slug}>{value ?? ""}</Lit></dd></div>)}
           {project.period && <div><dt>When</dt><dd>{project.period}</dd></div>}
           {project.tech.length > 0 && <div><dt>Built with</dt><dd>{project.tech.join(", ")}</dd></div>}
         </dl>
@@ -135,7 +137,7 @@ export function Project({ slug }: { slug: string }) {
       {!!project.features?.length && (
         <section>
           <h2>Features</h2>
-          <dl className="features">{project.features.map((f) => <div key={f.name}><dt>{f.name}</dt><dd>{f.detail}</dd></div>)}</dl>
+          <dl className="features">{project.features.map((f) => <div key={f.name}><dt>{f.name}</dt><dd><Lit self={slug}>{f.detail}</Lit></dd></div>)}</dl>
         </section>
       )}
       {apk && base && (
@@ -182,10 +184,10 @@ export function Experience({ entry }: { entry?: string }) {
                   <i aria-hidden="true">{shown ? "−" : "+"}</i>
                 </button>
               </h2>
-              {!shown && job.summary && <p className="gist">{job.summary}</p>}
+              {!shown && job.summary && <p className="gist"><Lit>{job.summary}</Lit></p>}
               <div id={`${id}-detail`} className="detail" hidden={!shown}>
                 {job.lead && <p className="opening">{job.lead}</p>}
-                <ul>{job.bullets.map((text) => <li key={text}>{text}</li>)}</ul>
+                <ul>{job.bullets.map((text) => <li key={text}><Lit>{text}</Lit></li>)}</ul>
                 {job.publication && (job.publicationUrl
                   ? <a className="act" href={job.publicationUrl} target="_blank" rel="noopener">{job.publication}</a>
                   : <p>{job.publication}</p>)}
@@ -201,12 +203,17 @@ export function Experience({ entry }: { entry?: string }) {
 
 export function About() {
   const { personal, skills, education, profiles } = usePortfolioData();
+  const [, first = "", ...more] = personal.tagline.split(/\n\s*\n/).filter(Boolean);
+  const [lead, rest] = sentences(first);
   return (
     <main id="main">
       <header className="top"><CharTitle text="About" /></header>
       <section className="split">
         {/* The first paragraph of the bio is a greeting, which the name in the bar already makes. */}
-        <div className="prose bio">{personal.tagline.split(/\n\s*\n/).filter(Boolean).slice(1).map((text) => <p key={text}>{text}</p>)}</div>
+        <div className="prose bio">
+          <p className="lead">{lead}</p>
+          {[rest, ...more].map((text) => text && <p key={text}><Lit>{text}</Lit></p>)}
+        </div>
         <dl className="facts">
           <div><dt>Now</dt><dd>{personal.title} at {personal.company}</dd></div>
           <div><dt>Based in</dt><dd>{personal.location}</dd></div>

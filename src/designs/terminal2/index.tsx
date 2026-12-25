@@ -47,11 +47,11 @@ function firstVisit() {
 }
 
 // Text that the falling characters stay dim behind, so it reads clearly.
-const QUIET = ".say > *, .top > *, main :is(p, h2, h3, dl, ol, ul, .year, .stage), .contact > *";
+const QUIET = ".say > *, .top > *, main :is(p, h2, h3, dl, ol, ul, .year, .stage, .launcher, .story > div, small), .contact > *";
 
 function Page({ page, detail, paused }: { page: string; detail?: string; paused: boolean }) {
   if (page === "home") return <Home paused={paused} />;
-  if (page === "projects") return detail ? <Project slug={getProjectSlug(detail) ?? detail} /> : <Projects />;
+  if (page === "projects") return detail ? <Project slug={getProjectSlug(detail) ?? detail} /> : <Projects paused={paused} />;
   if (page === "experience" || page === "timeline") return <Experience entry={detail} />;
   if (page === "help") return <Help commands={COMMANDS} />;
   return <About />;
@@ -143,7 +143,7 @@ export default function Terminal2() {
       >
         Skip to content
       </a>
-      <header className="bar" data-unnamed={(page === "home" && !passed && !menu) || undefined}>
+      <header className="bar" data-menu={menu || undefined} data-unnamed={(page === "home" && !passed && !menu) || undefined}>
         <Signature>{personal.name}</Signature>
         <button type="button" className="menu" aria-expanded={menu} aria-controls="t2-nav" onClick={() => setMenu(!menu)}>
           {menu ? "Close" : "Menu"}
