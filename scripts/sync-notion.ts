@@ -388,6 +388,7 @@ async function main() {
   const config = {
     active_design: configMap["active_design"] || "terminal",
     intro: configMap["intro"] || "",
+    search_title: configMap["search_title"] || "",
     currently_doing: configMap["currently_doing"] || "",
     open_to_work: configMap["open_to_work"] === "true",
     resume_path: configMap["resume_path"] || "",

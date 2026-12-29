@@ -27,7 +27,7 @@ const metadataSkills = portfolioData.skills
   .flatMap((group) => group.items)
   .slice(0, 5);
 
-const siteTitle = [metadataName, metadataTitle].filter(Boolean).join(" - ");
+const siteTitle = [metadataName, portfolioData.config.search_title || metadataTitle].filter(Boolean).join(" - ");
 const siteDescription = portfolioData.descriptions.home || [
   "Personal portfolio of ",
   metadataName,
@@ -59,6 +59,9 @@ export const metadata: Metadata = {
   },
 };
 
+// "City, State" or "City, State, Country"
+const [addressLocality, addressRegion, addressCountry] = portfolioData.personal.location?.split(",").map((part) => part.trim()) ?? [];
+
 // Schema.org Person — gives search engines structured identity data.
 const personJsonLd = {
   "@context": "https://schema.org",
@@ -69,6 +72,7 @@ const personJsonLd = {
   description: siteDescription,
   url: `${SITE_URL}/`,
   email: portfolioData.personal.email ? `mailto:${portfolioData.personal.email}` : undefined,
+  address: addressLocality ? { "@type": "PostalAddress", addressLocality, addressRegion, addressCountry } : undefined,
   worksFor: metadataCompany ? { "@type": "Organization", name: metadataCompany } : undefined,
   sameAs: [
     portfolioData.personal.github,
