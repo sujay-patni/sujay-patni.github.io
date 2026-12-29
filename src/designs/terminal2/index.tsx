@@ -9,7 +9,7 @@ import { getCanonicalRoute, getProjectSlug } from "@/lib/routes";
 import { useAgentTools } from "./agent";
 import Contact from "./Contact";
 import { decodeHeadings } from "./decode";
-import Dock, { COMMANDS } from "./Dock";
+import Dock, { COMMANDS, openDock } from "./Dock";
 import Home from "./Home";
 import { arrived } from "./navigate";
 import { About, Experience, Help, Project, Projects } from "./pages";
@@ -47,7 +47,7 @@ function firstVisit() {
 }
 
 // Text that the falling characters stay dim behind, so it reads clearly.
-const QUIET = ".say > *, .top > *, main :is(p, h2, h3, dl, ol, ul, .year, .stage, .launcher, .story > div, small), .contact > *";
+const QUIET = ".say > *, .top > *, main :is(p, h2, h3, dl, ol, ul, .year, .stage, .launcher, .object, .switcher > .form, .tales, small), .contact > *";
 
 function Page({ page, detail, paused }: { page: string; detail?: string; paused: boolean }) {
   if (page === "home") return <Home paused={paused} />;
@@ -98,6 +98,7 @@ export default function Terminal2() {
       say: hero?.querySelector<HTMLElement>(".say") ?? null,
       quiet: QUIET,
       intro: !!hero && firstVisit(),
+      sparse: !!at.querySelector(".form"),
     });
     live.pause(stayPaused);
     stream.current = live;
@@ -148,6 +149,7 @@ export default function Terminal2() {
         <button type="button" className="menu" aria-expanded={menu} aria-controls="t2-nav" onClick={() => setMenu(!menu)}>
           {menu ? "Close" : "Menu"}
         </button>
+        <button type="button" className="ask-dock" aria-label="Open the command line" onClick={openDock}><span aria-hidden="true">$</span></button>
         <nav id="t2-nav" aria-label="Main" data-open={menu || undefined} onClick={(e) => (e.target as HTMLElement).closest("a") && setMenu(false)}>
           {page !== "home" && <Go href="/">Home</Go>}
           {TABS.map(({ href, label, pages }) => (

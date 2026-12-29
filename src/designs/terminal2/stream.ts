@@ -16,6 +16,8 @@ export interface StreamParts {
   /** Selector for text that characters must stay dim behind. */
   quiet: string;
   intro: boolean;
+  /** Fewer falling characters, for a page with something else to look at. */
+  sparse?: boolean;
 }
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -42,6 +44,10 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
   let quiet: { x: number; y: number; w: number; h: number }[] = [];
   let born = 0, paused = false, moving = false, ready = false, dead = false;
   let last = 0, tick = 0, lastY = 0, rush = 0, raf = 0;
+  // The gravity and blackhole commands: the name falls and piles up, or circles the pointer. It always puts itself back.
+  let force: "gravity" | "blackhole" | null = null, forceEnds = 0, floor = new Float32Array(0);
+  // Characters picked up with the mouse, and how closely each one follows it.
+  let held: { k: number; w: number; x: number; y: number }[] = [], grab = { x: 0, y: 0 };
   const mouse = { x: 0, y: 0, px: 0, py: 0, fresh: -1e9 };
   const ripples: { x: number; y: number; t: number; r: number; v: number }[] = [];
 
@@ -104,7 +110,7 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
     canvas.height = H * dpr;
     rainGlyph = Uint16Array.from({ length: cols * rows }, pick);
     rainLight = new Float32Array(cols * rows);
-    drops = Array.from({ length: cols }, () => ({ y: -Math.random() * rows * 1.6, v: 0.25 + Math.random() * 0.45, on: Math.random() < 0.5 }));
+    drops = Array.from({ length: cols }, () => ({ y: -Math.random() * rows * 1.6, v: 0.25 + Math.random() * 0.45, on: Math.random() < (parts.sparse ? 0.12 : 0.5) }));
     // Every glyph is drawn once in each colour, then copied from here.
     const zoom = dpr * 1.4;
     aw = Math.round(cw * zoom);
@@ -137,7 +143,7 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
     for (let x = 0; x < cols; x++) {
       const d = drops[x];
       if (!d.on) {
-        if (Math.random() < 0.005 + rush * 0.03) { d.on = true; d.y = -1; d.v = 0.25 + Math.random() * 0.45; }
+        if (Math.random() < (parts.sparse ? 0.0012 : 0.005) + rush * 0.03) { d.on = true; d.y = -1; d.v = 0.25 + Math.random() * 0.45; }
         continue;
       }
       const from = Math.floor(d.y);
@@ -197,6 +203,14 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
     const speed = Math.hypot(mouse.x - mouse.px, mouse.y - mouse.py), stir = !paused && now - mouse.fresh < 120;
     const beat = Math.floor(now / 90);
     let resting = true;
+    if (force && now > forceEnds) force = null;
+    for (const { k, w, x, y } of held) {
+      ox[k] = x + (mouse.x - grab.x) * w;
+      oy[k] = y + (mouse.y - grab.y) * w;
+      vx[k] = vy[k] = 0;
+      hot[k] = Math.max(hot[k], w * 0.5);
+      moving = true;
+    }
 
     for (let k = 0; k < M; k++) {
       const arriving = clamp((arrival - delay[k] * 0.55) / 0.45), leaving = clamp((fall - delay[k] * 0.5) / 0.5);
@@ -205,7 +219,7 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
       const y = py[k] - (1 - arriving) ** 2 * (py[k] + 80 + delay[k] * 260) + leaving ** 2 * H * 0.6 - top;
       if (a < 0.02 || y < -60 || y > H + 60) continue;
       const X = px[k] + ox[k], Y = y + oy[k];
-      if (stir) {
+      if (stir && !held.length && !force) {
         const dx = X - mouse.x, dy = Y - mouse.y, d = Math.hypot(dx, dy);
         if (d < 96) push(k, dx, dy, d, (1 - d / 96) * Math.min(5, 0.5 + speed * 0.12) * step, 1.15 - d / 96);
       }
@@ -213,7 +227,23 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
         const dx = X - r.x, dy = Y - r.y, d = Math.hypot(dx, dy);
         if (Math.abs(d - r.r) < 24) push(k, dx, dy, d, 1.5 * r.v * step, r.v);
       }
-      if (moving) {
+      if (force) {
+        moving = true;
+        if (force === "gravity") {
+          vy[k] += 0.62 * step;
+          ox[k] += vx[k] * step;
+          oy[k] += vy[k] * step;
+          if (y + oy[k] > floor[k]) { oy[k] = floor[k] - y; vy[k] *= -0.28; vx[k] *= 0.6; }
+        } else {
+          const dx = mouse.x - X, dy = mouse.y - Y, d = Math.hypot(dx, dy) + 1, pull = Math.min(1.5, 190 / d) * step;
+          vx[k] = (vx[k] + (dx / d) * pull - (dy / d) * pull * 0.8) * 0.965 ** step;
+          vy[k] = (vy[k] + (dy / d) * pull + (dx / d) * pull * 0.8) * 0.965 ** step;
+          ox[k] += vx[k] * step;
+          oy[k] += vy[k] * step;
+          hot[k] = Math.max(hot[k], 0.9 - d / 160);
+        }
+        resting = false;
+      } else if (moving) {
         vx[k] = (vx[k] - ox[k] * 0.07 * step) * drag;
         vy[k] = (vy[k] - oy[k] * 0.07 * step) * drag;
         ox[k] += vx[k] * step;
@@ -235,7 +265,7 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
       }
       glyph(g, X, Y, Math.min(1, a + hot[k] * 0.4), hot[k] > 0.35 || (flying && k % 9 === 0));
     }
-    if (resting) moving = false;
+    if (resting && !held.length) moving = false;
 
     // Keep reading text clear: everything behind it drops to a whisper.
     ctx.globalAlpha = 0.86;
@@ -287,6 +317,22 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
     mouse.y = y;
     mouse.fresh = now;
   }
+  /** Runs one of those commands on the name. */
+  function apply(kind: "gravity" | "blackhole") {
+    if (!M || calm() || paused) return;
+    const now = performance.now(), piles = new Uint16Array(cols + 1), low = innerWidth > 820 ? 56 : 8;
+    // The lowest characters land first, so the pile has the order of the name.
+    floor = new Float32Array(M);
+    for (const k of Array.from({ length: M }, (_, i) => i).sort((a, b) => py[b] - py[a])) {
+      vx[k] = kind === "gravity" ? (Math.random() - 0.5) * 3 : 0;
+      vy[k] = kind === "gravity" ? -Math.random() * 4 : 0;
+      floor[k] = H - low - ch - piles[Math.min(cols, (px[k] / cw) | 0)]++ * ch * 0.8;
+    }
+    if (now - mouse.fresh > 4000) { mouse.x = W / 2; mouse.y = H * 0.42; }
+    force = kind;
+    forceEnds = now + (kind === "gravity" ? 3400 : 4600);
+    moving = true;
+  }
   const still = () => { if (ready && calm()) drawStill(); };
   function layout(recolor = false) {
     if (dead) return;
@@ -310,7 +356,21 @@ export function createStream(canvas: HTMLCanvasElement, parts: StreamParts) {
     addEventListener("scroll", still, listen);
     addEventListener("pointermove", (e) => { if (e.pointerType !== "touch") touch(e.clientX, e.clientY); }, listen);
     addEventListener("touchmove", (e) => touch(e.touches[0].clientX, e.touches[0].clientY), listen);
+    addEventListener("t2:force", (e) => apply((e as CustomEvent).detail), listen);
+    const drop = () => { held = []; };
+    addEventListener("pointerup", drop, listen);
+    addEventListener("pointercancel", drop, listen);
     addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button === 0 && !calm() && !paused && !force) {
+        grab = { x: e.clientX, y: e.clientY };
+        touch(e.clientX, e.clientY);
+        for (let k = 0; k < M; k++) {
+          const d = Math.hypot(px[k] + ox[k] - e.clientX, py[k] + oy[k] - scrollY - e.clientY);
+          if (d < 84) held.push({ k, w: 1 - (d / 84) ** 2, x: ox[k], y: oy[k] });
+        }
+        // Picking up the name replaces the ripple.
+        if (held.length) return;
+      }
       if (calm() || paused || document.querySelector("dialog[open]")) return;
       ripples.push({ x: e.clientX, y: e.clientY, t: performance.now(), r: 0, v: 1 });
       if (ripples.length > 4) ripples.shift();

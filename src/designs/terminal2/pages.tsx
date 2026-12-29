@@ -256,7 +256,7 @@ export function About() {
 export function Help({ commands }: { commands: [string, string][] }) {
   return (
     <main id="main">
-      <header className="top"><CharTitle text="Help" /><p>Press / on any page, then type one of these.</p></header>
+      <header className="top"><CharTitle text="Help" /><p>Press / or ⌘K on any page, or tap $ on a phone. Then type a command below, or anything you want to find.</p></header>
       <section>
         <dl className="features">{commands.map(([name, does]) => <div key={name}><dt>{name}</dt><dd>{does}</dd></div>)}</dl>
       </section>
