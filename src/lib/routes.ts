@@ -29,6 +29,8 @@ const LEGACY_PROJECT_ROUTES = [
 
 export function getCanonicalRoute(route: string[]): string[] {
   const [section, detail] = route;
+  // The address people and agents guess for About.
+  if (section === "about") return ["whoami"];
   if (section === "projects" && /^[1-8]$/.test(detail)) {
     return LEGACY_PROJECT_ROUTES[Number(detail) - 1];
   }
@@ -60,6 +62,7 @@ export function getProjectSlug(entry: string): string | undefined {
 export function getAllRoutes(): string[][] {
   return [
     ...STATIC_COMMAND_ROUTES.map((route) => [route]),
+    ["about"],
     ...portfolioData.experience.map((_, index) => ["experience", String(index + 1)]),
     ...portfolioData.projects.map(({ slug }) => ["projects", slug]),
     ...LEGACY_PROJECT_ROUTES.map((_, index) => ["projects", String(index + 1)]),

@@ -136,6 +136,8 @@ export interface PublicationItem {
 export interface ConfigData {
   /** One-sentence introduction for Terminal 2.0. Falls back to the tagline. */
   intro?: string;
+  /** Words after the name in the home page title, for search results. Falls back to the job title. */
+  search_title?: string;
   active_design: string;
   currently_doing: string;
   open_to_work: boolean;

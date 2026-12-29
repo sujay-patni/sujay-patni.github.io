@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
 import PortfolioShell from "@/components/PortfolioShell";
-import { shortName } from "@/lib/project-names";
+import { shortName, summaryOf } from "@/lib/project-names";
 import { SITE_URL, getAllRoutes, getCanonicalRoute, getIndexedRoute } from "@/lib/routes";
 import type { PortfolioData } from "@/types/portfolio";
 import json from "../../../public/notion-data.json";
@@ -32,6 +32,26 @@ const trail = (project: PortfolioData["projects"][number]) => ({
     { "@type": "ListItem", position: 2, name: shortName(project), item: `${SITE_URL}/projects/${project.slug}/` },
   ],
 });
+/** Tells search engines that a project is an Android app they can link to. */
+function androidApp(project: PortfolioData["projects"][number]) {
+  const base = process.env.NEXT_PUBLIC_PORTFOLIO_APK_BASE_URL, apk = project.androidApk;
+  const url = `${SITE_URL}/projects/${project.slug}/`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "MobileApplication",
+    "@id": `${url}#app`,
+    name: shortName(project),
+    description: data.descriptions[project.slug ?? ""] || summaryOf(project),
+    url,
+    image: project.logo && `${SITE_URL}${project.logo}`,
+    operatingSystem: "Android",
+    softwareVersion: apk?.version,
+    downloadUrl: base && apk ? `${base.replace(/\/$/, "")}/${apk.file}` : undefined,
+    featureList: project.features?.map(({ name }) => name),
+    offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+    author: { "@id": `${SITE_URL}/#person` },
+  };
+}
 const papers = {
   "@context": "https://schema.org",
   "@graph": data.publications.map(({ title, venue, url }) => ({
@@ -88,6 +108,7 @@ export default async function RoutePage({ params }: { params: Promise<RouteParam
   return (
     <>
       {project && <JsonLd data={trail(project)} />}
+      {project && project.category === "product" && <JsonLd data={androidApp(project)} />}
       {section === "whoami" && <JsonLd data={papers} />}
       <PortfolioShell initialPage={initialPage} initialDetail={entry} />
     </>
