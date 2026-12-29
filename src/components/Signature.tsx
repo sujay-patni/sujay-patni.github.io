@@ -9,6 +9,7 @@ export function showDesignMenu() {
 export default function Signature({ children }: { children: React.ReactNode }) {
   const timer = useRef<number | undefined>(undefined);
   const taps = useRef<number[]>([]);
+  const start = useRef({ x: 0, y: 0 });
   function cancel() {
     window.clearTimeout(timer.current);
   }
@@ -22,8 +23,13 @@ export default function Signature({ children }: { children: React.ReactNode }) {
       onContextMenu={(e) => e.preventDefault()}
       onPointerDown={(e) => {
         cancel();
+        start.current = { x: e.clientX, y: e.clientY };
         if (e.button === 0)
           timer.current = window.setTimeout(showDesignMenu, 950);
+      }}
+      // Dragging the name is not holding it.
+      onPointerMove={(e) => {
+        if (Math.hypot(e.clientX - start.current.x, e.clientY - start.current.y) > 8) cancel();
       }}
       onPointerUp={cancel}
       onPointerLeave={cancel}
